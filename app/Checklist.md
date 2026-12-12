@@ -14,18 +14,27 @@
 - [ ] Document local-backup process
 - [ ] Test archive and restore process
 
-## 2. Users, Roles, and Security
+## Shared UI Components
 
-- [ ] Create user management screen
-- [ ] Create Admin accounts
-- [ ] Create Staff accounts
-- [ ] Create Finance Staff accounts
-- [ ] Assign and update roles
-- [ ] Add per-user permission overrides
-- [ ] Add password-reset flow
-- [ ] Build activity-log screen
-- [ ] Verify unauthorized users cannot access restricted records
-- [ ] Test account deactivation
+- [x] Create reusable DataTable component
+- [x] Implement reusable pagination
+- [x] Add configurable page sizes
+- [x] Integrate DataTable into User Management
+- [x] Integrate DataTable into Activity Logs
+- [ ] Apply reusable DataTable to remaining modules
+
+## 2. Users, Roles, and Security 
+
+- [x] Create user management screen
+- [x] Create Admin accounts
+- [x] Create Staff accounts
+- [x] Create Finance Staff accounts
+- [x] Assign and update roles
+- [x] Add per-user permission overrides
+- [x] Add password-reset flow
+- [x] Build activity-log screen
+- [ ] Verify unauthorized users cannot   access restricted records
+- [x] Test account deactivation
 
 ## 3. Academic Years and Schools
 

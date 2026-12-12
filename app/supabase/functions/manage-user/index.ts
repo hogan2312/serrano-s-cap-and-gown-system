@@ -74,6 +74,31 @@ async function hasManageUsersPermission(
   return !!permission;
 }
 
+async function writeAuditLog(
+  admin: any,
+  entry: {
+    actor_id: string;
+    action: string;
+    entity_type: string;
+    entity_id: string;
+    before_data?: Record<string, unknown> | null;
+    after_data?: Record<string, unknown> | null;
+  }
+) {
+  const { error } = await admin.from("activity_logs").insert({
+    actor_id: entry.actor_id,
+    action: entry.action,
+    entity_type: entry.entity_type,
+    entity_id: entry.entity_id,
+    before_data: entry.before_data ?? null,
+    after_data: entry.after_data ?? null,
+  });
+
+  if (error) {
+    throw new Error(`The operation succeeded but its audit record could not be saved: ${error.message}`);
+  }
+}
+
 export default {
   fetch: withSupabase(
     { auth: "user" },
@@ -183,11 +208,102 @@ export default {
             );
           }
 
+          try {
+            await writeAuditLog(admin, {
+              actor_id: callerId,
+              action: "USER_CREATED",
+              entity_type: "profiles",
+              entity_id: newUserId,
+              after_data: {
+                username,
+                display_name: displayName,
+                role,
+              },
+            });
+          } catch (auditError) {
+            // Keep account creation and its audit record consistent.
+            await admin.auth.admin.deleteUser(newUserId);
+            throw auditError;
+          }
+
           return jsonResponse({
             success: true,
             message: "User account created successfully.",
             user_id: newUserId,
             role,
+          });
+        }
+
+        // CHANGE ANOTHER USER'S PASSWORD
+        if (action === "change-password") {
+          const userId = String(body.user_id ?? "");
+          const password = String(body.password ?? "");
+
+          if (!userId) {
+            return jsonResponse({ error: "User ID is required." }, 400);
+          }
+          if (userId === callerId) {
+            return jsonResponse({ error: "Use the self-service password reset flow to change your own password." }, 400);
+          }
+          if (password.length < 8) {
+            return jsonResponse({ error: "Password must contain at least 8 characters." }, 400);
+          }
+
+          const { data: targetProfile, error: targetProfileError } = await admin
+            .from("profiles")
+            .select("id, display_name")
+            .eq("id", userId)
+            .maybeSingle();
+          if (targetProfileError) throw targetProfileError;
+          if (!targetProfile) {
+            return jsonResponse({ error: "User profile not found." }, 404);
+          }
+
+          const { data: targetRole, error: targetRoleError } = await admin
+            .from("user_roles")
+            .select("role")
+            .eq("user_id", userId)
+            .maybeSingle();
+          if (targetRoleError) throw targetRoleError;
+          if (targetRole?.role === "super_admin") {
+            const { data: callerRole, error: callerRoleError } = await admin
+              .from("user_roles")
+              .select("role")
+              .eq("user_id", callerId)
+              .maybeSingle();
+            if (callerRoleError) throw callerRoleError;
+            if (callerRole?.role !== "super_admin") {
+              return jsonResponse({ error: "Only a Super Admin can change another Super Admin's password." }, 403);
+            }
+          }
+
+          const { error: passwordError } = await admin.auth.admin.updateUserById(userId, { password });
+          if (passwordError) {
+            return jsonResponse({ error: passwordError.message }, 400);
+          }
+
+          // Do not include the password or any password-derived value in the audit log.
+          try {
+            await writeAuditLog(admin, {
+              actor_id: callerId,
+              action: "USER_PASSWORD_CHANGED",
+              entity_type: "profiles",
+              entity_id: userId,
+              after_data: { password_changed: true, method: "admin_reset" },
+            });
+          } catch (auditError) {
+            console.error("PASSWORD CHANGED BUT AUDIT LOG FAILED:", auditError);
+            return jsonResponse({
+              success: true,
+              warning: "The password was changed, but the activity log could not be saved. Contact a system administrator.",
+              user_id: userId,
+            });
+          }
+
+          return jsonResponse({
+            success: true,
+            message: `Password changed for ${targetProfile.display_name}.`,
+            user_id: userId,
           });
         }
 
@@ -214,6 +330,26 @@ export default {
 
           const isActive = action === "activate";
 
+          const { data: currentProfile, error: currentProfileError } = await admin
+            .from("profiles")
+            .select("id, is_active")
+            .eq("id", userId)
+            .maybeSingle();
+
+          if (currentProfileError) throw currentProfileError;
+          if (!currentProfile) {
+            return jsonResponse({ error: "User profile not found." }, 404);
+          }
+
+          if (currentProfile.is_active === isActive) {
+            return jsonResponse({
+              success: true,
+              message: `User is already ${isActive ? "active" : "inactive"}.`,
+              user_id: userId,
+              is_active: isActive,
+            });
+          }
+
           const { data, error } = await admin
             .from("profiles")
             .update({ is_active: isActive })
@@ -222,12 +358,25 @@ export default {
             .maybeSingle();
 
           if (error) throw error;
-
           if (!data) {
-            return jsonResponse(
-              { error: "User profile not found." },
-              404
-            );
+            return jsonResponse({ error: "User profile not found." }, 404);
+          }
+
+          try {
+            await writeAuditLog(admin, {
+              actor_id: callerId,
+              action: isActive ? "USER_ACTIVATED" : "USER_DEACTIVATED",
+              entity_type: "profiles",
+              entity_id: userId,
+              before_data: { is_active: currentProfile.is_active },
+              after_data: { is_active: data.is_active },
+            });
+          } catch (auditError) {
+            // Revert the status change if its audit record cannot be persisted.
+            await admin.from("profiles")
+              .update({ is_active: currentProfile.is_active })
+              .eq("id", userId);
+            throw auditError;
           }
 
           return jsonResponse({
