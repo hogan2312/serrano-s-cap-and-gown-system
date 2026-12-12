@@ -38,13 +38,13 @@
 
 ## 3. Academic Years and Schools
 
-- [ ] Create academic year screen
-- [ ] Mark one academic year as current
-- [ ] Copy prior-year records into a new year
-- [ ] Create school records
-- [ ] Store school address, contact person, and contact number
-- [ ] Assign Old or New gown classification per school/year
-- [ ] Add school sections
+- [x] Create academic year screen
+- [x] Mark one academic year as current
+- [x] Copy prior-year records into a new year
+- [x] Create school records
+- [x] Store school address, contact person, and contact number
+- [x] Assign Old or New gown classification per school/year
+- [x] Add school sections
 - [ ] Archive and restore schools, years, and sections
 
 ## 4. Students and Labels
