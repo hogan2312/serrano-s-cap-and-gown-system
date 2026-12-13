@@ -45,19 +45,19 @@
 - [x] Store school address, contact person, and contact number
 - [x] Assign Old or New gown classification per school/year
 - [x] Add school sections
-- [ ] Archive and restore schools, years, and sections
+- [x] Archive and restore schools, years, and sections
 
 ## 4. Students and Labels
 
-- [ ] Add students manually
-- [ ] Store student name, section, and gown size
-- [ ] Build Excel template for imports
-- [ ] Build Excel validation and import flow
-- [ ] Show invalid import rows before saving
-- [ ] Keep import summary and discard uploaded source file
-- [ ] Track gown-size history
-- [ ] Generate student labels with school, section, and gown size
-- [ ] Search and filter student records
+- [x] Add students manually
+- [x] Store student name, section, and gown size
+- [x] Build Excel template for imports
+- [x] Build Excel validation and import flow
+- [x] Show invalid import rows before saving
+- [x] Keep import summary and discard uploaded source file
+- [x] Track gown-size history
+- [x] Generate student labels with school, section, and gown size
+- [x] Search and filter student records
 
 ## 5. Inventory
 
