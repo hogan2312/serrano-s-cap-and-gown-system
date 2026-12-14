@@ -1,0 +1,152 @@
+
+import { useEffect, useState } from "react";
+import { getSupabaseClient } from "../../lib/supabase";
+
+import {
+  getUserOverrides,
+  savePermissionOverride,
+  removePermissionOverride,
+} from "../../lib/userManagement";
+
+import {
+  PERMISSIONS,
+  type UserPermissionOverride,
+} from "../../types/permissions";
+
+interface Props {
+  userId: string;
+}
+
+export default function UserPermissions({ userId }: Props) {
+  const [overrides, setOverrides] = useState<UserPermissionOverride[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState<string | null>(null);
+  const [message, setMessage] = useState("");
+
+  async function loadOverrides() {
+    setLoading(true);
+
+    try {
+      setOverrides(await getUserOverrides(userId));
+    } catch (error) {
+      console.error(error);
+      setMessage("Unable to load permission overrides.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    void loadOverrides();
+  }, [userId]);
+
+  async function setOverride(
+    permission: (typeof PERMISSIONS)[number]["code"],
+    value: boolean | null
+  ) {
+    setSaving(permission);
+    setMessage("");
+
+    try {
+      if (value === null) {
+        await removePermissionOverride(userId, permission);
+      } else {
+        const client = getSupabaseClient();
+        const { data, error } = await client.auth.getUser();
+
+        if (error) throw error;
+        if (!data.user) throw new Error("Not signed in.");
+
+        await savePermissionOverride(
+          userId,
+          permission,
+          value,
+          data.user.id
+        );
+      }
+
+      await loadOverrides();
+      setMessage(value === null ? "Permission override removed. The role default now applies." : "Permission override saved.");
+    } catch (error) {
+      console.error("PERMISSION OVERRIDE ERROR:", error);
+      setMessage(error instanceof Error ? error.message : "Unable to save permission override.");
+    } finally {
+      setSaving(null);
+    }
+  }
+
+  if (loading) return <p>Loading permissions...</p>;
+
+  return (
+    <section className="space-y-4">
+      <div>
+        <h2 className="text-lg font-semibold">
+          Permission Overrides
+        </h2>
+        <p className="text-sm text-gray-500">
+          Override the permissions inherited from the user's role.
+        </p>
+      </div>
+
+      {message && <p className="text-sm">{message}</p>}
+
+      <div className="overflow-x-auto rounded-xl border">
+        <table className="w-full text-left text-sm">
+          <thead className="bg-gray-50">
+            <tr>
+              <th className="px-4 py-3">Permission</th>
+              <th className="px-4 py-3">Override</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {PERMISSIONS.map((permission) => {
+              const override = overrides.find(
+                (item) => item.permission_code === permission.code
+              );
+
+              return (
+                <tr key={permission.code} className="border-t">
+                  <td className="px-4 py-3">
+                    <p className="font-medium">{permission.label}</p>
+                    <p className="text-xs text-gray-500">
+                      {permission.description}
+                    </p>
+                  </td>
+
+                  <td className="px-4 py-3">
+                    <select
+                      disabled={saving === permission.code}
+                      value={
+                        override
+                          ? override.is_granted
+                            ? "allow"
+                            : "deny"
+                          : "default"
+                      }
+                      onChange={(event) => {
+                        const value = event.target.value;
+
+                        void setOverride(
+                          permission.code,
+                          value === "default"
+                            ? null
+                            : value === "allow"
+                        );
+                      }}
+                      className="rounded-md border px-3 py-2"
+                    >
+                      <option value="default">Use role default</option>
+                      <option value="allow">Allow</option>
+                      <option value="deny">Deny</option>
+                    </select>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}

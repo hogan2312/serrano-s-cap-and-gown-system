@@ -1,0 +1,113 @@
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import type { Session } from "@supabase/supabase-js";
+const Dashboard = lazy(() =>
+  import("../features/dashboard/Dashboard").then((module) => ({
+    default: module.Dashboard,
+  })),
+);
+const PlaceholderPage = lazy(() =>
+  import("../features/shared/PlaceholderPage").then((module) => ({
+    default: module.PlaceholderPage,
+  })),
+);
+const SchoolManagementPage = lazy(() => import("../features/schools/SchoolManagementPage"));
+const UsersPage = lazy(() => import("../features/users/UsersPage"));
+const ActivityLogsPage = lazy(
+  () => import("../features/activity/ActivityLogs"),
+);
+const InventoryPage = lazy(() => import("../features/inventory/InventoryPage"));
+const FinancePage = lazy(() => import("../features/shared/FinancePage").then((m) => ({ default: m.FinancePage })));
+const CalendarPage = lazy(() => import("../features/shared/CalendarPage").then((m) => ({ default: m.CalendarPage })));
+const ReportsPage = lazy(() => import("../features/shared/ReportsPage").then((m) => ({ default: m.ReportsPage })));
+import { Sidebar } from "./layout/Sidebar";
+import { AppTopBar } from "./layout/AppTopBar";
+import { navigation, type Page } from "../types/navigation";
+import "./layout/Sidebar.css";
+
+type Props = { session: Session; isOnline: boolean; onSignOut: () => void };
+
+const pagePath = (page: Page) => `/${page}`;
+
+function pageFromPath(pathname: string): Page | null {
+  const cleanPath = pathname.replace(/\/+$/, "") || "/";
+  if (cleanPath === "/") return "dashboard";
+  if (cleanPath === "/students") return "schools";
+  const match = navigation.find((item) => pagePath(item.id) === cleanPath);
+  return match?.id ?? null;
+}
+
+export function AppShell({ session, isOnline, onSignOut }: Props) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), []);
+  const email = session.user.email ?? "Signed-in user";
+  const page = pageFromPath(location.pathname) ?? "dashboard";
+
+  useEffect(() => {
+    if (location.pathname === "/") {
+      navigate("/dashboard", { replace: true });
+      return;
+    }
+    if (!pageFromPath(location.pathname)) {
+      navigate("/dashboard", { replace: true });
+    }
+  }, [location.pathname, navigate]);
+
+  function renderPage() {
+    switch (page) {
+      case "dashboard":
+        return <Dashboard />;
+      case "schools":
+        return <SchoolManagementPage />;
+      case "users":
+        return <UsersPage />;
+      case "activity":
+        return <ActivityLogsPage />;
+      case "inventory":
+        return <InventoryPage />;
+      case "finance":
+        return <FinancePage />;
+      case "calendar":
+        return <CalendarPage />;
+      case "reports":
+        return <ReportsPage />;
+      default:
+        return <PlaceholderPage page={page} />;
+    }
+  }
+
+  return (
+    <div className="app-shell">
+      <Sidebar
+        page={page}
+        isOnline={isOnline}
+        email={email}
+        mobileOpen={mobileMenuOpen}
+        onNavigate={(nextPage) => navigate(pagePath(nextPage))}
+        onClose={closeMobileMenu}
+        onSignOut={onSignOut}
+      />
+      <main className="workspace">
+        <AppTopBar pageLabel={navigation.find((item) => item.id === page)?.label ?? "SCAG"} email={email} userId={session.user.id} onMenuClick={() => setMobileMenuOpen(true)} menuOpen={mobileMenuOpen} onSignOut={onSignOut} />
+        {!isOnline && (
+          <div className="network-banner" role="status">
+            You’re offline. Cached app files may be available, but changes are read-only until your connection returns.
+          </div>
+        )}
+        <div className="workspace-content" key={page}>
+        <Suspense
+          fallback={
+            <div className="loading-screen" role="status">
+              Loading page…
+            </div>
+          }
+        >
+          {renderPage()}
+        </Suspense>
+        </div>
+      </main>
+    </div>
+  );
+}

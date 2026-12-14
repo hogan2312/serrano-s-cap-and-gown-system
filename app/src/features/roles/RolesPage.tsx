@@ -1,0 +1,81 @@
+import { useEffect, useState } from "react";
+import { getSupabaseClient } from "../../lib/supabase";
+import { PERMISSIONS, ROLE_LABELS, type AppRole } from "../../types/permissions";
+
+interface RolePermission { role: AppRole; permission_code: string; }
+
+const ROLES: AppRole[] = ["admin", "staff", "finance_staff"];
+
+export default function RolesPage({ embedded = false }: { embedded?: boolean }) {
+  const [permissions, setPermissions] = useState<RolePermission[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  async function load() {
+    setLoading(true);
+    setError("");
+    try {
+      const { data, error } = await getSupabaseClient().from("role_permissions")
+        .select("role, permission_code").order("role");
+      if (error) throw error;
+      setPermissions((data ?? []) as RolePermission[]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to load role permissions.");
+    } finally { setLoading(false); }
+  }
+
+  useEffect(() => { void load(); }, []);
+
+  async function toggle(role: AppRole, code: string, enabled: boolean) {
+    const key = `${role}:${code}`;
+    setSaving(key); setError(""); setNotice("");
+    try {
+      const client = getSupabaseClient();
+      if (enabled) {
+        const { error } = await client.from("role_permissions")
+          .upsert({ role, permission_code: code }, { onConflict: "role,permission_code" });
+        if (error) throw error;
+      } else {
+        const { error } = await client.from("role_permissions")
+          .delete().eq("role", role).eq("permission_code", code);
+        if (error) throw error;
+      }
+      await load();
+      setNotice(`${ROLE_LABELS[role]} permissions updated.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to update role permissions.");
+    } finally { setSaving(null); }
+  }
+
+  return (
+    <section className={embedded ? "roles-page roles-page--embedded" : "page-container roles-page"}>
+      {!embedded && <div className="page-heading"><div><p className="eyebrow">Administration</p><h1>Roles &amp; Permissions</h1><p className="muted">Configure the default access inherited by users assigned to each role.</p></div></div>}
+      <p className="muted roles-page__hint">Changes affect every user with that role unless an individual permission override is set on their account. Super Admin access is protected.</p>
+      {error && <div className="ui-alert ui-alert--danger" role="alert">{error}</div>}
+      {notice && <div className="ui-alert ui-alert--success" role="status">{notice}</div>}
+      {loading ? <p>Loading role permissions…</p> : (
+        <div className="roles-permission-grid">
+          {ROLES.map(role => (
+            <section key={role} className="roles-permission-card">
+              <header><h3>{ROLE_LABELS[role]}</h3><span>{permissions.filter(p => p.role === role).length} enabled</span></header>
+              <div className="roles-permission-list">
+                {PERMISSIONS.map(permission => {
+                  const checked = permissions.some(p => p.role === role && p.permission_code === permission.code);
+                  const key = `${role}:${permission.code}`;
+                  return <label className="roles-permission-row" key={permission.code}>
+                    <span><strong>{permission.label}</strong><small>{permission.description}</small></span>
+                    <input type="checkbox" checked={checked} disabled={saving === key}
+                      onChange={event => void toggle(role, permission.code, event.target.checked)}
+                      aria-label={`${permission.label} for ${ROLE_LABELS[role]}`} />
+                  </label>;
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
