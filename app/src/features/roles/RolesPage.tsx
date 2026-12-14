@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Button } from "../../components/ui/Button";
 import { getSupabaseClient } from "../../lib/supabase";
 import { PERMISSIONS, ROLE_LABELS, type AppRole } from "../../types/permissions";
 
@@ -7,6 +9,7 @@ interface RolePermission { role: AppRole; permission_code: string; }
 const ROLES: AppRole[] = ["admin", "staff", "finance_staff"];
 
 export default function RolesPage({ embedded = false }: { embedded?: boolean }) {
+  const navigate = useNavigate();
   const [permissions, setPermissions] = useState<RolePermission[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
@@ -51,7 +54,7 @@ export default function RolesPage({ embedded = false }: { embedded?: boolean }) 
 
   return (
     <section className={embedded ? "roles-page roles-page--embedded" : "page-container roles-page"}>
-      {!embedded && <div className="page-heading"><div><p className="eyebrow">Administration</p><h1>Roles &amp; Permissions</h1><p className="muted">Configure the default access inherited by users assigned to each role.</p></div></div>}
+      {!embedded && <div className="page-heading roles-page__heading"><div><p className="eyebrow">Administration</p><h1>Roles &amp; Permissions</h1><p className="muted">Configure the default access inherited by users assigned to each role.</p></div><Button variant="outline" onClick={() => navigate("/users")}>← Back to User Management</Button></div>}
       <p className="muted roles-page__hint">Changes affect every user with that role unless an individual permission override is set on their account. Super Admin access is protected.</p>
       {error && <div className="ui-alert ui-alert--danger" role="alert">{error}</div>}
       {notice && <div className="ui-alert ui-alert--success" role="status">{notice}</div>}

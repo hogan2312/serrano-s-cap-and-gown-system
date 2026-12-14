@@ -54,6 +54,8 @@ export async function getUsers(): Promise<UserProfile[]> {
       id: user.id,
       username: user.username,
       display_name: user.display_name,
+      // Auth emails are not stored in profiles; avoid querying a nonexistent column.
+      email: "",
       is_active: user.is_active,
       created_at: user.created_at,
       updated_at: user.updated_at,
@@ -62,12 +64,31 @@ export async function getUsers(): Promise<UserProfile[]> {
   });
 }
 
+/** Loads a user's sign-in email from Supabase Auth through the privileged Edge Function. */
+export async function getManagedUserEmail(userId: string): Promise<string> {
+  const client = getSupabase();
+  const { data, error } = await client.functions.invoke("manage-user", {
+    body: { action: "get-email", user_id: userId },
+  });
+  if (error) {
+    let detail = error.message;
+    const context = (error as { context?: unknown }).context;
+    if (context instanceof Response) {
+      try { const payload = await context.clone().json(); detail = payload?.error || payload?.message || detail; } catch { /* keep default */ }
+      detail = `HTTP ${context.status}: ${detail}`;
+    }
+    throw new Error(`Unable to load account email: ${detail}`);
+  }
+  if (data?.error) throw new Error(data.error);
+  return String(data?.email ?? "");
+}
+
 /**
  * Updates the editable profile fields for a user.
  */
 export async function updateUserProfile(
   userId: string,
-  values: Pick<UserProfile, "username" | "display_name">
+  values: Pick<UserProfile, "username" | "display_name"> & { email: string }
 ) {
   const client = getSupabase();
 
@@ -77,9 +98,31 @@ export async function updateUserProfile(
 
   const username = values.username.trim();
   const displayName = values.display_name.trim();
+  const email = values.email.trim().toLowerCase();
 
   if (!username || !displayName) {
     throw new Error("Username and display name are required.");
+  }
+
+  // Email is optional because profiles do not contain an email column. When
+  // supplied, update it only in Supabase Auth through the privileged function.
+  if (email) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw new Error("Enter a valid email address.");
+    }
+    const { data: authResult, error: authError } = await client.functions.invoke("manage-user", {
+      body: { action: "update-email", user_id: userId, email },
+    });
+    if (authError) {
+      let detail = authError.message;
+      const context = (authError as { context?: unknown }).context;
+      if (context instanceof Response) {
+        try { const payload = await context.clone().json(); detail = payload?.error || payload?.message || detail; } catch { /* use default */ }
+        detail = `HTTP ${context.status}: ${detail}`;
+      }
+      throw new Error(`Unable to update account email: ${detail}`);
+    }
+    if (authResult?.error) throw new Error(`Unable to update account email: ${authResult.error}`);
   }
 
   const { data, error } = await client

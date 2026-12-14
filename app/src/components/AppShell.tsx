@@ -13,6 +13,7 @@ const PlaceholderPage = lazy(() =>
 );
 const SchoolManagementPage = lazy(() => import("../features/schools/SchoolManagementPage"));
 const UsersPage = lazy(() => import("../features/users/UsersPage"));
+const RolesPage = lazy(() => import("../features/roles/RolesPage"));
 const ActivityLogsPage = lazy(
   () => import("../features/activity/ActivityLogs"),
 );
@@ -33,6 +34,7 @@ function pageFromPath(pathname: string): Page | null {
   const cleanPath = pathname.replace(/\/+$/, "") || "/";
   if (cleanPath === "/") return "dashboard";
   if (cleanPath === "/students") return "schools";
+  if (cleanPath === "/role-permissions") return "users";
   const match = navigation.find((item) => pagePath(item.id) === cleanPath);
   return match?.id ?? null;
 }
@@ -62,7 +64,7 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
       case "schools":
         return <SchoolManagementPage />;
       case "users":
-        return <UsersPage />;
+        return location.pathname.replace(/\/+$/, "") === "/role-permissions" ? <RolesPage /> : <UsersPage />;
       case "activity":
         return <ActivityLogsPage />;
       case "inventory":
@@ -90,7 +92,7 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
         onSignOut={onSignOut}
       />
       <main className="workspace">
-        <AppTopBar pageLabel={navigation.find((item) => item.id === page)?.label ?? "SCAG"} email={email} userId={session.user.id} onMenuClick={() => setMobileMenuOpen(true)} menuOpen={mobileMenuOpen} onSignOut={onSignOut} />
+        <AppTopBar pageLabel={(location.pathname.replace(/\/+$/, "") === "/role-permissions" ? "Roles & Permissions" : navigation.find((item) => item.id === page)?.label) ?? "SCAG"} email={email} userId={session.user.id} onMenuClick={() => setMobileMenuOpen(true)} menuOpen={mobileMenuOpen} onSignOut={onSignOut} />
         {!isOnline && (
           <div className="network-banner" role="status">
             You’re offline. Cached app files may be available, but changes are read-only until your connection returns.

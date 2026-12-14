@@ -12,7 +12,7 @@ type DashboardData = {
   billed: number;
   paid: number;
   due: number;
-  events: Array<{ id: string; title: string; starts_at: string; status: string }>;
+  events: Array<{ id: string; title: string; event_date: string }>;
   activity: Array<{ id: number; action: string; entity_type: string; occurred_at: string }>;
 };
 
@@ -47,7 +47,7 @@ export function Dashboard() {
         canOperate ? db.from("distributions").select("id,total_sets") : Promise.resolve({ data: null, count: null, error: null }),
         canOperate ? db.from("returns").select("distribution_id,returned_sets") : Promise.resolve({ data: null, count: null, error: null }),
         canFinance ? db.from("payments").select("rental_id,amount") : Promise.resolve({ data: null, count: null, error: null }),
-        canOperate ? db.from("calendar_events").select("id,title,starts_at,status").gte("starts_at", new Date().toISOString()).order("starts_at", { ascending: true }).limit(6) : Promise.resolve({ data: null, count: null, error: null }),
+        canOperate ? db.from("calendar_events").select("id,title,event_date").gte("event_date", new Date().toISOString().slice(0, 10)).order("event_date", { ascending: true }).limit(6) : Promise.resolve({ data: null, count: null, error: null }),
         canAudit ? db.from("activity_logs").select("id,action,entity_type,occurred_at").order("occurred_at", { ascending: false }).limit(8) : Promise.resolve({ data: null, count: null, error: null }),
       ]);
       const results = [schools, students, inventory, rentals, distributions, returns, payments, events, activity];
@@ -108,7 +108,7 @@ export function Dashboard() {
       </section>
       <section className="content-grid dashboard-lower-grid">
         <article className="panel"><div className="panel-heading"><h2>Upcoming activities</h2><Link to="/calendar">Open calendar</Link></div>
-          {loading ? <p className="dashboard-muted">Loading events…</p> : !canOperate ? <div className="empty-state">Operations access is required to view calendar activities.</div> : data.events.length ? <ul className="dashboard-list">{data.events.map((event) => <li key={event.id}><span className="dashboard-date">{new Date(event.starts_at).toLocaleDateString("en-PH", { month: "short", day: "numeric" })}</span><div><strong>{event.title}</strong><small>{new Date(event.starts_at).toLocaleTimeString("en-PH", { hour: "numeric", minute: "2-digit" })} · {event.status}</small></div></li>)}</ul> : <div className="empty-state">No upcoming calendar events. Create a graduation or related activity to see it here.</div>}
+          {loading ? <p className="dashboard-muted">Loading events…</p> : !canOperate ? <div className="empty-state">Operations access is required to view calendar activities.</div> : data.events.length ? <ul className="dashboard-list">{data.events.map((event) => <li key={event.id}><span className="dashboard-date">{new Date(`${event.event_date}T12:00:00`).toLocaleDateString("en-PH", { month: "short", day: "numeric" })}</span><div><strong>{event.title}</strong><small>{new Date(`${event.event_date}T12:00:00`).toLocaleDateString("en-PH", { year: "numeric" })}</small></div></li>)}</ul> : <div className="empty-state">No upcoming calendar events. Create a graduation or related activity to see it here.</div>}
         </article>
         <article className="panel"><div className="panel-heading"><h2>Recent activity</h2><Link to="/activity">View activity logs</Link></div>
           {loading ? <p className="dashboard-muted">Loading activity…</p> : !hasPermission("audit.read") ? <div className="empty-state">Audit access is required to view recent activity.</div> : data.activity.length ? <ul className="dashboard-list">{data.activity.map((item) => <li key={item.id}><span className="dashboard-activity-dot" aria-hidden="true"/><div><strong>{item.action.replaceAll("_", " ")}</strong><small>{item.entity_type} · {new Date(item.occurred_at).toLocaleString("en-PH")}</small></div></li>)}</ul> : <div className="empty-state">No activity has been recorded yet.</div>}

@@ -131,6 +131,105 @@ export default {
         const body = await req.json();
         const { action } = body;
 
+        // FETCH A USER'S EMAIL FROM SUPABASE AUTH
+        if (action === "get-email") {
+          const userId = String(body.user_id ?? "").trim();
+
+          if (!userId) {
+            return jsonResponse({ error: "User ID is required." }, 400);
+          }
+
+          const { data: target, error: targetError } =
+            await admin.auth.admin.getUserById(userId);
+
+          if (targetError) {
+            return jsonResponse({ error: targetError.message }, 400);
+          }
+
+          if (!target.user) {
+            return jsonResponse({ error: "User account not found." }, 404);
+          }
+
+          return jsonResponse({
+            success: true,
+            user_id: userId,
+            email: target.user.email ?? "",
+          });
+        }
+
+        // UPDATE A USER'S EMAIL IN SUPABASE AUTH
+        if (action === "update-email") {
+          const userId = String(body.user_id ?? "").trim();
+          const email = String(body.email ?? "").trim().toLowerCase();
+
+          if (!userId) {
+            return jsonResponse({ error: "User ID is required." }, 400);
+          }
+
+          if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return jsonResponse({ error: "Enter a valid email address." }, 400);
+          }
+
+          const { data: target, error: targetError } =
+            await admin.auth.admin.getUserById(userId);
+
+          if (targetError) {
+            return jsonResponse({ error: targetError.message }, 400);
+          }
+
+          if (!target.user) {
+            return jsonResponse({ error: "User account not found." }, 404);
+          }
+
+          const previousEmail = target.user.email ?? "";
+          if (previousEmail.toLowerCase() === email) {
+            return jsonResponse({
+              success: true,
+              message: "Email address is already up to date.",
+              user_id: userId,
+              email,
+            });
+          }
+
+          const { data: updated, error: updateError } =
+            await admin.auth.admin.updateUserById(userId, {
+              email,
+              email_confirm: true,
+            });
+
+          if (updateError) {
+            return jsonResponse({ error: updateError.message }, 400);
+          }
+
+          try {
+            await writeAuditLog(admin, {
+              actor_id: callerId,
+              action: "USER_EMAIL_UPDATED",
+              entity_type: "profiles",
+              entity_id: userId,
+              before_data: { email: previousEmail },
+              after_data: { email: updated.user.email ?? email },
+            });
+          } catch (auditError) {
+            // The Auth email update has already succeeded. Do not silently
+            // claim it was rolled back if the audit insert fails.
+            console.error("EMAIL UPDATED BUT AUDIT LOG FAILED:", auditError);
+            return jsonResponse({
+              success: true,
+              warning: "The email was updated, but the activity log could not be saved. Contact a system administrator.",
+              user_id: userId,
+              email: updated.user.email ?? email,
+            });
+          }
+
+          return jsonResponse({
+            success: true,
+            message: "User email updated successfully.",
+            user_id: userId,
+            email: updated.user.email ?? email,
+          });
+        }
+
         // CREATE ACCOUNT
         if (action === "create") {
           const email = String(body.email ?? "")
