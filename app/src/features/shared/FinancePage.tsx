@@ -87,11 +87,23 @@ export function FinancePage() {
   }));
   const expected = expectedRows.reduce((sum, row) => sum + row.expected, 0);
   const paid = expectedRows.reduce((sum, row) => sum + row.amountPaid, 0);
-  const remaining = Math.max(0, expected - paid);
+  // Outstanding balances must be calculated per school/year, not by subtracting
+  // all collections from all expected revenue. An overpayment for one school
+  // must never cancel another school's unpaid balance.
+  const remaining = expectedRows.reduce(
+    (sum, row) => sum + Math.max(0, row.expected - row.amountPaid),
+    0,
+  );
+  // Only the portion of each payment that covers that school's expected amount
+  // counts toward the collection progress visualization.
+  const appliedPaid = expectedRows.reduce(
+    (sum, row) => sum + Math.min(row.expected, Math.max(0, row.amountPaid)),
+    0,
+  );
   const expenseTotal = expenses.rows.reduce((sum, row) => sum + Number(row.amount || 0), 0);
   const projectedBalance = expected - expenseTotal;
   const actualCashBalance = paid - expenseTotal;
-  const paidPercent = expected > 0 ? Math.min(100, (paid / expected) * 100) : 0;
+  const paidPercent = expected > 0 ? Math.min(100, (appliedPaid / expected) * 100) : 0;
   const allowedPaymentMethods = methods.rows.filter((method) => {
     const name = String(method.name || "").trim().toLowerCase();
     return method.is_active !== false && (name === "cash" || name === "gcash");
@@ -152,7 +164,7 @@ export function FinancePage() {
       <article className="finance-summary-card"><span>Expenses</span><strong>{money(expenseTotal)}</strong><small>Total recorded expenses</small></article>
     </div>
     <div className="finance-overview-grid">
-      <section className="finance-panel finance-collection-panel"><div className="finance-panel-heading"><div><h2>Collection status</h2><p>Paid and remaining as a share of expected collections</p></div><strong>{paidPercent.toFixed(1)}% paid</strong></div><div className="finance-chart-layout"><div className="finance-donut" style={{ background: `conic-gradient(#2f8f68 0% ${paidPercent}%, #e8e2f0 ${paidPercent}% 100%)` }} role="img" aria-label={`${paidPercent.toFixed(1)} percent paid`}><div><strong>{paidPercent.toFixed(0)}%</strong><span>Collected</span></div></div><div className="finance-legend"><div><i className="paid-dot"/><span>Paid</span><strong>{money(paid)}</strong></div><div><i className="remaining-dot"/><span>Remaining</span><strong>{money(remaining)}</strong></div><div><i className="expense-dot"/><span>Expenses</span><strong>{money(expenseTotal)}</strong></div></div></div></section>
+      <section className="finance-panel finance-collection-panel"><div className="finance-panel-heading"><div><h2>Collection status</h2><p>Paid and remaining as a share of expected collections</p></div><strong>{paidPercent.toFixed(1)}% paid</strong></div><div className="finance-chart-layout"><div className="finance-donut" style={{ background: `conic-gradient(#2f8f68 0% ${paidPercent}%, #e8e2f0 ${paidPercent}% 100%)` }} role="img" aria-label={`${paidPercent.toFixed(1)} percent paid`}><div><strong>{paidPercent.toFixed(0)}%</strong><span>Collected</span></div></div><div className="finance-legend"><div><i className="paid-dot"/><span>Applied to expected</span><strong>{money(appliedPaid)}</strong></div><div><i className="remaining-dot"/><span>Remaining</span><strong>{money(remaining)}</strong></div><div><i className="expense-dot"/><span>Expenses</span><strong>{money(expenseTotal)}</strong></div></div></div></section>
       <section className="finance-panel finance-balance-panel"><div className="finance-panel-heading"><div><h2>Balance overview</h2><p>Expected income and cash received are kept separate.</p></div></div><div className="finance-balance-row"><span>Projected Balance</span><strong>{money(projectedBalance)}</strong><small>Expected Money − Expenses</small></div><div className="finance-balance-row"><span>Actual Cash Balance</span><strong>{money(actualCashBalance)}</strong><small>Paid − Expenses</small></div></section>
     </div>
     <section className="finance-records-section" aria-label="Financial records">
