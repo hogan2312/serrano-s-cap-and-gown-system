@@ -10,9 +10,9 @@
 - [x] Set up responsive app shell and navigation
 - [x] Add purple visual theme
 - [x] Add console, network, and user-facing error handling
-- [ ] Configure daily backups
-- [ ] Document local-backup process
-- [ ] Test archive and restore process
+- [ ] Configure daily backups (backup script included; Task Scheduler setup and first run still required)
+- [x] Document local-backup process
+- [ ] Test archive and restore process on a separate staging project
 
 ## Shared UI Components
 
@@ -109,25 +109,25 @@
 
 ## 9. Dashboard and Reports
 
-- [ ] Show available inventory
-- [ ] Show outstanding rentals
-- [ ] Show registered schools and students
-- [ ] Show rental charges, payments, balances, and expenses
-- [ ] Show upcoming events
-- [ ] Show recent activity
-- [ ] Create inventory balance and movement reports
-- [ ] Create distribution, return, and outstanding-rental reports
-- [ ] Create school/student listing reports
-- [ ] Create financial reports
-- [ ] Add report filtering by academic year, school, and date range
-- [ ] Add export format if needed
+- [x] Show available inventory
+- [x] Show outstanding rentals
+- [x] Show registered schools and students
+- [x] Show rental charges, payments, balances, and expenses
+- [x] Show upcoming events
+- [x] Show recent activity
+- [x] Create inventory balance report
+- [x] Create distribution, return, and outstanding-rental report
+- [x] Create school/student listing report
+- [x] Create financial transaction report
+- [ ] Add academic-year and school filters to reports (date filters are implemented where applicable)
+- [x] Add CSV export
 
 ## 10. Offline PWA
 
-- [ ] Make the app installable
-- [ ] Cache essential screens and recent data
-- [ ] Display offline status clearly
-- [ ] Queue approved offline transactions locally
+- [x] Add installable web app manifest and service worker shell caching
+- [ ] Cache authenticated data safely (not cached by design in this update)
+- [x] Display offline status clearly
+- [ ] Queue approved offline transactions locally (deferred until all writes use a server-side idempotency contract)
 - [ ] Add a unique transaction ID to prevent duplicates
 - [ ] Synchronize automatically after reconnecting
 - [ ] Validate inventory and permissions on the server during sync

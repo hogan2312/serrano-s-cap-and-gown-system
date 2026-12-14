@@ -1,11 +1,7 @@
--- 1. Remove the unique constraint first.
--- This allows multiple school records to have the same name.
-ALTER TABLE public.schools
-  DROP CONSTRAINT IF EXISTS schools_name_key;
-
-
--- 2. Give each school-year assignment its own school record.
--- This allows address and contact information to differ independently.
+-- Allow repeated school names. Each graduation-level entry is represented by
+-- its own schools row so address/contact information can differ independently.
+-- Preserve existing assignments by cloning the school row for every additional
+-- school_year assignment that currently points to the same school record.
 
 DO $$
 DECLARE
@@ -23,39 +19,22 @@ BEGIN
       s.archived_by,
       s.created_by
     FROM (
-      SELECT
-        id,
-        school_id,
-        row_number() OVER (
-          PARTITION BY school_id
-          ORDER BY created_at, id
-        ) AS position
+      SELECT id, school_id,
+             row_number() OVER (PARTITION BY school_id ORDER BY created_at, id) AS position
       FROM public.school_years
     ) ranked
-    JOIN public.school_years sy
-      ON sy.id = ranked.id
-    JOIN public.schools s
-      ON s.id = sy.school_id
+    JOIN public.school_years sy ON sy.id = ranked.id
+    JOIN public.schools s ON s.id = sy.school_id
     WHERE ranked.position > 1
     ORDER BY sy.created_at, sy.id
   LOOP
     INSERT INTO public.schools (
-      name,
-      address,
-      contact_person,
-      contact_number,
-      archived_at,
-      archived_by,
-      created_by
-    )
-    VALUES (
-      assignment.name,
-      assignment.address,
-      assignment.contact_person,
-      assignment.contact_number,
-      assignment.archived_at,
-      assignment.archived_by,
-      assignment.created_by
+      name, address, contact_person, contact_number,
+      archived_at, archived_by, created_by
+    ) VALUES (
+      assignment.name, assignment.address, assignment.contact_person,
+      assignment.contact_number, assignment.archived_at,
+      assignment.archived_by, assignment.created_by
     )
     RETURNING id INTO new_school_id;
 
@@ -66,7 +45,11 @@ BEGIN
 END;
 $$;
 
+-- Older installations may have this unique constraint even though newer
+-- migration history may already have removed it. Make this safe either way.
+ALTER TABLE public.schools
+  DROP CONSTRAINT IF EXISTS schools_name_key;
 
--- 3. Add a non-unique index for faster school-name searches.
+-- Keep a non-unique lookup index for school-name searches.
 CREATE INDEX IF NOT EXISTS schools_name_lower_idx
   ON public.schools (lower(name));
