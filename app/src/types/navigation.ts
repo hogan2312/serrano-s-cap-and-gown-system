@@ -1,10 +1,11 @@
 export type Page =
   | "dashboard" | "schools" | "inventory"
-  | "finance" | "calendar" | "users" | "activity" | "reports";
+  | "students" | "finance" | "calendar" | "users" | "activity" | "reports";
 
 export const navigation: Array<{ id: Page; label: string; icon: string; group?: string }> = [
   { id: "dashboard", label: "Dashboard", icon: "▦" },
-  { id: "schools", label: "School Management", icon: "⌂", group: "Registration" },
+  { id: "schools", label: "Schools", icon: "⌂", group: "Registration" },
+  { id: "students", label: "Students", icon: "♙", group: "Registration" },
   { id: "inventory", label: "Inventory", icon: "▤", group: "Operations" },
   { id: "finance", label: "Finance", icon: "₱", group: "Operations" },
   { id: "calendar", label: "Calendar", icon: "□", group: "Operations" },

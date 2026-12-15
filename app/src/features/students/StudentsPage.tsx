@@ -325,13 +325,37 @@ export default function StudentsPage() {
     if (!selectedSchoolYear || !sectionName.trim()) return;
     setBusy(true);
     try {
-      const result = editingSection
-        ? await db.from("school_sections").update({ name: sectionName.trim() }).eq("id", editingSection.id)
-        : await db.from("school_sections").insert({ school_year_id: selectedSchoolYear.id, name: sectionName.trim() });
-      if (result.error) throw result.error;
+      if (editingSection) {
+        const { error } = await db.from("school_sections").update({ name: sectionName.trim() }).eq("id", editingSection.id);
+        if (error) throw error;
+        await loadSections(selectedSchoolYear.id);
+        setSectionModal(false);
+        notify("Section updated.");
+        return;
+      }
+
+      // Create the section and immediately continue to its student roster.
+      const { data: createdSection, error } = await db
+        .from("school_sections")
+        .insert({ school_year_id: selectedSchoolYear.id, name: sectionName.trim() })
+        .select("id,school_year_id,name,archived_at")
+        .single();
+      if (error) throw error;
       await loadSections(selectedSchoolYear.id);
+      const newSection = createdSection as Section;
+      setSelectedSection(newSection);
+      setStudentPage(1);
+      setSearch("");
+      setSizeFilter("ALL");
+      setShowArchived(false);
+      setBatchRows([
+        { id: Date.now(), full_name: "", gown_size: "" },
+        { id: Date.now() + 1, full_name: "", gown_size: "" },
+        { id: Date.now() + 2, full_name: "", gown_size: "" },
+      ]);
       setSectionModal(false);
-      notify(editingSection ? "Section updated." : "Section added.");
+      setBatchOpen(true);
+      notify("Section created. You can now encode its students.");
     } catch (error) { notify(`Unable to save section. ${messageOf(error)}`, "danger"); }
     finally { setBusy(false); }
   }
@@ -367,9 +391,9 @@ export default function StudentsPage() {
       !selectedSection ||
       !studentName.trim() ||
       !/^\d+$/.test(gownSize.trim()) ||
-      Number(gownSize) <= 0
+      Number(gownSize) < 20 || Number(gownSize) > 60
     ) {
-      notify("Enter a positive whole-number gown size.", "danger");
+      notify(!studentName.trim() ? "Enter the student's full name." : "Gown size must be a whole number from 20 to 60.", "danger");
       return;
     }
     setBusy(true);
@@ -723,8 +747,8 @@ export default function StudentsPage() {
       gown_size: row.gown_size.trim(),
     })).filter((row) => row.full_name || row.gown_size);
     if (!rows.length) { notify("Add at least one student row.", "danger"); return; }
-    const invalid = rows.find((row) => !row.full_name || !/^\d+$/.test(row.gown_size) || Number(row.gown_size) <= 0);
-    if (invalid) { notify("Every row needs a student name and a positive whole-number gown size.", "danger"); return; }
+    const invalid = rows.find((row) => !row.full_name || !/^\d+$/.test(row.gown_size) || Number(row.gown_size) < 20 || Number(row.gown_size) > 60);
+    if (invalid) { notify("Every row needs a student name and a whole-number gown size from 20 to 60.", "danger"); return; }
     const existing = await fetchExistingStudentNames(selectedSection.id);
     const seen = new Set<string>();
     for (const row of rows) {
@@ -823,8 +847,7 @@ export default function StudentsPage() {
         <>
           <div className="students-year-bar">
             <div className="students-current-year">
-              <span>Current academic year</span>
-              <strong>{selectedYear?.name ?? "No current academic year"}</strong>
+              <strong aria-live="polite">Current academic year: {loading ? "loading" : (selectedYear?.name ?? "No current academic year")}</strong>
             </div>
             <label className="students-archive-toggle">
               <input
@@ -1035,12 +1058,13 @@ export default function StudentsPage() {
           <FormField
             label="Gown size"
             htmlFor="student-gown-size"
-            hint="Enter a positive whole number. The system does not enforce a fixed size range."
+            hint="Enter a whole-number gown size from 20 to 60."
           >
             <Input
               id="student-gown-size"
               type="number"
-              min="1"
+              min="20"
+              max="60"
               step="1"
               value={gownSize}
               onChange={(event) => setGownSize(event.target.value)}
@@ -1066,17 +1090,17 @@ export default function StudentsPage() {
         </form>
       </Modal>
 
-      <Modal open={batchOpen} title="Add Students" description="Add one student or enter multiple students. Use Add Row to include more students." onClose={() => !busy && setBatchOpen(false)} size="lg">
+      <Modal open={batchOpen} title="Encode Students" description={`Add students to ${selectedSection?.name ?? "this section"}. Enter several records at once, then save the roster.`} onClose={() => !busy && setBatchOpen(false)} size="lg">
         <div className="students-batch-editor">
           <div className="students-batch-head"><span>#</span><span>Student full name</span><span>Gown size</span><span></span></div>
           {batchRows.map((row, index) => <div className="students-batch-row" key={row.id}>
             <span className="students-batch-number">{index + 1}</span>
             <Input aria-label={`Student ${index + 1} full name`} placeholder="Full name" value={row.full_name} onChange={(event) => setBatchRows((current) => current.map((item) => item.id === row.id ? { ...item, full_name: event.target.value } : item))} />
-            <Input aria-label={`Student ${index + 1} gown size`} type="number" min="1" step="1" placeholder="Size" value={row.gown_size} onChange={(event) => setBatchRows((current) => current.map((item) => item.id === row.id ? { ...item, gown_size: event.target.value } : item))} />
+            <Input aria-label={`Student ${index + 1} gown size`} type="number" min="20" max="60" step="1" placeholder="20–60" value={row.gown_size} onChange={(event) => setBatchRows((current) => current.map((item) => item.id === row.id ? { ...item, gown_size: event.target.value } : item))} />
             <button type="button" className="students-row-remove" aria-label="Remove row" onClick={() => setBatchRows((current) => current.filter((item) => item.id !== row.id))}>×</button>
           </div>)}
           <div className="students-batch-footer"><Button type="button" variant="outline" onClick={() => setBatchRows((current) => [...current, { id: Date.now() + Math.random(), full_name: "", gown_size: "" }])}>+ Add Row</Button><span>{batchRows.length} rows</span></div>
-          <div className="ui-modal__actions"><Button type="button" variant="outline" onClick={() => setBatchOpen(false)}>Cancel</Button><Button disabled={busy || !canManage} onClick={() => void saveBatchStudents()}>{busy ? "Saving..." : "Save Students"}</Button></div>
+          <div className="ui-modal__actions"><Button type="button" variant="outline" onClick={() => setBatchOpen(false)}>Cancel</Button><Button disabled={busy || !canManage} onClick={() => void saveBatchStudents()}>{busy ? "Saving..." : "Save student roster"}</Button></div>
         </div>
       </Modal>
 

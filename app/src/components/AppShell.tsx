@@ -12,6 +12,7 @@ const PlaceholderPage = lazy(() =>
   })),
 );
 const SchoolManagementPage = lazy(() => import("../features/schools/SchoolManagementPage"));
+const StudentsPage = lazy(() => import("../features/students/StudentsPage"));
 const UsersPage = lazy(() => import("../features/users/UsersPage"));
 const RolesPage = lazy(() => import("../features/roles/RolesPage"));
 const ActivityLogsPage = lazy(
@@ -32,7 +33,6 @@ const pagePath = (page: Page) => `/${page}`;
 function pageFromPath(pathname: string): Page | null {
   const cleanPath = pathname.replace(/\/+$/, "") || "/";
   if (cleanPath === "/") return "dashboard";
-  if (cleanPath === "/students") return "schools";
   if (cleanPath === "/role-permissions") return "users";
   const match = navigation.find((item) => pagePath(item.id) === cleanPath);
   return match?.id ?? null;
@@ -62,6 +62,8 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
         return <Dashboard />;
       case "schools":
         return <SchoolManagementPage />;
+      case "students":
+        return <StudentsPage />;
       case "users":
         return location.pathname.replace(/\/+$/, "") === "/role-permissions" ? <RolesPage /> : <UsersPage />;
       case "activity":

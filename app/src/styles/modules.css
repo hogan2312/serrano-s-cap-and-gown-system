@@ -636,3 +636,15 @@
 @media (max-width:760px) {
   .app-profile-menu--sidebar .app-profile__text { display:block; }
 }
+
+/* School management: focused, separated work areas */
+.school-management-flow span.is-current { border-color:var(--color-primary, #7650a8); color:var(--color-primary, #7650a8); background:var(--surface, #fff); }
+.school-management-panel { min-width:0; }
+.school-management-panel .page-heading { padding-top:0; }
+.school-management-panel .schools-tabs { margin-top:4px; }
+@media (max-width:760px) {
+  .school-management-intro { align-items:flex-start; flex-direction:column; }
+  .school-management-flow { justify-content:flex-start; }
+}
+.school-management-flow button { padding:7px 10px; border:1px solid var(--border-color, #e2e8f0); border-radius:999px; background:var(--surface, #fff); color:var(--text-secondary, #64748b); font:inherit; font-weight:650; cursor:pointer; }
+.school-management-flow button:hover { border-color:var(--color-primary, #7650a8); color:var(--color-primary, #7650a8); }

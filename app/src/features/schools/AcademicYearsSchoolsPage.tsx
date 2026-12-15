@@ -100,7 +100,7 @@ export default function AcademicYearsSchoolsPage() {
     hasPermission("operations.manage") ||
     hasPermission("system.manage_configuration");
 
-  const [tab, setTab] = useState<"years" | "schools">("years");
+  const [tab, setTab] = useState<"years" | "schools">("schools");
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [years, setYears] = useState<AcademicYear[]>([]);
   const [schoolYears, setSchoolYears] = useState<SchoolYear[]>([]);
@@ -822,7 +822,7 @@ export default function AcademicYearsSchoolsPage() {
       <header className="page-heading schools-page-heading">
         <div>
           <p className="eyebrow">OPERATIONS SETUP</p>
-          <h1>Academic Years & Schools</h1>
+          <h1>{tab === "schools" ? "School Directory" : "Academic Years"}</h1>
           <p>
             Manage academic years, school registration, and school classifications.
           </p>
