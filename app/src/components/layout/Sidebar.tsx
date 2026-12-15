@@ -1,18 +1,20 @@
 import { useEffect } from "react";
 import type { Page } from "../../types/navigation";
 import { navigation } from "../../types/navigation";
+import { UserProfile } from "./UserProfile";
 
 type Props = {
   page: Page;
   isOnline: boolean;
   email: string;
+  userId: string;
   mobileOpen: boolean;
   onNavigate: (page: Page) => void;
   onClose: () => void;
   onSignOut: () => void;
 };
 
-export function Sidebar({ page, isOnline, email, mobileOpen, onNavigate, onClose, onSignOut }: Props) {
+export function Sidebar({ page, isOnline, email, userId, mobileOpen, onNavigate, onClose, onSignOut }: Props) {
   useEffect(() => {
     if (!mobileOpen) return;
     const previousOverflow = document.body.style.overflow;
@@ -31,9 +33,7 @@ export function Sidebar({ page, isOnline, email, mobileOpen, onNavigate, onClose
     <>
       <button className={`sidebar-scrim${mobileOpen ? " is-visible" : ""}`} aria-label="Close navigation" onClick={onClose} tabIndex={mobileOpen ? 0 : -1} />
       <aside id="scag-primary-navigation" className={`app-sidebar${mobileOpen ? " is-open" : ""}`} aria-label="Main navigation">
-        <div className="app-sidebar__brand">
-          <div className="brand-mark">S</div>
-          <div><strong>Serrano’s</strong><span>Cap &amp; Gown</span></div>
+        <div className="app-sidebar__mobile-tools">
           <button className="sidebar-close" onClick={onClose} aria-label="Close menu">×</button>
         </div>
         <nav className="app-sidebar__nav">
@@ -49,8 +49,7 @@ export function Sidebar({ page, isOnline, email, mobileOpen, onNavigate, onClose
         </nav>
         <div className="app-sidebar__footer">
           <span className={`connection-status ${isOnline ? "online" : "offline"}`}>{isOnline ? "● Online" : "● Offline"}</span>
-          <span className="app-sidebar__email" title={email}>{email}</span>
-          <button className="app-sidebar__signout" onClick={onSignOut}>Sign out</button>
+          <UserProfile userId={userId} email={email} onSignOut={onSignOut} placement="sidebar" />
         </div>
       </aside>
     </>

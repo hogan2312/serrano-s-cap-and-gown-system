@@ -1,14 +1,14 @@
 /* SCAG unified visual system — shared across every module */
 :root {
-  --scag-navy: #202b50;
-  --scag-navy-2: #2b3965;
-  --scag-gold: #c7a64a;
-  --scag-gold-soft: #f7f1df;
-  --scag-page: #f5f6fa;
+  --scag-navy: #49345f;
+  --scag-navy-2: #5b4770;
+  --scag-gold: #c5a45d;
+  --scag-gold-soft: #f4eedf;
+  --scag-page: #f5f2f7;
   --scag-card: #fff;
-  --scag-border: #e5e8f0;
-  --scag-text: #27324b;
-  --scag-muted: #758099;
+  --scag-border: #e8e2ec;
+  --scag-text: #332d39;
+  --scag-muted: #817989;
   --scag-radius: 14px;
   --scag-shadow: 0 5px 18px rgba(27, 39, 72, .055);
   --color-primary: var(--scag-navy);

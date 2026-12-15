@@ -1,15 +1,15 @@
 :root {
   color-scheme: light;
-  --color-primary: #172554;
-  --color-primary-hover: #1e3a8a;
-  --color-primary-soft: #e8eefc;
-  --color-accent: #d4af37;
+  --color-primary: #49345f;
+  --color-primary-hover: #5b4770;
+  --color-primary-soft: #eee8f3;
+  --color-accent: #c5a45d;
   --color-accent-soft: #fbf5df;
-  --color-background: #f6f8fc;
+  --color-background: #f5f2f7;
   --color-surface: #ffffff;
-  --color-text: #1e293b;
-  --color-muted: #64748b;
-  --color-border: #e2e8f0;
+  --color-text: #332d39;
+  --color-muted: #817989;
+  --color-border: #e8e2ec;
   --color-success: #15803d;
   --color-success-soft: #dcfce7;
   --color-warning: #a16207;

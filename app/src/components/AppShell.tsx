@@ -86,13 +86,14 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
         page={page}
         isOnline={isOnline}
         email={email}
+        userId={session.user.id}
         mobileOpen={mobileMenuOpen}
         onNavigate={(nextPage) => navigate(pagePath(nextPage))}
         onClose={closeMobileMenu}
         onSignOut={onSignOut}
       />
       <main className="workspace">
-        <AppTopBar pageLabel={(location.pathname.replace(/\/+$/, "") === "/role-permissions" ? "Roles & Permissions" : navigation.find((item) => item.id === page)?.label) ?? "SCAG"} email={email} userId={session.user.id} onMenuClick={() => setMobileMenuOpen(true)} menuOpen={mobileMenuOpen} onSignOut={onSignOut} />
+        <AppTopBar pageLabel={(location.pathname.replace(/\/+$/, "") === "/role-permissions" ? "Roles & Permissions" : navigation.find((item) => item.id === page)?.label) ?? "SCAG"} onMenuClick={() => setMobileMenuOpen(true)} menuOpen={mobileMenuOpen} />
         {!isOnline && (
           <div className="network-banner" role="status">
             You’re offline. Cached app files may be available, but changes are read-only until your connection returns.

@@ -1,17 +1,13 @@
 import { BrandMark } from "./BrandMark";
 import { NotificationCenter } from "./NotificationCenter";
-import { UserProfile } from "./UserProfile";
 
 type Props = {
   pageLabel: string;
-  email: string;
-  userId: string;
   onMenuClick: () => void;
   menuOpen: boolean;
-  onSignOut: () => void;
 };
 
-export function AppTopBar({ pageLabel, email, userId, onMenuClick, menuOpen, onSignOut }: Props) {
+export function AppTopBar({ pageLabel, onMenuClick, menuOpen }: Props) {
   return (
     <header className="app-topbar">
       <button className="mobile-menu-trigger" type="button" onClick={onMenuClick} aria-label="Open navigation" aria-controls="scag-primary-navigation" aria-expanded={menuOpen}>
@@ -24,7 +20,6 @@ export function AppTopBar({ pageLabel, email, userId, onMenuClick, menuOpen, onS
       </div>
       <div className="app-topbar__right">
         <NotificationCenter />
-        <UserProfile userId={userId} email={email} onSignOut={onSignOut} />
       </div>
     </header>
   );

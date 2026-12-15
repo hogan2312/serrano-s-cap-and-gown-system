@@ -3,7 +3,7 @@ import { getSupabaseClient } from "../../lib/supabase";
 
 type Profile = { display_name: string | null; username: string | null };
 
-export function UserProfile({ userId, email, onSignOut }: { userId: string; email: string; onSignOut: () => void }) {
+export function UserProfile({ userId, email, onSignOut, placement = "header" }: { userId: string; email: string; onSignOut: () => void; placement?: "header" | "sidebar" }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const rootRef = useRef<HTMLDetailsElement>(null);
 
@@ -31,7 +31,7 @@ export function UserProfile({ userId, email, onSignOut }: { userId: string; emai
   const initials = label.split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join("").toUpperCase();
 
   return (
-    <details className="app-profile-menu" ref={rootRef}>
+    <details className={`app-profile-menu${placement === "sidebar" ? " app-profile-menu--sidebar" : ""}`} ref={rootRef}>
       <summary className="app-profile" aria-label={`Account menu for ${label}`}>
         <span className="app-profile__avatar">{initials || "U"}</span>
         <span className="app-profile__text">
