@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { TablePagination } from "./TablePagination";
 
 export type DataTableColumn<T> = {
   key: string;
@@ -17,6 +18,14 @@ type DataTableProps<T> = {
   loadingMessage?: string;
   initialPageSize?: number;
   pageSizeOptions?: number[];
+  /** Enables externally controlled pagination for server-paginated datasets. */
+  serverPagination?: {
+    page: number;
+    pageSize: number;
+    total: number;
+    onPageChange: (page: number) => void;
+    onPageSizeChange: (pageSize: number) => void;
+  };
 };
 
 export function DataTable<T>({
@@ -28,22 +37,27 @@ export function DataTable<T>({
   loadingMessage = "Loading records...",
   initialPageSize = 10,
   pageSizeOptions = [5, 10, 20, 50],
+  serverPagination,
 }: DataTableProps<T>) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(initialPageSize);
 
-  const totalPages = Math.max(1, Math.ceil(data.length / pageSize));
+  const activePage = serverPagination?.page ?? page;
+  const activePageSize = serverPagination?.pageSize ?? pageSize;
+  const total = serverPagination?.total ?? data.length;
+  const totalPages = Math.max(1, Math.ceil(total / activePageSize));
   const visibleRows = useMemo(() => {
+    if (serverPagination) return data;
     const start = (page - 1) * pageSize;
     return data.slice(start, start + pageSize);
-  }, [data, page, pageSize]);
+  }, [data, page, pageSize, serverPagination]);
 
   useEffect(() => {
     setPage((current) => Math.min(current, totalPages));
   }, [totalPages]);
 
-  const startItem = data.length === 0 ? 0 : (page - 1) * pageSize + 1;
-  const endItem = Math.min(page * pageSize, data.length);
+  const startItem = total === 0 ? 0 : (activePage - 1) * activePageSize + 1;
+  const endItem = Math.min(activePage * activePageSize, total);
 
   function changePageSize(value: number) {
     setPageSize(value);
@@ -51,7 +65,7 @@ export function DataTable<T>({
   }
 
   return (
-    <section className="data-table-card" aria-label="Data table">
+    <section className="data-table-card" aria-label="Data table" aria-busy={loading}>
       <div className="data-table-scroll">
         <table className="ui-table data-table">
           <thead>
@@ -64,12 +78,14 @@ export function DataTable<T>({
             </tr>
           </thead>
           <tbody>
-            {loading ? (
-              <tr>
-                <td colSpan={columns.length} className="ui-table__empty" aria-live="polite">
-                  <span className="data-table-loading"><span className="data-table-spinner" />{loadingMessage}</span>
-                </td>
-              </tr>
+            {loading && data.length === 0 ? (
+              Array.from({ length: 5 }, (_, rowIndex) => (
+                <tr key={`loading-${rowIndex}`} className="data-table-skeleton-row" aria-hidden="true">
+                  {columns.map((column) => (
+                    <td key={column.key}><span className="ui-skeleton ui-skeleton--line" /></td>
+                  ))}
+                </tr>
+              ))
             ) : data.length === 0 ? (
               <tr>
                 <td colSpan={columns.length} className="ui-table__empty">{emptyMessage}</td>
@@ -87,26 +103,15 @@ export function DataTable<T>({
         </table>
       </div>
 
-      <footer className="data-table-footer">
-        <div className="data-table-summary">
-          Showing <strong>{startItem}–{endItem}</strong> of <strong>{data.length}</strong> records
-        </div>
-        <div className="data-table-controls">
-          <label className="data-table-page-size">
-            <span>Rows per page</span>
-            <select value={pageSize} onChange={(event) => changePageSize(Number(event.target.value))}>
-              {pageSizeOptions.map((size) => <option key={size} value={size}>{size}</option>)}
-            </select>
-          </label>
-          <div className="data-table-pagination" aria-label="Table pagination">
-            <button type="button" onClick={() => setPage(1)} disabled={page <= 1 || loading} aria-label="First page">«</button>
-            <button type="button" onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={page <= 1 || loading} aria-label="Previous page">‹</button>
-            <span>Page <strong>{page}</strong> of <strong>{totalPages}</strong></span>
-            <button type="button" onClick={() => setPage((current) => Math.min(totalPages, current + 1))} disabled={page >= totalPages || loading} aria-label="Next page">›</button>
-            <button type="button" onClick={() => setPage(totalPages)} disabled={page >= totalPages || loading} aria-label="Last page">»</button>
-          </div>
-        </div>
-      </footer>
+      <TablePagination
+        total={total}
+        page={activePage}
+        pageSize={activePageSize}
+        onPageChange={serverPagination ? (next) => serverPagination.onPageChange(typeof next === "function" ? next(activePage) : next) : setPage}
+        onPageSizeChange={serverPagination ? serverPagination.onPageSizeChange : changePageSize}
+        pageSizeOptions={pageSizeOptions}
+        loading={loading}
+      />
     </section>
   );
 }

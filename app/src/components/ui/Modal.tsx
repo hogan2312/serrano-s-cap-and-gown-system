@@ -12,6 +12,8 @@ type Props = {
   closeOnEscape?: boolean;
   role?: "dialog" | "alertdialog";
   describedBy?: string;
+  closeOnBackdrop?: boolean;
+  preventClose?: boolean;
 };
 
 const FOCUSABLE = [
@@ -34,6 +36,8 @@ export function Modal({
   closeOnEscape = true,
   role = "dialog",
   describedBy,
+  closeOnBackdrop = true,
+  preventClose = false,
 }: Props) {
   const titleId = useId();
   const descriptionId = useId();
@@ -65,7 +69,7 @@ export function Modal({
     });
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && closeOnEscape) {
+      if (event.key === "Escape" && closeOnEscape && !preventClose) {
         event.preventDefault();
         onCloseRef.current();
         return;
@@ -101,7 +105,7 @@ export function Modal({
       document.body.style.paddingRight = previousPaddingRight;
       previouslyFocused?.focus();
     };
-  }, [open, closeOnEscape]);
+  }, [open, closeOnEscape, preventClose]);
 
   if (!open) return null;
 
@@ -109,7 +113,7 @@ export function Modal({
     <div
       className="ui-modal-backdrop"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget && closeOnBackdrop && !preventClose) onClose();
       }}
     >
       <section

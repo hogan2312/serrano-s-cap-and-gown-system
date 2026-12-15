@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useSupabaseQuery } from "../../hooks/useSupabaseQuery";
+import { ErrorState } from "../../components/ui/AsyncState";
 import type { FormEvent } from "react";
 import { getSupabaseClient } from "../../lib/supabase";
 import { usePermissions } from "../../hooks/usePermissions";
@@ -8,8 +11,8 @@ import { Input } from "../../components/ui/Input";
 import { Modal } from "../../components/ui/Modal";
 import { Select } from "../../components/ui/Select";
 import { TablePagination } from "../../components/ui/TablePagination";
-import "./inventory.css";
-
+import { Skeleton } from "../../components/ui/Skeleton";
+import { queryKeys } from "../../lib/query/queryKeys";
 type ItemType = "gown" | "cap";
 type Condition = "good" | "needs_repair" | "damaged";
 type InventoryItem = {
@@ -60,8 +63,22 @@ export default function InventoryPage() {
   const canManage =
     hasPermission("operations.manage") ||
     hasPermission("system.manage_configuration");
-  const [items, setItems] = useState<InventoryItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
+  const inventoryQuery = useSupabaseQuery<InventoryItem[]>(queryKeys.inventory.items, async () => {
+      const { data, error } = await client
+        .from("inventory_items")
+        .select(
+          "id,item_type,gown_size,classification,total_quantity,available_quantity,needs_repair_quantity,damaged_quantity,archived_at",
+        )
+        .is("archived_at", null)
+        .order("item_type")
+        .order("gown_size");
+      if (error) throw error;
+      return (data ?? []) as InventoryItem[];
+    },
+  );
+  const items = inventoryQuery.data ?? [];
+  const loading = inventoryQuery.isPending;
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
   const [modal, setModal] = useState<ModalKind>(null);
@@ -80,35 +97,16 @@ export default function InventoryPage() {
   const [remarks, setRemarks] = useState("");
   const [fromCondition, setFromCondition] = useState<Condition>("good");
   const [toCondition, setToCondition] = useState<Condition>("needs_repair");
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const { data, error } = await client
-        .from("inventory_items")
-        .select(
-          "id,item_type,gown_size,classification,total_quantity,available_quantity,needs_repair_quantity,damaged_quantity,archived_at",
-        )
-        .is("archived_at", null)
-        .order("item_type")
-        .order("gown_size");
-      if (error) throw error;
-      setItems((data ?? []) as InventoryItem[]);
-    } catch (error) {
-      setNotice({ kind: "error", text: errorMessage(error) });
-    } finally {
-      setLoading(false);
-    }
-  }, [client]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
   useEffect(() => {
     if (!notice) return;
     const timer = window.setTimeout(() => setNotice(null), 4500);
     return () => window.clearTimeout(timer);
   }, [notice]);
+
+  useEffect(() => {
+    if (!inventoryQuery.isError) return;
+    setNotice({ kind: "error", text: errorMessage(inventoryQuery.error) });
+  }, [inventoryQuery.isError, inventoryQuery.error]);
 
   const gowns = useMemo(
     () => items.filter((item) => item.item_type === "gown"),
@@ -133,7 +131,10 @@ export default function InventoryPage() {
       }),
     [items, categoryFilter, classificationFilter],
   );
-  const paginatedItems = visibleItems.slice((page - 1) * pageSize, page * pageSize);
+  const paginatedItems = visibleItems.slice(
+    (page - 1) * pageSize,
+    page * pageSize,
+  );
   useEffect(() => setPage(1), [categoryFilter, classificationFilter]);
   const selected = items.find((i) => i.id === selectedItem);
   const sourceQuantity = selected
@@ -162,7 +163,10 @@ export default function InventoryPage() {
     try {
       await action();
       resetModal();
-      await load();
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.inventory.items }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all }),
+      ]);
       setNotice({ kind: "success", text: success });
     } catch (error) {
       setNotice({ kind: "error", text: errorMessage(error) });
@@ -175,17 +179,31 @@ export default function InventoryPage() {
     event.preventDefault();
     await submit(async () => {
       const qty = Number(quantity);
-      if (!Number.isInteger(qty) || qty < 1) throw new Error("Enter a positive whole-number quantity.");
-      const existing = items.find((item) => item.item_type === itemType &&
-        (itemType === "cap" || (String(item.gown_size ?? "").trim().toLowerCase() === gownSize.trim().toLowerCase() &&
-          String(item.classification ?? "").toUpperCase() === classification)));
+      if (!Number.isInteger(qty) || qty < 1)
+        throw new Error("Enter a positive whole-number quantity.");
+      const existing = items.find(
+        (item) =>
+          item.item_type === itemType &&
+          (itemType === "cap" ||
+            (String(item.gown_size ?? "")
+              .trim()
+              .toLowerCase() === gownSize.trim().toLowerCase() &&
+              String(item.classification ?? "").toUpperCase() ===
+                classification)),
+      );
       if (existing) {
-        const { error } = await client.rpc("inventory_add_stock", { p_item_id: existing.id, p_quantity: qty, p_remarks: "Stock addition" });
+        const { error } = await client.rpc("inventory_add_stock", {
+          p_item_id: existing.id,
+          p_quantity: qty,
+          p_remarks: "Stock addition",
+        });
         if (error) throw error;
       } else {
         const { error } = await client.rpc("inventory_create_item", {
-          p_item_type: itemType, p_gown_size: itemType === "gown" ? gownSize.trim() : null,
-          p_classification: itemType === "gown" ? classification : null, p_initial_quantity: qty,
+          p_item_type: itemType,
+          p_gown_size: itemType === "gown" ? gownSize.trim() : null,
+          p_classification: itemType === "gown" ? classification : null,
+          p_initial_quantity: qty,
         });
         if (error) throw error;
       }
@@ -257,7 +275,9 @@ export default function InventoryPage() {
         </div>
         {canManage && (
           <div className="inventory-heading-actions">
-            <Button variant="outline" onClick={() => setModal("adjust")}>Adjust stock</Button>
+            <Button variant="outline" onClick={() => setModal("adjust")}>
+              Adjust stock
+            </Button>
             <Button onClick={() => setModal("stock")}>+ Add stock</Button>
           </div>
         )}
@@ -325,7 +345,31 @@ export default function InventoryPage() {
         </div>
       )}
       {loading ? (
-        <div className="empty-state">Loading inventory…</div>
+        <Card className="inventory-table-card" aria-label="Loading inventory">
+          <div className="inventory-section-title">
+            <div>
+              <Skeleton width={190} height={20} />
+              <div style={{ marginTop: 8 }}><Skeleton width={280} height={12} /></div>
+            </div>
+          </div>
+          <div className="inventory-table-wrap">
+            <table className="inventory-table">
+              <thead><tr>{["Item", "Total", "Ready to use", "Needs repair", "Damaged", "Actions"].map((label) => <th key={label}>{label}</th>)}</tr></thead>
+              <tbody>{Array.from({ length: 5 }, (_, index) => (
+                <tr key={index}>{Array.from({ length: 6 }, (_, cell) => <td key={cell}><Skeleton width={cell === 0 ? 130 : 64} height={14} /></td>)}</tr>
+              ))}</tbody>
+            </table>
+          </div>
+        </Card>
+      ) : inventoryQuery.isError && !inventoryQuery.data ? (
+        <Card className="inventory-table-card">
+          <ErrorState
+            title="Inventory information could not be loaded"
+            message={errorMessage(inventoryQuery.error)}
+            onRetry={() => void inventoryQuery.refetch()}
+            retrying={inventoryQuery.isFetching}
+          />
+        </Card>
       ) : (
         <Card className="inventory-table-card">
           <div className="inventory-section-title">
@@ -381,7 +425,15 @@ export default function InventoryPage() {
           </div>
         </Card>
       )}
-      {!loading && visibleItems.length > 0 && <TablePagination total={visibleItems.length} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize} />}
+      {!loading && visibleItems.length > 0 && (
+        <TablePagination
+          total={visibleItems.length}
+          page={page}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
+      )}
 
       <Modal
         open={modal === "stock"}
@@ -390,19 +442,60 @@ export default function InventoryPage() {
         onClose={resetModal}
       >
         <form className="inventory-form" onSubmit={saveStock}>
-          <label>Item type<Select value={itemType} onChange={(e) => setItemType(e.target.value as ItemType)}>
-            <option value="cap">Cap</option><option value="gown">Gown</option>
-          </Select></label>
-          {itemType === "gown" && <>
-            <label>Gown size<Input value={gownSize} onChange={(e) => setGownSize(e.target.value)} placeholder="e.g. 28" required /></label>
-            <label>Classification<Select value={classification} onChange={(e) => setClassification(e.target.value)}>
-              <option value="NEW">NEW</option><option value="OLD">OLD</option>
-            </Select></label>
-          </>}
-          <label>{itemType === "cap" ? "Number of caps to add" : "Number of gowns to add"}
-            <Input type="number" min="1" step="1" value={quantity} onChange={(e) => setQuantity(e.target.value)} required />
+          <label>
+            Item type
+            <Select
+              value={itemType}
+              onChange={(e) => setItemType(e.target.value as ItemType)}
+            >
+              <option value="cap">Cap</option>
+              <option value="gown">Gown</option>
+            </Select>
           </label>
-          <div className="inventory-form-actions"><Button type="button" variant="outline" onClick={resetModal}>Cancel</Button><Button type="submit" disabled={saving}>{saving ? "Saving…" : "Add stock"}</Button></div>
+          {itemType === "gown" && (
+            <>
+              <label>
+                Gown size
+                <Input
+                  value={gownSize}
+                  onChange={(e) => setGownSize(e.target.value)}
+                  placeholder="e.g. 28"
+                  required
+                />
+              </label>
+              <label>
+                Classification
+                <Select
+                  value={classification}
+                  onChange={(e) => setClassification(e.target.value)}
+                >
+                  <option value="NEW">NEW</option>
+                  <option value="OLD">OLD</option>
+                </Select>
+              </label>
+            </>
+          )}
+          <label>
+            {itemType === "cap"
+              ? "Number of caps to add"
+              : "Number of gowns to add"}
+            <Input
+              type="number"
+              min="1"
+              step="1"
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+              required
+            />
+          </label>
+          <div className="inventory-form-actions">
+            <Button type="button" variant="outline" onClick={resetModal}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? "Saving…" : "Add stock"}
+            </Button>
+          </div>
         </form>
       </Modal>
 

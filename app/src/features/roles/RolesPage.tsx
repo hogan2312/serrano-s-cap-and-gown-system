@@ -1,8 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { Button } from "../../components/ui/Button";
 import { getSupabaseClient } from "../../lib/supabase";
+import { ErrorState } from "../../components/ui/AsyncState";
 import { PERMISSIONS, ROLE_LABELS, type AppRole } from "../../types/permissions";
+import { queryKeys } from "../../lib/query/queryKeys";
 
 interface RolePermission { role: AppRole; permission_code: string; }
 
@@ -10,26 +13,22 @@ const ROLES: AppRole[] = ["admin", "staff", "finance_staff"];
 
 export default function RolesPage({ embedded = false }: { embedded?: boolean }) {
   const navigate = useNavigate();
-  const [permissions, setPermissions] = useState<RolePermission[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
+  const permissionsQuery = useQuery({
+    queryKey: queryKeys.rolePermissions,
+    queryFn: async () => {
+      const { data, error } = await getSupabaseClient().from("role_permissions")
+        .select("role, permission_code").order("role");
+      if (error) throw error;
+      return (data ?? []) as RolePermission[];
+    },
+  });
+  const permissions = permissionsQuery.data ?? [];
+  const loading = permissionsQuery.isPending;
   const [saving, setSaving] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  async function load() {
-    setLoading(true);
-    setError("");
-    try {
-      const { data, error } = await getSupabaseClient().from("role_permissions")
-        .select("role, permission_code").order("role");
-      if (error) throw error;
-      setPermissions((data ?? []) as RolePermission[]);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to load role permissions.");
-    } finally { setLoading(false); }
-  }
-
-  useEffect(() => { void load(); }, []);
 
   async function toggle(role: AppRole, code: string, enabled: boolean) {
     const key = `${role}:${code}`;
@@ -45,7 +44,7 @@ export default function RolesPage({ embedded = false }: { embedded?: boolean }) 
           .delete().eq("role", role).eq("permission_code", code);
         if (error) throw error;
       }
-      await load();
+      await queryClient.invalidateQueries({ queryKey: queryKeys.rolePermissions });
       setNotice(`${ROLE_LABELS[role]} permissions updated.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to update role permissions.");
@@ -57,6 +56,7 @@ export default function RolesPage({ embedded = false }: { embedded?: boolean }) 
       {!embedded && <div className="page-heading roles-page__heading"><div><p className="eyebrow">Administration</p><h1>Roles &amp; Permissions</h1><p className="muted">Configure the default access inherited by users assigned to each role.</p></div><Button variant="outline" onClick={() => navigate("/users")}>← Back to User Management</Button></div>}
       <p className="muted roles-page__hint">Changes affect every user with that role unless an individual permission override is set on their account. Super Admin access is protected.</p>
       {error && <div className="ui-alert ui-alert--danger" role="alert">{error}</div>}
+      {permissionsQuery.isError && <ErrorState message={permissionsQuery.error.message} onRetry={() => void permissionsQuery.refetch()} retrying={permissionsQuery.isFetching} />}
       {notice && <div className="ui-alert ui-alert--success" role="status">{notice}</div>}
       {loading ? <p>Loading role permissions…</p> : (
         <div className="roles-permission-grid">

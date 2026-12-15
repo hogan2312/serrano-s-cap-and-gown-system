@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import type { FormEvent } from "react";
 import { Button } from "../../components/ui/Button";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
@@ -11,8 +12,7 @@ import { StatusBadge } from "../../components/ui/StatusBadge";
 import { Toast } from "../../components/ui/Toast";
 import { usePermissions } from "../../hooks/usePermissions";
 import { getSupabaseClient } from "../../lib/supabase";
-import "./schools.css";
-
+import { queryKeys } from "../../lib/query/queryKeys";
 type AcademicYear = {
   id: string;
   year: number;
@@ -94,6 +94,7 @@ function errorMessage(error: unknown) {
 
 export default function AcademicYearsSchoolsPage() {
   const client = getSupabaseClient();
+  const queryClient = useQueryClient();
   const { hasPermission, loading: permissionLoading } = usePermissions();
   const canManage =
     hasPermission("operations.manage") ||
@@ -166,38 +167,32 @@ export default function AcademicYearsSchoolsPage() {
     async (preferredYearId?: string) => {
       setLoading(true);
       try {
-        const [yearResult, schoolResult, linkResult] = await Promise.all([
-          client
-            .from("academic_years")
-            .select("id,year,name,is_current,archived_at")
-            .order("year", { ascending: false }),
-          client
-            .from("schools")
-            .select("id,name,address,contact_person,contact_number,archived_at")
-            .order("name"),
-          client
-            .from("school_years")
-            .select(
-              "id,school_id,academic_year_id,gown_classification,graduation_level,archived_at,rental_price",
-            )
-            .order("created_at", { ascending: false }),
-        ]);
-        if (yearResult.error)
-          throw new Error(`Academic years: ${errorMessage(yearResult.error)}`);
-        if (schoolResult.error)
-          throw new Error(`Schools: ${errorMessage(schoolResult.error)}`);
-        if (linkResult.error)
-          throw new Error(
-            `School-year assignments: ${errorMessage(linkResult.error)}`,
-          );
-
-        const nextYears = (yearResult.data ?? []) as AcademicYear[];
-        const schools = (schoolResult.data ?? []) as School[];
-        const schoolMap = new Map(schools.map((school) => [school.id, school]));
-        const links = (linkResult.data ?? []).flatMap((link) => {
-          const school = schoolMap.get(link.school_id);
-          return school ? [{ ...link, school }] : [];
-        }) as SchoolYear[];
+        // Invalidate the shared directory query before loading the latest server state.
+        await queryClient.invalidateQueries({ queryKey: queryKeys.academicManagement.directory });
+        const directory = await queryClient.fetchQuery({
+          queryKey: queryKeys.academicManagement.directory,
+          staleTime: 30_000,
+          queryFn: async () => {
+            const [yearResult, schoolResult, linkResult] = await Promise.all([
+              client.from("academic_years").select("id,year,name,is_current,archived_at").order("year", { ascending: false }),
+              client.from("schools").select("id,name,address,contact_person,contact_number,archived_at").order("name"),
+              client.from("school_years").select("id,school_id,academic_year_id,gown_classification,graduation_level,archived_at,rental_price").order("created_at", { ascending: false }),
+            ]);
+            if (yearResult.error) throw new Error(`Academic years: ${errorMessage(yearResult.error)}`);
+            if (schoolResult.error) throw new Error(`Schools: ${errorMessage(schoolResult.error)}`);
+            if (linkResult.error) throw new Error(`School-year assignments: ${errorMessage(linkResult.error)}`);
+            const nextYears = (yearResult.data ?? []) as AcademicYear[];
+            const schools = (schoolResult.data ?? []) as School[];
+            const schoolMap = new Map(schools.map((school) => [school.id, school]));
+            const links = (linkResult.data ?? []).flatMap((link) => {
+              const school = schoolMap.get(link.school_id);
+              return school ? [{ ...link, school }] : [];
+            }) as SchoolYear[];
+            return { years: nextYears, schoolYears: links };
+          },
+        });
+        const nextYears = directory.years;
+        const links = directory.schoolYears;
 
         setYears(nextYears);
         setSchoolYears(links);
@@ -226,7 +221,7 @@ export default function AcademicYearsSchoolsPage() {
         setLoading(false);
       }
     },
-    [client],
+    [client, queryClient],
   );
 
   useEffect(() => {
@@ -240,15 +235,20 @@ export default function AcademicYearsSchoolsPage() {
 
   const loadSections = useCallback(
     async (schoolYearId: string) => {
-      const { data, error } = await client
-        .from("school_sections")
-        .select("id,school_year_id,name,archived_at")
-        .eq("school_year_id", schoolYearId)
-        .order("name");
-      if (error) throw error;
-      setSections((data ?? []) as SchoolSection[]);
+      const rows = await queryClient.fetchQuery({
+        queryKey: queryKeys.academicManagement.sections(schoolYearId),
+        staleTime: 30_000,
+        queryFn: async () => {
+          const { data, error } = await client.from("school_sections")
+            .select("id,school_year_id,name,archived_at")
+            .eq("school_year_id", schoolYearId).order("name");
+          if (error) throw error;
+          return (data ?? []) as SchoolSection[];
+        },
+      });
+      setSections(rows);
     },
-    [client],
+    [client, queryClient],
   );
 
   function openCreateYear() {

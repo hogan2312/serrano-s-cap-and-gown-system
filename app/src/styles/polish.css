@@ -255,3 +255,23 @@
 @media (max-width: 640px) {
   .app-toast { top: max(12px, env(safe-area-inset-top)) !important; right: 12px !important; width: calc(100vw - 24px) !important; }
 }
+
+
+/* App-wide toast host: notifications are rendered once, above pages and dialogs. */
+.app-toast-region {
+  position: fixed;
+  z-index: 2200;
+  top: max(18px, env(safe-area-inset-top));
+  right: max(18px, env(safe-area-inset-right));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  width: min(420px, calc(100vw - 36px));
+  pointer-events: none;
+}
+.app-toast-region .app-toast { position: relative !important; inset: auto !important; width: 100% !important; pointer-events: auto; }
+.app-toast--warning .app-toast__indicator { color: #8a5700; background: #fff5d9; }
+@media (max-width: 640px) {
+  .app-toast-region { top: max(12px, env(safe-area-inset-top)); right: 12px; width: calc(100vw - 24px); }
+}

@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { getSupabaseClient } from "../../lib/supabase";
 import { TablePagination } from "../../components/ui/TablePagination";
+import { ErrorState } from "../../components/ui/AsyncState";
 import type { ActivityLog } from "../../types/permissions";
+import { queryKeys } from "../../lib/query/queryKeys";
+import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 
 type ActorProfile = { id: string; display_name: string | null; username: string | null };
 
@@ -15,67 +19,61 @@ function shortReference(value: string | null) {
 }
 
 export default function ActivityLogsPage() {
-  const [logs, setLogs] = useState<ActivityLog[]>([]);
-  const [actors, setActors] = useState<Record<string, string>>({});
-  const [loading, setLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState("");
+  const activityQuery = useQuery({
+    queryKey: queryKeys.activityLogs,
+    queryFn: async () => {
+      const client = getSupabaseClient();
+      const { data, error } = await client
+        .from("activity_logs")
+        .select("id, actor_id, action, entity_type, entity_id, before_data, after_data, occurred_at")
+        .order("occurred_at", { ascending: false });
+      if (error) throw error;
+      const rows = (data ?? []) as ActivityLog[];
+      const actorIds = [...new Set(rows.map((row) => row.actor_id).filter((id): id is string => Boolean(id)))];
+      let names: Record<string, string> = {};
+      if (actorIds.length) {
+        const { data: profiles, error: profileError } = await client
+          .from("profiles")
+          .select("id, display_name, username")
+          .in("id", actorIds);
+        if (profileError) throw profileError;
+        names = Object.fromEntries(((profiles ?? []) as ActorProfile[]).map((profile) => [
+          profile.id,
+          profile.display_name?.trim() || profile.username?.trim() || "User",
+        ]));
+      }
+      return { logs: rows, actors: names };
+    },
+  });
+  const logs = activityQuery.data?.logs ?? [];
+  const actors = activityQuery.data?.actors ?? {};
+  const loading = activityQuery.isPending;
+  const errorMessage = activityQuery.isError ? "We couldn't load activity records. Please try again." : "";
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search);
   const [actionFilter, setActionFilter] = useState("all");
   const [entityFilter, setEntityFilter] = useState("all");
   const [dateFilter, setDateFilter] = useState("all");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  useEffect(() => {
-    let active = true;
-    async function loadLogs() {
-      setLoading(true);
-      setErrorMessage("");
-      try {
-        const client = getSupabaseClient();
-        const { data, error } = await client
-          .from("activity_logs")
-          .select("id, actor_id, action, entity_type, entity_id, before_data, after_data, occurred_at")
-          .order("occurred_at", { ascending: false });
-        if (error) throw error;
-        const rows = (data ?? []) as ActivityLog[];
-        const actorIds = [...new Set(rows.map((row) => row.actor_id).filter((id): id is string => Boolean(id)))];
-        let names: Record<string, string> = {};
-        if (actorIds.length) {
-          const { data: profiles, error: profileError } = await client
-            .from("profiles")
-            .select("id, display_name, username")
-            .in("id", actorIds);
-          if (!profileError) {
-            names = Object.fromEntries(((profiles ?? []) as ActorProfile[]).map((profile) => [
-              profile.id,
-              profile.display_name?.trim() || profile.username?.trim() || "User",
-            ]));
-          }
-        }
-        if (active) {
-          setLogs(rows);
-          setActors(names);
-        }
-      } catch (error) {
-        console.error(error);
-        if (active) setErrorMessage("We couldn't load activity records. Please try again.");
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-    void loadLogs();
-    return () => { active = false; };
-  }, []);
 
   const actions = useMemo(() => [...new Set(logs.map((log) => log.action))].sort(), [logs]);
   const entities = useMemo(() => [...new Set(logs.map((log) => log.entity_type))].sort(), [logs]);
+  // Build searchable text only when the underlying activity data changes,
+  // rather than rebuilding strings for every keystroke/filter update.
+  const indexedLogs = useMemo(() => logs.map((log) => {
+    const actorName = log.actor_id ? actors[log.actor_id] ?? "User" : "System";
+    return {
+      log,
+      searchable: [actorName, log.action, log.entity_type, log.entity_id ?? ""].join(" ").toLocaleLowerCase(),
+    };
+  }), [logs, actors]);
+
   const filteredLogs = useMemo(() => {
-    const query = search.trim().toLowerCase();
+    const query = debouncedSearch.trim().toLocaleLowerCase();
     const now = new Date();
-    return logs.filter((log) => {
-      const actorName = log.actor_id ? actors[log.actor_id] ?? "User" : "System";
-      const searchable = [actorName, log.action, log.entity_type, log.entity_id ?? ""].join(" ").toLowerCase();
+    return indexedLogs.filter(({ log, searchable }) => {
       if (query && !searchable.includes(query)) return false;
       if (actionFilter !== "all" && log.action !== actionFilter) return false;
       if (entityFilter !== "all" && log.entity_type !== entityFilter) return false;
@@ -88,11 +86,11 @@ export default function ActivityLogsPage() {
         if (date < start) return false;
       }
       return true;
-    });
-  }, [logs, actors, search, actionFilter, entityFilter, dateFilter]);
+    }).map(({ log }) => log);
+  }, [indexedLogs, debouncedSearch, actionFilter, entityFilter, dateFilter]);
 
   const paginatedLogs = filteredLogs.slice((page - 1) * pageSize, page * pageSize);
-  useEffect(() => setPage(1), [search, actionFilter, entityFilter, dateFilter]);
+  useEffect(() => setPage(1), [debouncedSearch, actionFilter, entityFilter, dateFilter]);
 
   function clearFilters() {
     setSearch(""); setActionFilter("all"); setEntityFilter("all"); setDateFilter("all");
@@ -109,7 +107,7 @@ export default function ActivityLogsPage() {
         <div className="activity-total"><strong>{filteredLogs.length}</strong><span>activities shown</span></div>
       </div>
 
-      {errorMessage && <div className="activity-error" role="alert">{errorMessage}</div>}
+      {errorMessage && <ErrorState message={errorMessage} onRetry={() => void activityQuery.refetch()} retrying={activityQuery.isFetching} />}
 
       <section className="activity-filter-panel" aria-label="Activity filters">
         <div className="activity-search-wrap">

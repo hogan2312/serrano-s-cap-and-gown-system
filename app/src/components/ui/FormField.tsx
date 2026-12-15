@@ -1,4 +1,10 @@
-import type { ReactNode } from "react";
+import { cloneElement, isValidElement, useId, type ReactNode } from "react";
+
+type ControlProps = {
+  id?: string;
+  "aria-invalid"?: boolean;
+  "aria-describedby"?: string;
+};
 
 type Props = {
   label: string;
@@ -10,12 +16,25 @@ type Props = {
 };
 
 export function FormField({ label, htmlFor, hint, error, required = false, children }: Props) {
+  const generatedId = useId();
+  const hintId = hint ? `${generatedId}-hint` : undefined;
+  const errorId = error ? `${generatedId}-error` : undefined;
+  const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
+
+  const control = isValidElement<ControlProps>(children)
+    ? cloneElement(children, {
+        id: children.props.id ?? htmlFor,
+        "aria-invalid": error ? true : children.props["aria-invalid"],
+        "aria-describedby": [children.props["aria-describedby"], describedBy].filter(Boolean).join(" ") || undefined,
+      })
+    : children;
+
   return (
-    <div className="ui-form-field">
+    <div className={`ui-form-field${error ? " ui-form-field--error" : ""}`}>
       <label htmlFor={htmlFor}>{label}{required ? <span className="ui-form-field__required" aria-hidden="true"> *</span> : null}</label>
-      {children}
-      {error ? <p className="ui-form-field__error">{error}</p> : null}
-      {!error && hint ? <p className="ui-form-field__hint">{hint}</p> : null}
+      {control}
+      {error ? <p id={errorId} className="ui-form-field__error" role="alert">{error}</p> : null}
+      {!error && hint ? <p id={hintId} className="ui-form-field__hint">{hint}</p> : null}
     </div>
   );
 }

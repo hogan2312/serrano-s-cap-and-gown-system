@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import type { ChangeEvent, FormEvent } from "react";
 import { Button } from "../../components/ui/Button";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
@@ -11,8 +12,8 @@ import { StatusBadge } from "../../components/ui/StatusBadge";
 import { Toast } from "../../components/ui/Toast";
 import { usePermissions } from "../../hooks/usePermissions";
 import { getSupabaseClient } from "../../lib/supabase";
-import "./students.css";
-
+import { queryKeys } from "../../lib/query/queryKeys";
+import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 type AcademicYear = {
   id: string;
   name: string;
@@ -87,6 +88,7 @@ function escapeHtml(value: string) {
 
 export default function StudentsPage() {
   const db = getSupabaseClient();
+  const queryClient = useQueryClient();
   const { hasPermission, loading: permissionLoading } = usePermissions();
   const canManage =
     hasPermission("operations.manage") ||
@@ -95,6 +97,11 @@ export default function StudentsPage() {
     [schoolYears, setSchoolYears] = useState<SchoolYear[]>([]),
     [sections, setSections] = useState<Section[]>([]),
     [students, setStudents] = useState<Student[]>([]);
+  const [studentTotal, setStudentTotal] = useState(0);
+  const [studentPage, setStudentPage] = useState(1);
+  const [studentPageSize, setStudentPageSize] = useState(10);
+  const [studentLoading, setStudentLoading] = useState(false);
+  const [existingStudentNames, setExistingStudentNames] = useState<Set<string>>(new Set());
   const [sectionCounts, setSectionCounts] = useState<Record<string, number>>(
       {},
     ),
@@ -140,7 +147,11 @@ export default function StudentsPage() {
     ]);
   const notify = (text: string, type: "success" | "danger" = "success") =>
     setNotice({ id: Date.now() + Math.random(), text, type });
+  const debouncedSearch = useDebouncedValue(search);
+  useEffect(() => { setStudentPage(1); }, [debouncedSearch, sizeFilter, showArchived]);
   const selectedYear = years.find((year) => year.id === selectedYearId) ?? null;
+  const normalizedStudentSearch = debouncedSearch.trim().toLocaleLowerCase();
+  const normalizedSizeFilter = sizeFilter.toLocaleLowerCase();
   const activeSchoolYears = useMemo(
     () =>
       schoolYears.filter(
@@ -154,52 +165,27 @@ export default function StudentsPage() {
     () => sections.filter((section) => showArchived || !section.archived_at),
     [sections, showArchived],
   );
-  const visibleStudents = useMemo(
-    () =>
-      students.filter(
-        (student) =>
-          (showArchived || !student.archived_at) &&
-          student.full_name.toLowerCase().includes(search.toLowerCase()) &&
-          (sizeFilter === "ALL" ||
-            student.gown_size.toLowerCase() === sizeFilter.toLowerCase()),
-      ),
-    [students, search, showArchived, sizeFilter],
-  );
-  const availableSizes = useMemo(
-    () =>
-      [
-        ...new Set(
-          students
-            .filter((student) => !student.archived_at)
-            .map((student) => student.gown_size),
-        ),
-      ].sort((a, b) => a.localeCompare(b)),
-    [students],
-  );
+  const visibleStudents = students;
+  const availableSizes = useMemo(() => Array.from({ length: 41 }, (_, index) => String(index + 20)), []);
 
   const loadSetup = useCallback(async () => {
     setLoading(true);
     try {
-      const [yr, sch, links, sectionRows, studentRows] = await Promise.all([
-        db
-          .from("academic_years")
-          .select("id,name,year,is_current,archived_at")
-          .order("year", { ascending: false }),
-        db.from("schools").select("id,name,address,archived_at").order("name"),
-        db
-          .from("school_years")
-          .select(
-            "id,school_id,academic_year_id,gown_classification,graduation_level,archived_at",
-          )
-          .order("created_at", { ascending: false }),
-        db.from("school_sections").select("id,school_year_id,archived_at"),
-        db.from("school_students").select("id,school_section_id,archived_at"),
-      ]);
+      await queryClient.invalidateQueries({ queryKey: queryKeys.students.directorySetup });
+      const [yr, sch, links, sectionRows] = await queryClient.fetchQuery({
+        queryKey: queryKeys.students.directorySetup,
+        staleTime: 30_000,
+        queryFn: () => Promise.all([
+          db.from("academic_years").select("id,name,year,is_current,archived_at").order("year", { ascending: false }),
+          db.from("schools").select("id,name,address,archived_at").order("name"),
+          db.from("school_years").select("id,school_id,academic_year_id,gown_classification,graduation_level,archived_at").order("created_at", { ascending: false }),
+          db.from("school_sections").select("id,school_year_id,archived_at"),
+        ]),
+      });
       if (yr.error) throw yr.error;
       if (sch.error) throw sch.error;
       if (links.error) throw links.error;
       if (sectionRows.error) throw sectionRows.error;
-      if (studentRows.error) throw studentRows.error;
       const schoolMap = new Map(
         ((sch.data ?? []) as School[]).map((school) => [school.id, school]),
       );
@@ -219,14 +205,24 @@ export default function StudentsPage() {
           sectionIdToYear.set(section.id, section.school_year_id);
         }
       });
+      // Fetch aggregate counts only; never download every student just to count them.
+      const activeSectionIds = [...sectionIdToYear.keys()];
+      const countResults = await Promise.all(activeSectionIds.map(async (sectionId) => {
+        const { count, error } = await db
+          .from("school_students")
+          .select("id", { count: "exact", head: true })
+          .eq("school_section_id", sectionId)
+          .is("archived_at", null);
+        if (error) throw error;
+        return { sectionId, count: count ?? 0 };
+      }));
       const studentMap: Record<string, number> = {};
       const bySection: Record<string, number> = {};
-      (studentRows.data ?? []).forEach((student) => {
-        const yearLink = sectionIdToYear.get(student.school_section_id);
-        if (yearLink && !student.archived_at) {
-          studentMap[yearLink] = (studentMap[yearLink] ?? 0) + 1;
-          bySection[student.school_section_id] =
-            (bySection[student.school_section_id] ?? 0) + 1;
+      countResults.forEach(({ sectionId, count }) => {
+        const yearLink = sectionIdToYear.get(sectionId);
+        if (yearLink) {
+          studentMap[yearLink] = (studentMap[yearLink] ?? 0) + count;
+          bySection[sectionId] = count;
         }
       });
       setSectionCounts(sectionMap);
@@ -245,37 +241,69 @@ export default function StudentsPage() {
     } finally {
       setLoading(false);
     }
-  }, [db]);
+  }, [db, queryClient]);
   useEffect(() => {
     void loadSetup();
   }, [loadSetup]);
 
   const loadSections = useCallback(
     async (schoolYearId: string) => {
-      const { data, error } = await db
-        .from("school_sections")
-        .select("id,school_year_id,name,archived_at")
-        .eq("school_year_id", schoolYearId)
-        .order("name");
-      if (error) throw error;
-      setSections((data ?? []) as Section[]);
+      await queryClient.invalidateQueries({ queryKey: queryKeys.students.sections(schoolYearId) });
+      const data = await queryClient.fetchQuery({
+        queryKey: queryKeys.students.sections(schoolYearId),
+        staleTime: 30_000,
+        queryFn: async () => {
+          const { data, error } = await db.from("school_sections").select("id,school_year_id,name,archived_at").eq("school_year_id", schoolYearId).order("name");
+          if (error) throw error;
+          return (data ?? []) as Section[];
+        },
+      });
+      setSections(data);
     },
-    [db],
+    [db, queryClient],
   );
   const loadStudents = useCallback(
-    async (sectionId: string) => {
-      const { data, error } = await db
-        .from("school_students")
-        .select(
-          "id,school_section_id,full_name,gown_size,archived_at,created_at,updated_at",
-        )
-        .eq("school_section_id", sectionId)
-        .order("full_name");
-      if (error) throw error;
-      setStudents((data ?? []) as Student[]);
+    async (sectionId: string, requestedPage = studentPage) => {
+      setStudentLoading(true);
+      try {
+        await queryClient.invalidateQueries({ queryKey: queryKeys.students.records(sectionId) });
+        const from = (requestedPage - 1) * studentPageSize;
+        const to = from + studentPageSize - 1;
+        const queryKey = [...queryKeys.students.records(sectionId), requestedPage, studentPageSize, normalizedStudentSearch, sizeFilter, showArchived] as const;
+        const result = await queryClient.fetchQuery({
+          queryKey,
+          staleTime: 30_000,
+          queryFn: async () => {
+            let query = db
+              .from("school_students")
+              .select("id,school_section_id,full_name,gown_size,archived_at,created_at,updated_at", { count: "exact" })
+              .eq("school_section_id", sectionId)
+              .order("full_name", { ascending: true })
+              .range(from, to);
+            if (!showArchived) query = query.is("archived_at", null);
+            if (normalizedStudentSearch) query = query.ilike("full_name", `%${normalizedStudentSearch.replace(/[%,]/g, "\\$&")}%`);
+            if (sizeFilter !== "ALL") query = query.eq("gown_size", sizeFilter);
+            const { data, count, error } = await query;
+            if (error) throw error;
+            return { rows: (data ?? []) as Student[], total: count ?? 0 };
+          },
+        });
+        setStudents(result.rows);
+        setStudentTotal(result.total);
+        const lastPage = Math.max(1, Math.ceil(result.total / studentPageSize));
+        if (requestedPage > lastPage) setStudentPage(lastPage);
+      } finally {
+        setStudentLoading(false);
+      }
     },
-    [db],
+    [db, queryClient, studentPage, studentPageSize, normalizedStudentSearch, sizeFilter, showArchived],
   );
+  useEffect(() => {
+    if (!selectedSection) return;
+    void loadStudents(selectedSection.id, studentPage).catch((error) =>
+      notify(`Unable to load students. ${messageOf(error)}`, "danger"),
+    );
+  }, [selectedSection, studentPage, studentPageSize, normalizedStudentSearch, sizeFilter, showArchived, loadStudents]);
   async function openSchool(schoolYear: SchoolYear) {
     setSelectedSchoolYear(schoolYear);
     setSelectedSection(null);
@@ -323,12 +351,8 @@ export default function StudentsPage() {
   }
 
   async function openSection(section: Section) {
+    setStudentPage(1);
     setSelectedSection(section);
-    try {
-      await loadStudents(section.id);
-    } catch (error) {
-      notify(`Unable to load students. ${messageOf(error)}`, "danger");
-    }
   }
   function openStudentForm(student?: Student) {
     setEditingStudent(student ?? null);
@@ -391,7 +415,9 @@ export default function StudentsPage() {
         if (historyError) throw historyError;
       }
       setStudentModal(false);
-      await loadStudents(selectedSection.id);
+      if (editingStudent) await queryClient.invalidateQueries({ queryKey: queryKeys.students.sizeHistory(editingStudent.id) });
+      await loadStudents(selectedSection.id, studentPage);
+      await loadSetup();
       notify(editingStudent ? "Student updated." : "Student added.");
     } catch (error) {
       notify(`Unable to save student. ${messageOf(error)}`, "danger");
@@ -412,7 +438,8 @@ export default function StudentsPage() {
         })
         .eq("id", student.id);
       if (error) throw error;
-      if (selectedSection) await loadStudents(selectedSection.id);
+      if (selectedSection) await loadStudents(selectedSection.id, studentPage);
+      await loadSetup();
       notify(restore ? "Student restored." : "Student archived.");
     } catch (error) {
       notify(`Unable to update student. ${messageOf(error)}`, "danger");
@@ -422,25 +449,41 @@ export default function StudentsPage() {
   }
   async function openHistory(student: Student) {
     setHistoryStudent(student);
-    const { data, error } = await db
-      .from("student_gown_size_history")
-      .select("id,previous_size,new_size,changed_at,changed_by")
-      .eq("student_id", student.id)
-      .order("changed_at", { ascending: false });
-    if (error) {
+    try {
+      const data = await queryClient.fetchQuery({
+        queryKey: queryKeys.students.sizeHistory(student.id),
+        staleTime: 30_000,
+        queryFn: async () => {
+          const { data, error } = await db.from("student_gown_size_history").select("id,previous_size,new_size,changed_at,changed_by").eq("student_id", student.id).order("changed_at", { ascending: false });
+          if (error) throw error;
+          return (data ?? []) as History[];
+        },
+      });
+      setHistory(data);
+    } catch (error) {
       notify(`Unable to load size history. ${messageOf(error)}`, "danger");
-      return;
     }
-    setHistory((data ?? []) as History[]);
   }
 
-  function validateRows(rows: ImportRow[]) {
-    const seen = new Set<string>(),
-      current = new Set(
-        students
-          .filter((student) => !student.archived_at)
-          .map((student) => student.full_name.trim().toLowerCase()),
-      );
+  async function fetchExistingStudentNames(sectionId: string) {
+    const names = new Set<string>();
+    const batchSize = 1000;
+    for (let from = 0; ; from += batchSize) {
+      const { data, error } = await db
+        .from("school_students")
+        .select("full_name")
+        .eq("school_section_id", sectionId)
+        .is("archived_at", null)
+        .order("full_name")
+        .range(from, from + batchSize - 1);
+      if (error) throw error;
+      (data ?? []).forEach((row) => names.add(String(row.full_name).trim().toLowerCase()));
+      if (!data || data.length < batchSize) break;
+    }
+    return names;
+  }
+  function validateRows(rows: ImportRow[], current = existingStudentNames) {
+    const seen = new Set<string>();
     return rows.map((row) => {
       const errors = [...row.errors],
         key = row.full_name.trim().toLowerCase();
@@ -458,7 +501,7 @@ export default function StudentsPage() {
       return { ...row, errors: [...new Set(errors)] };
     });
   }
-  function normalizeRows(raw: unknown[][]): ImportRow[] {
+  function normalizeRows(raw: unknown[][], current = existingStudentNames): ImportRow[] {
     const headerIndex = raw.findIndex((row) =>
         row.some((cell) =>
           /student\s*name|full\s*name|^name$/i.test(String(cell ?? "").trim()),
@@ -484,6 +527,7 @@ export default function StudentsPage() {
           errors: [],
         }))
         .filter((row) => row.full_name || row.gown_size),
+      current,
     );
   }
   async function handleExcel(file: File) {
@@ -496,7 +540,9 @@ export default function StudentsPage() {
         header: 1,
         defval: "",
       });
-      setPreviewRows(normalizeRows(rows));
+      const currentNames = selectedSection ? await fetchExistingStudentNames(selectedSection.id) : new Set<string>();
+      setExistingStudentNames(currentNames);
+      setPreviewRows(normalizeRows(rows, currentNames));
       setImportFileName(file.name);
       setImportSource("EXCEL");
     } catch (error) {
@@ -537,7 +583,9 @@ export default function StudentsPage() {
           throw new Error(
             "No name-and-size rows were recognized. Try a clearer, straight-on image or use Excel import.",
           );
-        setPreviewRows(validateRows(parsed));
+        const currentNames = selectedSection ? await fetchExistingStudentNames(selectedSection.id) : new Set<string>();
+        setExistingStudentNames(currentNames);
+        setPreviewRows(validateRows(parsed, currentNames));
         setImportFileName(file.name);
         setImportSource("IMAGE");
       } finally {
@@ -577,7 +625,8 @@ export default function StudentsPage() {
       setPreviewRows([]);
       setImportFileName("");
       setImportOpen(false);
-      await loadStudents(selectedSection.id);
+      await loadStudents(selectedSection.id, studentPage);
+      await loadSetup();
       notify(`${valid.length} students imported${invalid ? `; ${invalid} invalid rows skipped` : ""}.`);
     } catch (error) {
       notify(`Import failed. ${messageOf(error)}`, "danger");
@@ -596,8 +645,7 @@ export default function StudentsPage() {
     XLSX.utils.book_append_sheet(book, sheet, "Students");
     XLSX.writeFile(book, "SCAG_Student_Import_Template.xlsx");
   }
-  function labelDocument() {
-    const rows = students.filter((student) => !student.archived_at);
+  function labelDocument(rows: Student[]) {
     const labels = rows.map((student) => `
       <article class="label">
         <div class="brand">SERRANO'S CAP AND GOWN</div>
@@ -622,24 +670,51 @@ export default function StudentsPage() {
       @media screen{body{padding:8px;background:#eee}.grid{background:white}}
       </style></head><body><main class="grid">${labels}</main></body></html>`;
   }
-  function downloadLabelsWord() {
-    const blob = new Blob(["\ufeff", labelDocument()], { type: "application/msword" });
+  async function fetchAllActiveStudents(sectionId: string) {
+    const all: Student[] = [];
+    const batchSize = 1000;
+    for (let from = 0; ; from += batchSize) {
+      const { data, error } = await db
+        .from("school_students")
+        .select("id,school_section_id,full_name,gown_size,archived_at,created_at,updated_at")
+        .eq("school_section_id", sectionId)
+        .is("archived_at", null)
+        .order("full_name")
+        .range(from, from + batchSize - 1);
+      if (error) throw error;
+      all.push(...((data ?? []) as Student[]));
+      if (!data || data.length < batchSize) break;
+    }
+    return all;
+  }
+  async function downloadLabelsWord() {
+    if (!selectedSection) return;
+    try {
+      const rows = await fetchAllActiveStudents(selectedSection.id);
+      if (!rows.length) { notify("There are no active students to print.", "danger"); return; }
+      const blob = new Blob(["\ufeff", labelDocument(rows)], { type: "application/msword" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
     anchor.download = `SCAG_Student_Labels_${(selectedSection?.name ?? "Section").replace(/[^a-z0-9_-]+/gi, "_")}.doc`;
     anchor.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) { notify(`Unable to generate labels. ${messageOf(error)}`, "danger"); }
   }
-  function downloadLabelsPdf() {
+  async function downloadLabelsPdf() {
+    if (!selectedSection) return;
     const popup = window.open("", "_blank", "width=900,height=700");
     if (!popup) {
       notify("Allow pop-ups to generate the PDF. Choose Save as PDF in the print destination.", "danger");
       return;
     }
-    popup.document.open();
-    popup.document.write(`${labelDocument()}<script>window.onload=()=>{window.print()}</script>`);
-    popup.document.close();
+    try {
+      const rows = await fetchAllActiveStudents(selectedSection.id);
+      if (!rows.length) { popup.close(); notify("There are no active students to print.", "danger"); return; }
+      popup.document.open();
+      popup.document.write(`${labelDocument(rows)}<script>window.onload=()=>{window.print()}</script>`);
+      popup.document.close();
+    } catch (error) { popup.close(); notify(`Unable to generate labels. ${messageOf(error)}`, "danger"); }
   }
   async function saveBatchStudents() {
     if (!selectedSection) return;
@@ -650,7 +725,7 @@ export default function StudentsPage() {
     if (!rows.length) { notify("Add at least one student row.", "danger"); return; }
     const invalid = rows.find((row) => !row.full_name || !/^\d+$/.test(row.gown_size) || Number(row.gown_size) <= 0);
     if (invalid) { notify("Every row needs a student name and a positive whole-number gown size.", "danger"); return; }
-    const existing = new Set(students.filter((student) => !student.archived_at).map((student) => student.full_name.trim().toLowerCase()));
+    const existing = await fetchExistingStudentNames(selectedSection.id);
     const seen = new Set<string>();
     for (const row of rows) {
       const key = row.full_name.toLowerCase();
@@ -668,7 +743,8 @@ export default function StudentsPage() {
       }
       setBatchOpen(false);
       setBatchRows([{ id: Date.now(), full_name: "", gown_size: "" }, { id: Date.now()+1, full_name: "", gown_size: "" }, { id: Date.now()+2, full_name: "", gown_size: "" }]);
-      await loadStudents(selectedSection.id);
+      await loadStudents(selectedSection.id, studentPage);
+      await loadSetup();
       notify(`${rows.length} students added successfully.`);
     } catch (error) { notify(`Unable to add students. ${messageOf(error)}`, "danger"); }
     finally { setBusy(false); }
@@ -919,7 +995,8 @@ export default function StudentsPage() {
             <DataTable<Student>
               rowKey={(student) => student.id}
               data={visibleStudents}
-              loading={loading || permissionLoading}
+              loading={studentLoading || permissionLoading}
+              serverPagination={{ page: studentPage, pageSize: studentPageSize, total: studentTotal, onPageChange: setStudentPage, onPageSizeChange: (size) => { setStudentPageSize(size); setStudentPage(1); } }}
               emptyMessage="No students registered in this section yet."
               initialPageSize={10}
               columns={studentColumns}

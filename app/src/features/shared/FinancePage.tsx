@@ -6,8 +6,6 @@ import { Input } from "../../components/ui/Input";
 import { Modal } from "../../components/ui/Modal";
 import { Select } from "../../components/ui/Select";
 import { db, money, dateText, useRows, useCurrentUser, PageHead, loadSchoolYearOptions, type Row } from "./OperationsShared";
-import "./finance.css";
-
 type FinanceForm = { school_academic_year_id?: string; amount?: string; payment_method_id?: string; paid_at?: string; description?: string; expense_category_id?: string; incurred_on?: string; remarks?: string };
 type FinanceSchoolTotal = {
   key: string;

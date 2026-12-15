@@ -95,17 +95,60 @@ export function ReportsPage() {
           return (!schoolId || row._schoolId === schoolId) && (!academicYearId || row._academicYearId === academicYearId) && (!from || registered >= from) && (!to || registered <= to);
         }).map((row) => Object.fromEntries(Object.entries(row).filter(([key]) => key !== "_schoolId" && key !== "_academicYearId")) as Row);
       } else if (kind === "finance") {
-        const [{ data: rentalData, error: rentalError }, { data: paymentData, error: paymentError }, { data: expenseData, error: expenseError }] = await Promise.all([
-          applyDateRange(db.from("rentals").select("id,total_charge,created_at"), "created_at"),
-          db.from("payments").select("rental_id,amount,paid_at"),
+        const [{ data: yearData, error: yearError }, { data: linkData, error: linkError }, { data: sectionData, error: sectionError }, { data: studentData, error: studentError }, { data: paymentData, error: paymentError }, { data: expenseData, error: expenseError }, { data: schoolData, error: schoolError }, { data: academicData, error: academicError }] = await Promise.all([
+          db.from("school_years").select("id,school_id,academic_year_id,rental_price,created_at,archived_at").is("archived_at", null).order("created_at", { ascending: false }),
+          db.from("school_academic_years").select("id,school_id,academic_year_id").is("archived_at", null),
+          db.from("school_sections").select("id,school_year_id").is("archived_at", null),
+          db.from("school_students").select("id,school_section_id").is("archived_at", null),
+          db.from("payments").select("school_academic_year_id,amount,paid_at").not("school_academic_year_id", "is", null),
           (from || to ? db.from("expenses").select("description,amount,incurred_on,remarks").gte("incurred_on", from || "0001-01-01").lte("incurred_on", to || "9999-12-31") : db.from("expenses").select("description,amount,incurred_on,remarks")),
+          db.from("schools").select("id,name"),
+          db.from("academic_years").select("id,name"),
         ]);
-        if (rentalError || paymentError || expenseError) throw rentalError ?? paymentError ?? expenseError;
-        const paymentsByRental = new Map<string, number>(); for (const p of paymentData ?? []) paymentsByRental.set(p.rental_id, (paymentsByRental.get(p.rental_id) ?? 0) + Number(p.amount));
-        const rentals = (rentalData ?? []).map((r: { id: string; total_charge: number | string; created_at: string }) => ({ Type: "Rental charge", Description: `Rental ${r.id.slice(0, 8)}`, Date: r.created_at, Amount: Number(r.total_charge), Balance: Math.max(0, Number(r.total_charge) - (paymentsByRental.get(r.id) ?? 0)) }));
-        const payments = (paymentData ?? []).filter((r) => { const paidDate = dateOnly(r.paid_at); return (!from || paidDate >= from) && (!to || paidDate <= to); }).map((r) => ({ Type: "Payment received", Description: `Rental ${r.rental_id.slice(0, 8)}`, Date: r.paid_at, Amount: Number(r.amount), Balance: null }));
+        const queryError = yearError ?? linkError ?? sectionError ?? studentError ?? paymentError ?? expenseError ?? schoolError ?? academicError;
+        if (queryError) throw queryError;
+        const linksByPair = new Map((linkData ?? []).map((r) => [`${r.school_id}:${r.academic_year_id}`, r.id]));
+        const schoolNames = new Map((schoolData ?? []).map((r) => [r.id, r.name]));
+        const yearNames = new Map((academicData ?? []).map((r) => [r.id, r.name]));
+        const sectionCounts = new Map<string, number>();
+        const sectionToYear = new Map<string, string>();
+        for (const section of sectionData ?? []) { sectionCounts.set(section.id, 0); sectionToYear.set(section.id, section.school_year_id); }
+        for (const student of studentData ?? []) sectionCounts.set(student.school_section_id, (sectionCounts.get(student.school_section_id) ?? 0) + 1);
+        const countsBySchoolYear = new Map<string, number>();
+        for (const [sectionId, yearId] of sectionToYear) countsBySchoolYear.set(yearId, (countsBySchoolYear.get(yearId) ?? 0) + (sectionCounts.get(sectionId) ?? 0));
+        const schoolTotals = new Map<string, { schoolId: string; yearId: string; legacyId: string; price: number; students: number }>();
+        for (const year of yearData ?? []) {
+          const key = `${year.school_id}:${year.academic_year_id}`;
+          const legacyId = linksByPair.get(key);
+          if (!legacyId) continue;
+          const current = schoolTotals.get(key) ?? { schoolId: year.school_id, yearId: year.academic_year_id, legacyId, price: 0, students: 0 };
+          current.students += countsBySchoolYear.get(year.id) ?? 0;
+          // Preserve FinancePage's ordering rule: the oldest positive configured price wins.
+          if (Number(year.rental_price || 0) > 0) current.price = Number(year.rental_price);
+          schoolTotals.set(key, current);
+        }
+        const paidBySchool = new Map<string, number>();
+        for (const payment of paymentData ?? []) {
+          const paidDate = dateOnly(payment.paid_at);
+          if ((!from || paidDate >= from) && (!to || paidDate <= to)) {
+            const id = String(payment.school_academic_year_id);
+            paidBySchool.set(id, (paidBySchool.get(id) ?? 0) + Number(payment.amount));
+          }
+        }
+        const schoolRows = [...schoolTotals.values()].filter((r) => {
+          const pair = [...(linkData ?? [])].find((link) => link.id === r.legacyId);
+          return (!schoolId || r.schoolId === schoolId) && (!academicYearId || r.yearId === academicYearId) && Boolean(pair);
+        }).map((r) => {
+          const expected = r.price * r.students;
+          const paid = paidBySchool.get(r.legacyId) ?? 0;
+          return { Type: "School receivable", Description: `${schoolNames.get(r.schoolId) ?? "School"} · ${yearNames.get(r.yearId) ?? "Academic year"}`, Date: "Current", Amount: expected, Balance: Math.max(0, expected - paid) };
+        });
+        const payments = (paymentData ?? []).filter((r) => {
+          const paidDate = dateOnly(r.paid_at);
+          return (!from || paidDate >= from) && (!to || paidDate <= to);
+        }).map((r) => ({ Type: "Payment received", Description: `School payment ${String(r.school_academic_year_id).slice(0, 8)}`, Date: r.paid_at, Amount: Number(r.amount), Balance: null }));
         const expenses = (expenseData ?? []).map((r) => ({ Type: "Expense", Description: r.description, Date: r.incurred_on, Amount: -Number(r.amount), Balance: null }));
-        resultRows = [...rentals, ...payments, ...expenses].sort((a, b) => String(b.Date).localeCompare(String(a.Date)));
+        resultRows = [...schoolRows, ...payments, ...expenses].sort((a, b) => String(b.Date).localeCompare(String(a.Date)));
       } else if (kind === "events") {
         const { data, error: queryError } = await applyDateRange(db.from("calendar_events").select("title,starts_at,ends_at,status,remarks"), "starts_at").order("starts_at");
         if (queryError) throw queryError;

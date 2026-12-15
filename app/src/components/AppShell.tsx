@@ -23,9 +23,8 @@ const CalendarPage = lazy(() => import("../features/shared/CalendarPage").then((
 const ReportsPage = lazy(() => import("../features/shared/ReportsPage").then((m) => ({ default: m.ReportsPage })));
 import { Sidebar } from "./layout/Sidebar";
 import { AppTopBar } from "./layout/AppTopBar";
+import { ToastProvider } from "./ui/ToastProvider";
 import { navigation, type Page } from "../types/navigation";
-import "./layout/Sidebar.css";
-
 type Props = { session: Session; isOnline: boolean; onSignOut: () => void };
 
 const pagePath = (page: Page) => `/${page}`;
@@ -81,6 +80,7 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
   }
 
   return (
+    <ToastProvider>
     <div className="app-shell">
       <Sidebar
         page={page}
@@ -111,5 +111,6 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
         </div>
       </main>
     </div>
+    </ToastProvider>
   );
 }

@@ -1,41 +1,41 @@
-import { useCallback, useEffect, useState } from "react";
-import { Children } from "react";
+import type { QueryKey } from "@tanstack/react-query";
+import { useSupabaseQuery } from "../../hooks/useSupabaseQuery";
+import { Children, useEffect, useState } from "react";
 import type { ReactNode, InputHTMLAttributes, SelectHTMLAttributes } from "react";
 import { getSupabaseClient } from "../../lib/supabase";
+import { queryKeys } from "../../lib/query/queryKeys";
 
 export type Row = Record<string, any>;
 export const db = () => getSupabaseClient();
 export const money = (n: any) => `₱${Number(n || 0).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 export const dateText = (v: any) => v ? new Date(v).toLocaleDateString() : "—";
 export function useRows(table: string, select = "*", orderField?: string) {
-  const [rows, setRows] = useState<Row[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const refresh = useCallback(async () => {
-    setLoading(true); setError("");
-    try {
-      const allRows: Row[] = [];
-      const pageSize = 1000;
-      let offset = 0;
-      while (true) {
-        let query = db().from(table).select(select).range(offset, offset + pageSize - 1);
-        if (orderField) query = query.order(orderField, { ascending: false });
-        const { data, error: queryError } = await query;
-        if (queryError) throw queryError;
-        const page = (data || []) as Row[];
-        allRows.push(...page);
-        if (page.length < pageSize) break;
-        offset += pageSize;
-      }
-      setRows(allRows);
-    } catch (cause: any) {
-      setRows([]);
-      setError(cause?.message || `Unable to load ${table}.`);
-    } finally { setLoading(false); }
-  }, [table, select, orderField]);
-  useEffect(() => { void refresh(); }, [refresh]);
-  return { rows, loading, error, refresh, setRows };
+  const queryKey: QueryKey = queryKeys.tableRows(table, select, orderField);
+  const query = useSupabaseQuery<Row[]>(queryKey, async () => {
+    const allRows: Row[] = [];
+    const pageSize = 1000;
+    let offset = 0;
+    while (true) {
+      let request = db().from(table).select(select).range(offset, offset + pageSize - 1);
+      if (orderField) request = request.order(orderField, { ascending: false });
+      const { data, error } = await request;
+      if (error) throw error;
+      const page = (data || []) as Row[];
+      allRows.push(...page);
+      if (page.length < pageSize) break;
+      offset += pageSize;
+    }
+    return allRows;
+  });
+
+  return {
+    rows: query.data ?? [],
+    loading: query.isPending,
+    error: query.error?.message ?? "",
+    refresh: () => query.refetch(),
+  };
 }
+
 export function PageHead({ title, subtitle, action }: {title:string;subtitle:string;action?:ReactNode}) { return <header className="ui-page-header"><div className="ui-page-header__copy"><p className="eyebrow">SCAG MANAGEMENT</p><h1>{title}</h1><p className="muted">{subtitle}</p></div>{action ? <div className="ui-page-header__actions">{action}</div> : null}</header>; }
 export function Field({label,children}:{label:string;children:ReactNode}) { return <label className="ui-form-field"><span>{label}</span>{children}</label>; }
 export function TextInput(props: InputHTMLAttributes<HTMLInputElement>) { return <input className="ui-input" {...props}/>; }

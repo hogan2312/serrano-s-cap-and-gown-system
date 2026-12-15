@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useSupabaseQuery } from "../../hooks/useSupabaseQuery";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { getUsers, getManagedUserEmail, updateUserRole, updateUserProfile, createUserAccount, setUserActiveStatus, changeManagedUserPassword } from "../../lib/userManagement";
@@ -11,10 +13,12 @@ import { StatusBadge } from "../../components/ui/StatusBadge";
 import { Modal } from "../../components/ui/Modal";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { DataTable } from "../../components/ui/DataTable";
-import { Toast } from "../../components/ui/Toast";
+import { useNotifications } from "../../components/ui/ToastProvider";
 import UserForm from "./UserForm";
 import UserPermissions from "./UserPermissions";
 import ChangeUserPasswordForm from "./ChangeUserPasswordForm";
+import { queryKeys } from "../../lib/query/queryKeys";
+import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 
 type PendingAction =
   | { type: "status"; user: UserProfile }
@@ -23,10 +27,12 @@ type PendingAction =
 
 export default function UsersPage() {
   const navigate = useNavigate();
-  const [users, setUsers] = useState<UserProfile[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
+  const usersQuery = useSupabaseQuery<UserProfile[]>(queryKeys.users.directory, getUsers);
+  const users = usersQuery.data ?? [];
+  const loading = usersQuery.isPending;
   const [search, setSearch] = useState("");
-  const [message, setMessage] = useState<{ id: number; text: string; type: "success" | "danger" } | null>(null);
+  const debouncedSearch = useDebouncedValue(search);
   const [showForm, setShowForm] = useState(false);
   const [processingUser, setProcessingUser] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
@@ -37,42 +43,33 @@ export default function UsersPage() {
   const [passwordUser, setPasswordUser] = useState<UserProfile | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
 
-  const notify = (text: string, type: "success" | "danger" = "success") => {
-    setMessage({ id: Date.now() + Math.random(), text, type });
-  };
-  const dismissMessage = useCallback(() => setMessage(null), []);
+  const { notify } = useNotifications();
 
-  const loadUsers = useCallback(async () => {
-    setLoading(true);
-    try {
-      setUsers(await getUsers());
-    } catch (error) {
-      console.error("GET USERS ERROR:", error);
-      notify(`Unable to load users: ${error instanceof Error ? error.message : String(error)}`, "danger");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const refreshUsers = () => usersQuery.refetch();
 
   useEffect(() => {
-    void loadUsers();
+    if (!usersQuery.isError) return;
+    console.error("GET USERS ERROR:", usersQuery.error);
+    notify(`Unable to load users: ${usersQuery.error instanceof Error ? usersQuery.error.message : String(usersQuery.error)}`, { type: "danger" });
+  }, [usersQuery.isError, usersQuery.error, notify]);
+
+  useEffect(() => {
     if (supabase) {
       void supabase.auth.getUser().then(({ data }) => setCurrentUserId(data.user?.id ?? null));
     }
-  }, [loadUsers]);
+  }, []);
 
   async function handleCreateUser(data: { email: string; username: string; display_name: string; password: string; role: "admin" | "staff" | "finance_staff" }) {
     await createUserAccount(data);
     setShowForm(false);
     notify("User account created successfully.");
-    await loadUsers();
+    await queryClient.invalidateQueries({ queryKey: queryKeys.users.directory });
   }
 
   async function confirmPendingAction() {
     if (!pendingAction) return;
     const action = pendingAction;
     setProcessingUser(action.user.id);
-    setMessage(null);
     try {
       if (action.type === "role") {
         if (!supabase) throw new Error("Supabase is not configured.");
@@ -89,10 +86,10 @@ export default function UsersPage() {
         notify(`User account ${action.user.is_active ? "deactivated" : "activated"} successfully.`);
       }
       setPendingAction(null);
-      await loadUsers();
+      await queryClient.invalidateQueries({ queryKey: queryKeys.users.directory });
     } catch (error) {
       console.error("USER MANAGEMENT ACTION ERROR:", error);
-      notify(error instanceof Error ? error.message : "The requested action failed.", "danger");
+      notify(error instanceof Error ? error.message : "The requested action failed.", { type: "danger" });
       setPendingAction(null);
     } finally {
       setProcessingUser(null);
@@ -106,7 +103,7 @@ export default function UsersPage() {
     try {
       setEditEmail(await getManagedUserEmail(user.id));
     } catch (error) {
-      notify(error instanceof Error ? error.message : "Unable to load account email.", "danger");
+      notify(error instanceof Error ? error.message : "Unable to load account email.", { type: "danger" });
     } finally {
       setEditEmailLoading(false);
     }
@@ -125,9 +122,9 @@ export default function UsersPage() {
       });
       notify("User information updated successfully.");
       setEditUser(null);
-      await loadUsers();
+      await queryClient.invalidateQueries({ queryKey: queryKeys.users.directory });
     } catch (error) {
-      notify(error instanceof Error ? error.message : "Unable to update user information.", "danger");
+      notify(error instanceof Error ? error.message : "Unable to update user information.", { type: "danger" });
     } finally {
       setProcessingUser(null);
     }
@@ -136,20 +133,25 @@ export default function UsersPage() {
   async function handleChangePassword(password: string) {
     if (!passwordUser) return;
     setProcessingUser(passwordUser.id);
-    setMessage(null);
     try {
       await changeManagedUserPassword(passwordUser.id, password);
       notify(`Password changed successfully for ${passwordUser.display_name}.`);
       setPasswordUser(null);
     } catch (error) {
-      notify(error instanceof Error ? error.message : "Unable to change the user's password.", "danger");
+      notify(error instanceof Error ? error.message : "Unable to change the user's password.", { type: "danger" });
       throw error;
     } finally {
       setProcessingUser(null);
     }
   }
 
-  const filteredUsers = users.filter((user) => `${user.display_name} ${user.username}`.toLowerCase().includes(search.toLowerCase()));
+  const normalizedUserSearch = debouncedSearch.trim().toLocaleLowerCase();
+  const filteredUsers = useMemo(
+    () => users.filter((user) =>
+      `${user.display_name} ${user.username}`.toLocaleLowerCase().includes(normalizedUserSearch),
+    ),
+    [users, normalizedUserSearch],
+  );
   const pendingIsStatus = pendingAction?.type === "status";
 
   return (
@@ -163,11 +165,9 @@ export default function UsersPage() {
         <Button onClick={() => setShowForm(true)}>+ Create User</Button>
       </div>
 
-      {message ? <Toast id={message.id} message={message.text} type={message.type} onDismiss={dismissMessage} /> : null}
-
       <div className="users-toolbar">
         <Input aria-label="Search users" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by name or username..." />
-        <Button variant="outline" onClick={() => void loadUsers()} disabled={loading}>{loading ? "Refreshing..." : "Refresh"}</Button>
+        <Button variant="outline" onClick={() => void refreshUsers()} disabled={loading}>{loading ? "Refreshing..." : "Refresh"}</Button>
       </div>
 
       <section className="users-accounts-section">
@@ -176,7 +176,7 @@ export default function UsersPage() {
           <span className="users-count">{filteredUsers.length} {filteredUsers.length === 1 ? "user" : "users"}</span>
         </div>
       <DataTable<UserProfile>
-        key={search}
+        key={debouncedSearch}
         rowKey={(user) => user.id}
         data={filteredUsers}
         loading={loading}

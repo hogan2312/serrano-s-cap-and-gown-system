@@ -5,6 +5,7 @@ import { ErrorBoundary } from "../components/ErrorBoundary";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { reportError } from "../lib/errors";
 import { hasSupabaseConfiguration, supabase } from "../lib/supabase";
+import { queryClient } from "../lib/query/queryClient";
 
 const AppShell = lazy(() =>
   import("../components/AppShell").then((module) => ({ default: module.AppShell })),
@@ -59,7 +60,10 @@ export default function App() {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession);
       if (event === "PASSWORD_RECOVERY") setAuthView("reset-password");
-      if (event === "SIGNED_OUT") setAuthView("sign-in");
+      if (event === "SIGNED_OUT") {
+        queryClient.clear();
+        setAuthView("sign-in");
+      }
     });
 
     return () => subscription.unsubscribe();
@@ -69,6 +73,7 @@ export default function App() {
     await supabase?.auth.signOut();
     const cleanUrl = `${window.location.origin}${window.location.pathname}`;
     window.history.replaceState({}, document.title, cleanUrl);
+    queryClient.clear();
     setSession(null);
     setAuthView("sign-in");
   }

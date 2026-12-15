@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import "./operations.css";
 import { createPortal } from "react-dom";
 import { Button } from "../../components/ui/Button";
 import { db, useRows, useCurrentUser, loadSchoolYearOptions, PageHead, Field, TextInput, SelectInput, Table, Notice, type Row } from "./OperationsShared";

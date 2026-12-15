@@ -1,8 +1,15 @@
-import { useState } from "react";
-import AcademicYearsSchoolsPage from "./AcademicYearsSchoolsPage";
-import StudentsPage from "../students/StudentsPage";
-import "./school-management.css";
+import { lazy, Suspense, useState } from "react";
 
+const AcademicYearsSchoolsPage = lazy(() => import("./AcademicYearsSchoolsPage"));
+const StudentsPage = lazy(() => import("../students/StudentsPage"));
+
+function SectionLoading() {
+  return (
+    <div className="loading-screen" role="status" aria-live="polite">
+      Loading school records…
+    </div>
+  );
+}
 type Section = "setup" | "directory";
 
 export default function SchoolManagementPage() {
@@ -31,7 +38,9 @@ export default function SchoolManagementPage() {
       </nav>
 
       <div className="school-management-panel" key={section}>
-        {section === "setup" ? <AcademicYearsSchoolsPage /> : <StudentsPage />}
+        <Suspense fallback={<SectionLoading />}>
+          {section === "setup" ? <AcademicYearsSchoolsPage /> : <StudentsPage />}
+        </Suspense>
       </div>
     </div>
   );
