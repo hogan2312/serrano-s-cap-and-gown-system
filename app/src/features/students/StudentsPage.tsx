@@ -112,7 +112,8 @@ export default function StudentsPage() {
     [search, setSearch] = useState(""),
     [sizeFilter, setSizeFilter] = useState("ALL"),
     [showArchived, setShowArchived] = useState(false),
-    [labelsMenuOpen, setLabelsMenuOpen] = useState(false);
+    [labelsMenuOpen, setLabelsMenuOpen] = useState(false),
+    [openStudentActionId, setOpenStudentActionId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{
     id: number;
     text: string;
@@ -619,29 +620,82 @@ export default function StudentsPage() {
     XLSX.writeFile(book, "SCAG_Student_Import_Template.xlsx");
   }
   function labelDocument(rows: Student[]) {
-    const labels = rows.map((student) => `
-      <article class="label">
+    const cells = rows.map((student) => `
+      <td><article class="label">
         <div class="brand">SERRANO'S CAP AND GOWN</div>
         <div class="student-name">${escapeHtml(student.full_name)}</div>
         <div class="school">${escapeHtml(selectedSchoolYear?.school.name ?? "")}</div>
         <div class="section">${escapeHtml(selectedSection?.name ?? "")}</div>
         <div class="size-label">GOWN SIZE <strong>${escapeHtml(student.gown_size)}</strong></div>
-      </article>`).join("");
+      </article></td>`);
+    const tableRows = Array.from({ length: Math.ceil(cells.length / 4) }, (_, index) =>
+      `<tr>${cells.slice(index * 4, index * 4 + 4).join("")}${"<td></td>".repeat(Math.max(0, 4 - cells.slice(index * 4, index * 4 + 4).length))}</tr>`
+    ).join("");
     return `<!doctype html><html><head><meta charset="utf-8"><title>SCAG Student Labels</title>
       <style>
-      @page{size:A4;margin:3mm}
+      @page{size:A4;margin:5mm}
       *{box-sizing:border-box}
       html,body{margin:0;padding:0;font-family:Arial,sans-serif;color:#17131c}
-      .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1mm;align-content:start}
-      .label{height:34mm;border:.25mm solid #777;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2mm;break-inside:avoid;overflow:hidden}
-      .brand{font-size:7pt;font-weight:800;letter-spacing:.65px;text-transform:uppercase;margin-bottom:2mm}
-      .student-name{font-size:12pt;font-weight:800;line-height:1.15;margin-bottom:1.2mm}
-      .school{font-size:8pt;font-weight:700;line-height:1.15}
-      .section{font-size:8pt;line-height:1.15;margin-top:.6mm}
-      .size-label{display:flex;align-items:center;gap:2mm;margin-top:1.6mm;font-size:7pt;letter-spacing:.4px}
-      .size-label strong{font-size:13pt}
-      @media screen{body{padding:8px;background:#eee}.grid{background:white}}
-      </style></head><body><main class="grid">${labels}</main></body></html>`;
+      table{width:100%;border-collapse:collapse;table-layout:fixed}
+      td{width:25%;height:34mm;border:.25mm solid #777;padding:2mm;vertical-align:middle;overflow:hidden}
+      .label{height:30mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+      .brand{font-size:6.5pt;font-weight:800;letter-spacing:.45px;text-transform:uppercase;margin-bottom:2mm}
+      .student-name{font-size:11pt;font-weight:800;line-height:1.15;margin-bottom:1.2mm;overflow-wrap:anywhere}
+      .school{font-size:7pt;font-weight:700;line-height:1.15}
+      .section{font-size:7pt;line-height:1.15;margin-top:.6mm}
+      .size-label{display:flex;align-items:center;gap:2mm;margin-top:1.4mm;font-size:6.5pt;letter-spacing:.4px}
+      .size-label strong{font-size:12pt}
+      @media screen{body{padding:8px;background:#eee}table{background:white}}
+      </style></head><body><table><tbody>${tableRows}</tbody></table></body></html>`;
+  }
+
+  function createLabelsPdf(rows: Student[]) {
+    // Build a real, self-contained PDF (no print dialog or external PDF package).
+    const pageW = 595.28, pageH = 841.89, margin = 22, cols = 4, rowsPerPage = 8;
+    const cellW = (pageW - margin * 2) / cols, cellH = (pageH - margin * 2) / rowsPerPage;
+    const safe = (value: string) => value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7E]/g, "?").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+    const text = (value: string, x: number, y: number, size: number, bold = false) =>
+      `BT /${bold ? "F2" : "F1"} ${size} Tf 1 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)} Tm (${safe(value)}) Tj ET\n`;
+    const pageStreams: string[] = [];
+    for (let offset = 0; offset < rows.length; offset += cols * rowsPerPage) {
+      let stream = "0.72 G 0.5 w\n";
+      const pageRows = rows.slice(offset, offset + cols * rowsPerPage);
+      pageRows.forEach((student, index) => {
+        const col = index % cols, row = Math.floor(index / cols);
+        const x = margin + col * cellW, y = pageH - margin - (row + 1) * cellH;
+        stream += `${x.toFixed(2)} ${y.toFixed(2)} ${cellW.toFixed(2)} ${cellH.toFixed(2)} re S\n`;
+        const centerText = (value: string, yy: number, size: number, bold = false) => {
+          const approxWidth = Math.min(value.length * size * (bold ? .56 : .52), cellW - 12);
+          return text(value, x + (cellW - approxWidth) / 2, yy, size, bold);
+        };
+        stream += centerText("SERRANO'S CAP AND GOWN", y + cellH - 23, 6.2, true);
+        stream += centerText(student.full_name.slice(0, 30), y + cellH - 42, 10, true);
+        stream += centerText((selectedSchoolYear?.school.name ?? "").slice(0, 34), y + cellH - 55, 6.5, true);
+        stream += centerText((selectedSection?.name ?? "").slice(0, 34), y + cellH - 66, 6.5);
+        stream += centerText(`GOWN SIZE  ${student.gown_size}`, y + 13, 9, true);
+      });
+      pageStreams.push(stream);
+    }
+    const objects: string[] = [];
+    const add = (body: string) => { objects.push(body); return objects.length; };
+    const catalogId = add("");
+    const pagesId = add("");
+    const fontRegularId = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+    const fontBoldId = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
+    const pageIds: number[] = [];
+    pageStreams.forEach((stream) => {
+      const streamId = add(`<< /Length ${new TextEncoder().encode(stream).length} >>\nstream\n${stream}endstream`);
+      const pageId = add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /Font << /F1 ${fontRegularId} 0 R /F2 ${fontBoldId} 0 R >> >> /Contents ${streamId} 0 R >>`);
+      pageIds.push(pageId);
+    });
+    objects[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+    objects[pagesId - 1] = `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] /Count ${pageIds.length} >>`;
+    let pdf = "%PDF-1.4\n%SCAG\n";
+    const offsets = [0];
+    objects.forEach((object, index) => { offsets.push(new TextEncoder().encode(pdf).length); pdf += `${index + 1} 0 obj\n${object}\nendobj\n`; });
+    const xrefOffset = new TextEncoder().encode(pdf).length;
+    pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.slice(1).map((offset) => `${String(offset).padStart(10, "0")} 00000 n \n`).join("")}trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+    return new Blob([pdf], { type: "application/pdf" });
   }
   async function fetchAllActiveStudents(sectionId: string) {
     const all: Student[] = [];
@@ -676,48 +730,19 @@ export default function StudentsPage() {
   }
   async function downloadLabelsPdf() {
     if (!selectedSection) return;
-    const popup = window.open("", "_blank", "width=900,height=700");
-    if (!popup) {
-      notify("Allow pop-ups to generate the PDF. Choose Save as PDF in the print destination.", "danger");
-      return;
-    }
     try {
       const rows = await fetchAllActiveStudents(selectedSection.id);
-      if (!rows.length) { popup.close(); notify("There are no active students to print.", "danger"); return; }
-      popup.document.open();
-      popup.document.write(`${labelDocument(rows)}<script>window.onload=()=>{window.print()}</script>`);
-      popup.document.close();
-    } catch (error) { popup.close(); notify(`Unable to generate labels. ${messageOf(error)}`, "danger"); }
+      if (!rows.length) { notify("There are no active students to download.", "danger"); return; }
+      const blob = createLabelsPdf(rows);
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `SCAG_Student_Labels_${selectedSection.name.replace(/[^a-z0-9_-]+/gi, "_")}.pdf`;
+      anchor.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+      notify(`PDF labels generated for ${rows.length} students.`);
+    } catch (error) { notify(`Unable to generate PDF labels. ${messageOf(error)}`, "danger"); }
   }
-  async function saveBatchStudents() {
-    if (!selectedSection) return;
-    const rows = batchRows.map((row) => ({
-      full_name: row.full_name.trim(),
-      gown_size: row.gown_size.trim(),
-    })).filter((row) => row.full_name || row.gown_size);
-    if (!rows.length) { notify("Add at least one student row.", "danger"); return; }
-    const invalid = rows.find((row) => !row.full_name || !/^\d+$/.test(row.gown_size) || Number(row.gown_size) < 20 || Number(row.gown_size) > 60);
-    if (invalid) { notify("Every row needs a student name and a whole-number gown size from 20 to 60.", "danger"); return; }
-    const existing = await fetchExistingStudentNames(selectedSection.id);
-    const seen = new Set<string>();
-    for (const row of rows) {
-      const key = row.full_name.toLowerCase();
-      if (existing.has(key) || seen.has(key)) { notify(`Duplicate student name: ${row.full_name}`, "danger"); return; }
-      seen.add(key);
-    }
-    setBusy(true);
-    try {
-      const { error } = await db.from("school_students").insert(rows.map((row) => ({ school_section_id: selectedSection.id, ...row })));
-      if (error) throw error;
-      setBatchOpen(false);
-      setBatchRows([{ id: Date.now(), full_name: "", gown_size: "" }, { id: Date.now()+1, full_name: "", gown_size: "" }, { id: Date.now()+2, full_name: "", gown_size: "" }]);
-      await loadStudents(selectedSection.id, studentPage);
-      await loadSetup();
-      notify(`${rows.length} students added successfully.`);
-    } catch (error) { notify(`Unable to add students. ${messageOf(error)}`, "danger"); }
-    finally { setBusy(false); }
-  }
-
 
   const studentColumns = [
     {
@@ -733,32 +758,15 @@ export default function StudentsPage() {
       ),
     },
     {
-      key: "updated",
-      header: "Last Updated",
-      render: (student: Student) =>
-        new Date(student.updated_at).toLocaleDateString(),
-    },
-    {
       key: "actions",
       header: "Actions",
       render: (student: Student) => (
-        <div className="data-table-actions">
-          {!student.archived_at && (
-            <Button
-              variant="outline"
-              disabled={!canManage}
-              onClick={() => openStudentForm(student)}
-            >
-              Edit
-            </Button>
-          )}
-          <Button
-            variant={student.archived_at ? "outline" : "danger"}
-            disabled={!canManage || busy}
-            onClick={() => void archiveStudent(student)}
-          >
-            {student.archived_at ? "Restore" : "Archive"}
-          </Button>
+        <div className="students-row-menu-wrap">
+          <button type="button" className="students-row-menu-trigger" aria-label={`More actions for ${student.full_name}`} aria-haspopup="menu" aria-expanded={openStudentActionId === student.id} onClick={() => setOpenStudentActionId((current) => current === student.id ? null : student.id)}>⋯</button>
+          {openStudentActionId === student.id && <div className="students-row-menu" role="menu">
+            {!student.archived_at && <button type="button" role="menuitem" disabled={!canManage} onClick={() => { setOpenStudentActionId(null); openStudentForm(student); }}>Edit student</button>}
+            <button type="button" role="menuitem" disabled={!canManage || busy} className={student.archived_at ? "" : "is-danger"} onClick={() => { setOpenStudentActionId(null); void archiveStudent(student); }}>{student.archived_at ? "Restore student" : "Archive student"}</button>
+          </div>}
         </div>
       ),
     },
@@ -913,19 +921,16 @@ export default function StudentsPage() {
                 </p>
               </div>
               <div className="students-actions">
-                <div className="students-action-tools">
-                  <Button variant="outline" onClick={() => { setImportSource("EXCEL"); setPreviewRows([]); setImportOpen(true); }}>Import / Scan List</Button>
-                  <div className="students-label-dropdown">
-                    <Button variant="outline" aria-expanded={labelsMenuOpen} onClick={() => setLabelsMenuOpen((open) => !open)}>Download Labels ▾</Button>
-                    {labelsMenuOpen && <div className="students-label-menu" role="menu">
-                      <button type="button" role="menuitem" onClick={() => { setLabelsMenuOpen(false); downloadLabelsPdf(); }}>Download PDF</button>
-                      <button type="button" role="menuitem" onClick={() => { setLabelsMenuOpen(false); downloadLabelsWord(); }}>Download Word</button>
-                    </div>}
-                  </div>
+                <div className="students-label-dropdown">
+                  <Button variant="outline" aria-expanded={labelsMenuOpen} onClick={() => setLabelsMenuOpen((open) => !open)}>More actions <span aria-hidden="true">▾</span></Button>
+                  {labelsMenuOpen && <div className="students-label-menu" role="menu">
+                    <button type="button" role="menuitem" onClick={() => { setLabelsMenuOpen(false); setImportSource("EXCEL"); setPreviewRows([]); setImportOpen(true); }}>Import Lists</button>
+                    <div className="students-menu-divider" />
+                    <button type="button" role="menuitem" onClick={() => { setLabelsMenuOpen(false); void downloadLabelsPdf(); }}>Download Labels (PDF)</button>
+                    <button type="button" role="menuitem" onClick={() => { setLabelsMenuOpen(false); void downloadLabelsWord(); }}>Download Labels (Word)</button>
+                  </div>}
                 </div>
-                <div className="students-action-primary">
-                  <Button disabled={!canManage} onClick={() => { setBatchRows([{ id: Date.now(), full_name: "", gown_size: "" }]); setBatchOpen(true); }}>+ Add Student</Button>
-                </div>
+                <Button disabled={!canManage} onClick={() => { setBatchRows([{ id: Date.now(), full_name: "", gown_size: "" }]); setBatchOpen(true); }}>+ Add Student</Button>
               </div>
             </div>
             <div className="students-list-toolbar">

@@ -1,18 +1,24 @@
-SCAG Student + Inventory UX Fixes
+SCAG Students Page UX Refinements
 
-Apply this patch by extracting the ZIP into your existing SCAG app folder and allowing it to merge/overwrite the src folder.
+Apply by extracting the src folder into your existing SCAG app directory and allowing it to merge/overwrite files.
 
-Included changes:
-1. Students remain a real table on mobile. The table is horizontally scrollable within its own container instead of switching to record cards.
-2. Removed the per-student Size History button and modal from Students.
-3. Removed frontend writes to student_gown_size_history. The existing school_students activity-log trigger records inserts and updates, including gown_size changes, in activity_logs.
-4. Activity Logs now includes a Details column that summarizes student additions, name changes, gown-size changes, archive, and restore actions.
-5. Fixed Inventory mobile records: the mobile summary list now renders in the normal loaded state (it previously existed only in the loading branch). Mobile users see stock totals, ready-to-use, needs-repair, and damaged counts, with an Inspect / update action when permitted.
-6. Added mobile inventory loading placeholders.
+Changes:
+1. Removed the Last Updated column from the Students table. Change history remains available in Activity Logs.
+2. Kept the Students page as a traditional table on mobile, but removed horizontal scrolling. The three columns are sized to fit the viewport.
+3. Replaced the row-level Edit/Archive buttons with a compact three-dot action menu. Clicking it reveals the available actions.
+4. Consolidated the toolbar into a More actions dropdown containing:
+   - Import Lists
+   - Download Labels (PDF)
+   - Download Labels (Word)
+   The Add Student button remains visible as the primary action.
+5. Changed the label layout to a real four-column table grid. Each student label occupies an individual table cell, with eight rows per A4 page.
+6. PDF download now generates an actual .pdf file directly in the browser. It does not open a print dialog and does not rely on browser Print / Save as PDF.
+7. Word download uses the same four-column table layout.
 
-No Supabase schema or migration changes are included. The Phase 3 database migration already defines the school_students activity-log trigger.
+No database, Supabase, package, lockfile, or TypeScript configuration changes are included.
 
-IMPORTANT:
-- This is a source-only patch. It intentionally does not include package.json, package-lock.json, tsconfig files, node_modules, or the local SheetJS tarball.
-- Keep the package.json/package-lock.json and xlsx-0.20.3.tgz setup from your working local project so the fixed SheetJS dependency is not reverted.
-- After applying, run: npm run build
+After applying, run:
+  npm run build
+  npm run dev
+
+Please test the Students page at 320px, 375px, 390px, and desktop widths. Confirm that the table fits without horizontal scrolling and that both label downloads open as expected.

@@ -270,3 +270,64 @@ body { overflow-x: clip; }
     padding: 2px 0;
   }
 }
+
+/* Students: keep a compact, non-scrolling table on phones. */
+.workspace-content .students-page .data-table-scroll {
+  display: block !important;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden !important;
+}
+.workspace-content .students-page .data-table-scroll .data-table {
+  width: 100%;
+  min-width: 0 !important;
+  table-layout: fixed;
+}
+.workspace-content .students-page .data-table th:nth-child(1),
+.workspace-content .students-page .data-table td:nth-child(1) { width: 58%; }
+.workspace-content .students-page .data-table th:nth-child(2),
+.workspace-content .students-page .data-table td:nth-child(2) { width: 20%; }
+.workspace-content .students-page .data-table th:nth-child(3),
+.workspace-content .students-page .data-table td:nth-child(3) { width: 22%; }
+.workspace-content .students-page .data-table td { overflow-wrap: anywhere; }
+.workspace-content .students-page .data-table-mobile-list { display: none !important; }
+.students-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:9px; min-width:0; }
+.students-label-dropdown { position:relative; display:inline-flex; }
+.students-label-menu, .students-row-menu {
+  position:absolute; z-index:60; right:0; top:calc(100% + 6px); min-width:190px;
+  padding:6px; border:1px solid #e7e0ed; border-radius:11px; background:#fff;
+  box-shadow:0 12px 30px rgb(35 20 50 / 16%);
+}
+.students-label-menu button, .students-row-menu button {
+  display:block; width:100%; padding:10px 11px; border:0; border-radius:7px;
+  background:transparent; color:#40344f; text-align:left; font:inherit; font-size:13px;
+  font-weight:650; cursor:pointer;
+}
+.students-label-menu button:hover, .students-row-menu button:hover { background:#f5f0fa; color:#603b91; }
+.students-row-menu button.is-danger { color:#a12d35; }
+.students-label-menu button:disabled, .students-row-menu button:disabled { opacity:.45; cursor:not-allowed; }
+.students-menu-divider { height:1px; margin:5px 3px; background:#eee8f3; }
+.students-row-menu-wrap { position:relative; display:flex; justify-content:center; }
+.students-row-menu-trigger { display:grid; place-items:center; width:36px; height:34px; border:1px solid #e6dfed; border-radius:8px; background:#fff; color:#514361; font-size:23px; line-height:1; cursor:pointer; }
+.students-row-menu-trigger:hover, .students-row-menu-trigger[aria-expanded="true"] { border-color:#a98bc9; background:#f8f4fc; }
+.students-row-menu { min-width:155px; }
+@media(max-width:700px) {
+  .students-panel-heading { gap:12px; }
+  .students-actions { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); width:100%; }
+  .students-actions > .ui-button, .students-actions > .students-label-dropdown { width:100%; min-width:0; }
+  .students-actions .ui-button { width:100%; min-width:0; white-space:normal; }
+  .students-label-dropdown > .ui-button { justify-content:center; }
+  .workspace-content .students-page .data-table th,
+  .workspace-content .students-page .data-table td { padding:10px 7px; font-size:12px; }
+  .workspace-content .students-page .data-table th:nth-child(1),
+  .workspace-content .students-page .data-table td:nth-child(1) { width:56%; }
+  .workspace-content .students-page .data-table th:nth-child(2),
+  .workspace-content .students-page .data-table td:nth-child(2) { width:20%; }
+  .workspace-content .students-page .data-table th:nth-child(3),
+  .workspace-content .students-page .data-table td:nth-child(3) { width:24%; }
+  .students-row-menu { right:0; }
+}
+@media (max-width: 700px) {
+  .workspace-content .students-page .data-table-card { overflow: visible; }
+  .workspace-content .students-page .data-table-scroll { overflow: visible !important; }
+}
