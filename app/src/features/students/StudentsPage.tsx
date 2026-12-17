@@ -741,6 +741,35 @@ export default function StudentsPage() {
     } catch (error) { notify(`Unable to generate PDF labels. ${messageOf(error)}`, "danger"); }
   }
 
+  async function saveBatchStudents() {
+    if (!selectedSection) return;
+    const rows = batchRows.map((row) => ({
+      full_name: row.full_name.trim(),
+      gown_size: row.gown_size.trim(),
+    })).filter((row) => row.full_name || row.gown_size);
+    if (!rows.length) { notify("Add at least one student row.", "danger"); return; }
+    const invalid = rows.find((row) => !row.full_name || !/^\d+$/.test(row.gown_size) || Number(row.gown_size) < 20 || Number(row.gown_size) > 60);
+    if (invalid) { notify("Every row needs a student name and a whole-number gown size from 20 to 60.", "danger"); return; }
+    const existing = await fetchExistingStudentNames(selectedSection.id);
+    const seen = new Set<string>();
+    for (const row of rows) {
+      const key = row.full_name.toLowerCase();
+      if (existing.has(key) || seen.has(key)) { notify(`Duplicate student name: ${row.full_name}`, "danger"); return; }
+      seen.add(key);
+    }
+    setBusy(true);
+    try {
+      const { error } = await db.from("school_students").insert(rows.map((row) => ({ school_section_id: selectedSection.id, ...row })));
+      if (error) throw error;
+      setBatchOpen(false);
+      setBatchRows([{ id: Date.now(), full_name: "", gown_size: "" }, { id: Date.now()+1, full_name: "", gown_size: "" }, { id: Date.now()+2, full_name: "", gown_size: "" }]);
+      await loadStudents(selectedSection.id, studentPage);
+      await loadSetup();
+      notify(`${rows.length} students added successfully.`);
+    } catch (error) { notify(`Unable to add students. ${messageOf(error)}`, "danger"); }
+    finally { setBusy(false); }
+  }
+
   const studentColumns = [
     {
       key: "name",
