@@ -1022,6 +1022,7 @@ export default function StudentsPage() {
               serverPagination={{ page: studentPage, pageSize: studentPageSize, total: studentTotal, onPageChange: setStudentPage, onPageSizeChange: (size) => { setStudentPageSize(size); setStudentPage(1); } }}
               emptyMessage="No students registered in this section yet."
               initialPageSize={10}
+              mobileSummaryKeys={["name", "size", "actions"]}
               columns={studentColumns}
             />
           </section>

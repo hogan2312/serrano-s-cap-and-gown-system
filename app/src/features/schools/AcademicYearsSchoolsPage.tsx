@@ -918,6 +918,7 @@ export default function AcademicYearsSchoolsPage() {
             loading={loading || permissionLoading}
             emptyMessage="No academic years yet. Create the current academic year to get started."
             initialPageSize={10}
+            mobileSummaryKeys={["year", "schools", "status", "actions"]}
             columns={yearColumns}
           />
         </section>
@@ -974,6 +975,7 @@ export default function AcademicYearsSchoolsPage() {
                 : "Create an academic year first."
             }
             initialPageSize={10}
+            mobileSummaryKeys={["school", "graduation", "status", "actions"]}
             columns={schoolColumns}
           />
         </section>

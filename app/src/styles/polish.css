@@ -751,3 +751,114 @@
   .app-topbar .app-brand__mark { width: 33px !important; height: 33px !important; flex-basis: 33px; }
   .app-sidebar { width: min(286px, 86vw) !important; }
 }
+
+/* --------------------------------------------------------------------------
+   Responsive record presentation
+   Desktop keeps the dense comparison table. Mobile switches to a concise
+   record summary with optional disclosure for secondary fields.
+   -------------------------------------------------------------------------- */
+.data-table-mobile-list { display: none; }
+.data-table-scroll { min-width: 0; }
+.data-table-card { min-width: 0; overflow: hidden; }
+.data-table-mobile-card { min-width: 0; }
+.data-table-mobile-field__value { min-width: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 680px) {
+  .workspace-content .data-table-scroll { display: none !important; }
+  .workspace-content .data-table-mobile-list {
+    display: grid;
+    gap: 10px;
+    padding: 10px;
+    background: #f8f6fa;
+  }
+  .workspace-content .data-table-mobile-card {
+    display: grid;
+    gap: 11px;
+    padding: 13px;
+    border: 1px solid var(--scag-border, #e8e2ec);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgb(34 24 45 / 4%);
+  }
+  .workspace-content .data-table-mobile-card__summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 12px 14px;
+  }
+  .workspace-content .data-table-mobile-field { display: grid; gap: 4px; min-width: 0; }
+  .workspace-content .data-table-mobile-field--user,
+  .workspace-content .data-table-mobile-field--name,
+  .workspace-content .data-table-mobile-field--year,
+  .workspace-content .data-table-mobile-field--school,
+  .workspace-content .data-table-mobile-field--section {
+    grid-column: 1 / -1;
+  }
+  .workspace-content .data-table-mobile-field__label {
+    color: #8a8291;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .045em;
+    text-transform: uppercase;
+  }
+  .workspace-content .data-table-mobile-field__value {
+    color: var(--scag-text, #332d39);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .workspace-content .data-table-mobile-field__value > strong { overflow-wrap: anywhere; }
+  .workspace-content .data-table-mobile-field--actions { grid-column: 1 / -1; padding-top: 9px; border-top: 1px solid #f0ecf2; }
+  .workspace-content .data-table-mobile-field--actions .data-table-actions,
+  .workspace-content .data-table-mobile-field--actions .user-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .workspace-content .data-table-mobile-field--actions button { min-height: 36px; }
+  .workspace-content .data-table-mobile-more {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 34px;
+    padding: 7px 0 0;
+    border: 0;
+    border-top: 1px solid #f0ecf2;
+    background: transparent;
+    color: var(--scag-plum, #49345f);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+  }
+  .workspace-content .data-table-mobile-more span { font-size: 18px; line-height: 1; }
+  .workspace-content .data-table-mobile-details {
+    display: grid;
+    gap: 10px;
+    padding-top: 2px;
+  }
+  .workspace-content .data-table-mobile-state {
+    padding: 24px 14px;
+    border: 1px dashed var(--scag-border, #e8e2ec);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--scag-muted, #817989);
+    font-size: 13px;
+    text-align: center;
+  }
+  .workspace-content .data-table-footer {
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+  }
+  .workspace-content .data-table-controls { width: 100%; justify-content: space-between; gap: 9px; }
+  .workspace-content .data-table-page-size { gap: 6px; }
+  .workspace-content .data-table-pagination { margin-left: auto; }
+}
+
+@media (max-width: 380px) {
+  .workspace-content .data-table-mobile-card { padding: 11px; }
+  .workspace-content .data-table-mobile-card__summary { gap: 10px; }
+  .workspace-content .data-table-controls { align-items: flex-start; flex-direction: column; }
+  .workspace-content .data-table-pagination { width: 100%; justify-content: flex-end; }
+}

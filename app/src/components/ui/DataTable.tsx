@@ -18,7 +18,8 @@ type DataTableProps<T> = {
   loadingMessage?: string;
   initialPageSize?: number;
   pageSizeOptions?: number[];
-  /** Enables externally controlled pagination for server-paginated datasets. */
+  /** Column keys shown in the compact mobile record summary. Remaining columns are tucked into a disclosure panel. */
+  mobileSummaryKeys?: string[];
   serverPagination?: {
     page: number;
     pageSize: number;
@@ -38,9 +39,11 @@ export function DataTable<T>({
   initialPageSize = 10,
   pageSizeOptions = [5, 10, 20, 50],
   serverPagination,
+  mobileSummaryKeys,
 }: DataTableProps<T>) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(initialPageSize);
+  const [expandedRows, setExpandedRows] = useState<Set<string | number>>(() => new Set());
 
   const activePage = serverPagination?.page ?? page;
   const activePageSize = serverPagination?.pageSize ?? pageSize;
@@ -56,8 +59,10 @@ export function DataTable<T>({
     setPage((current) => Math.min(current, totalPages));
   }, [totalPages]);
 
-  const startItem = total === 0 ? 0 : (activePage - 1) * activePageSize + 1;
-  const endItem = Math.min(activePage * activePageSize, total);
+  const summaryColumns = mobileSummaryKeys?.length
+    ? columns.filter((column) => mobileSummaryKeys.includes(column.key))
+    : columns;
+  const detailColumns = columns.filter((column) => !summaryColumns.some((summary) => summary.key === column.key));
 
   function changePageSize(value: number) {
     setPageSize(value);
@@ -94,13 +99,44 @@ export function DataTable<T>({
               visibleRows.map((row) => (
                 <tr key={rowKey(row)}>
                   {columns.map((column) => (
-                    <td key={column.key} className={column.className}>{column.render(row)}</td>
+                    <td key={column.key} className={column.className} data-label={column.header}>{column.render(row)}</td>
                   ))}
                 </tr>
               ))
             )}
           </tbody>
         </table>
+      </div>
+
+      <div className="data-table-mobile-list" aria-label="Records">
+        {loading && data.length === 0 ? (
+          <div className="data-table-mobile-state">Loading records…</div>
+        ) : data.length === 0 ? (
+          <div className="data-table-mobile-state">{emptyMessage}</div>
+        ) : visibleRows.map((row) => {
+          const key = rowKey(row);
+          const expanded = expandedRows.has(key);
+          return (
+            <article className="data-table-mobile-card" key={key}>
+              <div className="data-table-mobile-card__summary">
+                {summaryColumns.map((column) => (
+                  <div className={`data-table-mobile-field data-table-mobile-field--${column.key}`} key={column.key}>
+                    <span className="data-table-mobile-field__label">{column.header}</span>
+                    <div className="data-table-mobile-field__value">{column.render(row)}</div>
+                  </div>
+                ))}
+              </div>
+              {detailColumns.length > 0 && (
+                <>
+                  <button type="button" className="data-table-mobile-more" aria-expanded={expanded} onClick={() => setExpandedRows((current) => { const next = new Set(current); if (next.has(key)) next.delete(key); else next.add(key); return next; })}>
+                    {expanded ? "Hide details" : "More details"}<span aria-hidden="true">{expanded ? "−" : "+"}</span>
+                  </button>
+                  {expanded && <div className="data-table-mobile-details">{detailColumns.map((column) => <div className="data-table-mobile-field" key={column.key}><span className="data-table-mobile-field__label">{column.header}</span><div className="data-table-mobile-field__value">{column.render(row)}</div></div>)}</div>}
+                </>
+              )}
+            </article>
+          );
+        })}
       </div>
 
       <TablePagination

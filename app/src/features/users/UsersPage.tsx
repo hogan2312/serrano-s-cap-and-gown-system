@@ -183,6 +183,7 @@ export default function UsersPage() {
         loadingMessage="Loading users..."
         emptyMessage="No users match your search."
         initialPageSize={10}
+        mobileSummaryKeys={["user", "role", "status", "actions"]}
         columns={[
           { key: "user", header: "User", render: (user) => <strong>{user.display_name}</strong> },
           { key: "username", header: "Username", render: (user) => user.username },
