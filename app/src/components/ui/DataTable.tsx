@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { TablePagination } from "./TablePagination";
 
 export type DataTableColumn<T> = {
@@ -41,6 +41,7 @@ export function DataTable<T>({
   serverPagination,
   mobileSummaryKeys,
 }: DataTableProps<T>) {
+  const instanceId = useId();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(initialPageSize);
   const [expandedRows, setExpandedRows] = useState<Set<string | number>>(() => new Set());
@@ -113,8 +114,9 @@ export function DataTable<T>({
           <div className="data-table-mobile-state">Loading records…</div>
         ) : data.length === 0 ? (
           <div className="data-table-mobile-state">{emptyMessage}</div>
-        ) : visibleRows.map((row) => {
+        ) : visibleRows.map((row, rowIndex) => {
           const key = rowKey(row);
+          const detailsId = `${instanceId}-details-${rowIndex}`;
           const expanded = expandedRows.has(key);
           return (
             <article className="data-table-mobile-card" key={key}>
@@ -128,10 +130,10 @@ export function DataTable<T>({
               </div>
               {detailColumns.length > 0 && (
                 <>
-                  <button type="button" className="data-table-mobile-more" aria-expanded={expanded} onClick={() => setExpandedRows((current) => { const next = new Set(current); if (next.has(key)) next.delete(key); else next.add(key); return next; })}>
+                  <button type="button" className="data-table-mobile-more" aria-expanded={expanded} aria-controls={detailsId} onClick={() => setExpandedRows((current) => { const next = new Set(current); if (next.has(key)) next.delete(key); else next.add(key); return next; })}>
                     {expanded ? "Hide details" : "More details"}<span aria-hidden="true">{expanded ? "−" : "+"}</span>
                   </button>
-                  {expanded && <div className="data-table-mobile-details">{detailColumns.map((column) => <div className="data-table-mobile-field" key={column.key}><span className="data-table-mobile-field__label">{column.header}</span><div className="data-table-mobile-field__value">{column.render(row)}</div></div>)}</div>}
+                  <div className="data-table-mobile-details" id={detailsId} hidden={!expanded}>{detailColumns.map((column) => <div className={`data-table-mobile-field data-table-mobile-field--${column.key}`} key={column.key}><span className="data-table-mobile-field__label">{column.header}</span><div className="data-table-mobile-field__value">{column.render(row)}</div></div>)}</div>
                 </>
               )}
             </article>
