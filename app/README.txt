@@ -1,20 +1,17 @@
-SCAG Next Optimization Patch
+SCAG Students Page – Gown Size Filter and Desktop Actions
 
-Included:
-- src/app/App.tsx
+Files to merge into your existing app:
+- src/features/students/StudentsPage.tsx
+- src/styles/responsive-overrides.css
 
-What changed:
-- AppShell is lazy-loaded after authentication is restored.
-- Sign-in, forgot-password, reset-password, and setup screens are lazy-loaded.
-- A lightweight loading fallback is shown while a screen chunk loads.
+Changes:
+1. Replaced the gown-size dropdown with a numeric search input.
+2. Added a Clear filter button whenever a gown-size filter is active.
+3. Desktop now shows Edit and Archive/Restore buttons directly in each row.
+4. Mobile retains the compact three-dot action menu to avoid crowding.
+5. Existing student table presentation, search, server pagination, and Supabase query behavior are preserved.
 
-No database migration or package installation is required.
+After merging, run:
+  npm run build
 
-Apply:
-1. Extract this ZIP into the root of your SCAG project.
-2. Allow it to replace src/app/App.tsx.
-3. Run:
-   npm run build
-4. Compare the generated dist/assets file sizes with your previous build.
-
-This is a targeted code-splitting change. It should reduce the initial entry bundle, but the exact build output must be verified locally.
+Then test the Students page at desktop width and at a mobile viewport.

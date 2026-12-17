@@ -331,3 +331,41 @@ body { overflow-x: clip; }
   .workspace-content .students-page .data-table-card { overflow: visible; }
   .workspace-content .students-page .data-table-scroll { overflow: visible !important; }
 }
+
+
+/* Students: searchable gown-size filter and responsive row actions */
+.workspace-content .students-page .students-list-toolbar > .ui-input:nth-child(2) {
+  width: min(220px, 100%);
+  max-width: 220px;
+  flex: 0 1 220px;
+}
+.students-clear-filter {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid #e3d9ed;
+  border-radius: 9px;
+  background: #fff;
+  color: #654198;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.students-clear-filter:hover { background: #f7f2fb; border-color: #bda8d2; }
+.students-row-actions { display:flex; align-items:center; justify-content:center; min-width:0; }
+.students-row-actions-desktop { display:flex; align-items:center; justify-content:center; gap:7px; white-space:nowrap; }
+.students-inline-action { min-height:32px; padding:6px 10px; border:1px solid #e5deeb; border-radius:8px; background:#fff; color:#514361; font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+.students-inline-action:hover { background:#f7f3fa; border-color:#bba6d1; color:#603b91; }
+.students-inline-action.is-danger { color:#a12d35; }
+.students-inline-action.is-danger:hover { background:#fff5f4; border-color:#e8c4c1; }
+.students-inline-action:disabled { opacity:.45; cursor:not-allowed; }
+.students-row-actions-mobile { display:none !important; }
+@media(max-width:700px) {
+  .workspace-content .students-page .students-list-toolbar { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; }
+  .workspace-content .students-page .students-list-toolbar > .ui-input:first-child { grid-column:1 / -1; width:100%; max-width:none; }
+  .workspace-content .students-page .students-list-toolbar > .ui-input:nth-child(2) { width:100%; max-width:none; min-width:0; }
+  .workspace-content .students-page .students-list-toolbar .students-archive-toggle { grid-column:1 / -1; justify-self:end; margin-left:0; }
+  .students-row-actions-desktop { display:none !important; }
+  .students-row-actions-mobile { display:flex !important; }
+}
