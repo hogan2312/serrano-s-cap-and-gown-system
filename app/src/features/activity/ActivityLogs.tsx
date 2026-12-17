@@ -18,6 +18,25 @@ function shortReference(value: string | null) {
   return `#${value.replaceAll("-", "").slice(0, 8).toUpperCase()}`;
 }
 
+function studentChangeSummary(log: ActivityLog) {
+  if (log.entity_type !== "school_students") return "—";
+  const before = log.before_data ?? {};
+  const after = log.after_data ?? {};
+  const beforeName = typeof before.full_name === "string" ? before.full_name : "";
+  const afterName = typeof after.full_name === "string" ? after.full_name : "";
+  const beforeSize = typeof before.gown_size === "string" ? before.gown_size : "";
+  const afterSize = typeof after.gown_size === "string" ? after.gown_size : "";
+  if (log.action === "insert") {
+    return [afterName, afterSize ? `Gown size ${afterSize}` : ""].filter(Boolean).join(" · ") || "Student added";
+  }
+  if (log.action === "archive") return afterName || beforeName ? `${afterName || beforeName} archived` : "Student archived";
+  if (log.action === "restore") return afterName || beforeName ? `${afterName || beforeName} restored` : "Student restored";
+  const changes: string[] = [];
+  if (beforeSize && afterSize && beforeSize !== afterSize) changes.push(`Gown size ${beforeSize} → ${afterSize}`);
+  if (beforeName && afterName && beforeName !== afterName) changes.push(`Name ${beforeName} → ${afterName}`);
+  return changes.join(" · ") || (afterName || beforeName || "Student record updated");
+}
+
 export default function ActivityLogsPage() {
   const activityQuery = useQuery({
     queryKey: queryKeys.activityLogs,
@@ -66,7 +85,7 @@ export default function ActivityLogsPage() {
     const actorName = log.actor_id ? actors[log.actor_id] ?? "User" : "System";
     return {
       log,
-      searchable: [actorName, log.action, log.entity_type, log.entity_id ?? ""].join(" ").toLocaleLowerCase(),
+      searchable: [actorName, log.action, log.entity_type, log.entity_id ?? "", studentChangeSummary(log)].join(" ").toLocaleLowerCase(),
     };
   }), [logs, actors]);
 
@@ -138,14 +157,15 @@ export default function ActivityLogsPage() {
       <section className="activity-table-card" aria-label="Activity records">
         <div className="activity-table-scroll">
           <table className="activity-table">
-            <thead><tr><th>Date &amp; time</th><th>User</th><th>Activity</th><th>Module</th><th>Reference</th></tr></thead>
+            <thead><tr><th>Date &amp; time</th><th>User</th><th>Activity</th><th>Module</th><th>Details</th><th>Reference</th></tr></thead>
             <tbody>
-              {loading ? <tr><td colSpan={5} className="activity-empty">Loading activity…</td></tr> : filteredLogs.length === 0 ? <tr><td colSpan={5} className="activity-empty">No matching activities. Try changing your filters.</td></tr> : paginatedLogs.map((log) => (
+              {loading ? <tr><td colSpan={6} className="activity-empty">Loading activity…</td></tr> : filteredLogs.length === 0 ? <tr><td colSpan={6} className="activity-empty">No matching activities. Try changing your filters.</td></tr> : paginatedLogs.map((log) => (
                 <tr key={String(log.id)}>
                   <td><span className="activity-date">{new Date(log.occurred_at).toLocaleDateString()}</span><small className="activity-time">{new Date(log.occurred_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</small></td>
                   <td><span className="activity-user">{log.actor_id ? actors[log.actor_id] ?? "User" : "System"}</span></td>
                   <td><span className="activity-action">{readable(log.action)}</span></td>
-                  <td><span className="activity-module">{readable(log.entity_type)}</span></td>
+                  <td><span className="activity-module">{log.entity_type === "school_students" ? "Students" : readable(log.entity_type)}</span></td>
+                  <td><span className="activity-details">{studentChangeSummary(log)}</span></td>
                   <td><span className="activity-reference" title={log.entity_id ?? "No linked record"}>{shortReference(log.entity_id)}</span></td>
                 </tr>
               ))}

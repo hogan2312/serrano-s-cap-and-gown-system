@@ -58,13 +58,6 @@ type ImportRow = {
   errors: string[];
 };
 type BatchStudentRow = { id: number; full_name: string; gown_size: string }
-type History = {
-  id: string;
-  previous_size: string | null;
-  new_size: string;
-  changed_at: string;
-  changed_by: string | null;
-};
 function messageOf(error: unknown) {
   if (error && typeof error === "object" && "message" in error)
     return String((error as { message: unknown }).message);
@@ -133,8 +126,6 @@ export default function StudentsPage() {
     [editingStudent, setEditingStudent] = useState<Student | null>(null),
     [studentName, setStudentName] = useState(""),
     [gownSize, setGownSize] = useState("");
-  const [historyStudent, setHistoryStudent] = useState<Student | null>(null),
-    [history, setHistory] = useState<History[]>([]);
   const [importOpen, setImportOpen] = useState(false),
     [importSource, setImportSource] = useState<"EXCEL" | "IMAGE">("EXCEL"),
     [previewRows, setPreviewRows] = useState<ImportRow[]>([]),
@@ -399,47 +390,22 @@ export default function StudentsPage() {
     setBusy(true);
     try {
       if (editingStudent) {
-        if (editingStudent.gown_size.trim() !== gownSize.trim()) {
-          const { data: user } = await db.auth.getUser();
-          const { error: hErr } = await db
-            .from("student_gown_size_history")
-            .insert({
-              student_id: editingStudent.id,
-              previous_size: editingStudent.gown_size,
-              new_size: gownSize.trim(),
-              changed_by: user.user?.id ?? null,
-            });
-          if (hErr) throw hErr;
-        }
         const { error } = await db
           .from("school_students")
           .update({ full_name: studentName.trim(), gown_size: gownSize.trim() })
           .eq("id", editingStudent.id);
         if (error) throw error;
       } else {
-        const { data: created, error } = await db
+        const { error } = await db
           .from("school_students")
           .insert({
             school_section_id: selectedSection.id,
             full_name: studentName.trim(),
             gown_size: gownSize.trim(),
-          })
-          .select("id")
-          .single();
-        if (error) throw error;
-        const { data: user } = await db.auth.getUser();
-        const { error: historyError } = await db
-          .from("student_gown_size_history")
-          .insert({
-            student_id: created.id,
-            previous_size: null,
-            new_size: gownSize.trim(),
-            changed_by: user.user?.id ?? null,
           });
-        if (historyError) throw historyError;
+        if (error) throw error;
       }
       setStudentModal(false);
-      if (editingStudent) await queryClient.invalidateQueries({ queryKey: queryKeys.students.sizeHistory(editingStudent.id) });
       await loadStudents(selectedSection.id, studentPage);
       await loadSetup();
       notify(editingStudent ? "Student updated." : "Student added.");
@@ -469,23 +435,6 @@ export default function StudentsPage() {
       notify(`Unable to update student. ${messageOf(error)}`, "danger");
     } finally {
       setBusy(false);
-    }
-  }
-  async function openHistory(student: Student) {
-    setHistoryStudent(student);
-    try {
-      const data = await queryClient.fetchQuery({
-        queryKey: queryKeys.students.sizeHistory(student.id),
-        staleTime: 30_000,
-        queryFn: async () => {
-          const { data, error } = await db.from("student_gown_size_history").select("id,previous_size,new_size,changed_at,changed_by").eq("student_id", student.id).order("changed_at", { ascending: false });
-          if (error) throw error;
-          return (data ?? []) as History[];
-        },
-      });
-      setHistory(data);
-    } catch (error) {
-      notify(`Unable to load size history. ${messageOf(error)}`, "danger");
     }
   }
 
@@ -758,13 +707,8 @@ export default function StudentsPage() {
     }
     setBusy(true);
     try {
-      const { data, error } = await db.from("school_students").insert(rows.map((row) => ({ school_section_id: selectedSection.id, ...row }))).select("id,gown_size");
+      const { error } = await db.from("school_students").insert(rows.map((row) => ({ school_section_id: selectedSection.id, ...row })));
       if (error) throw error;
-      const { data: user } = await db.auth.getUser();
-      if (data?.length) {
-        const { error: historyError } = await db.from("student_gown_size_history").insert(data.map((student) => ({ student_id: student.id, previous_size: null, new_size: student.gown_size, changed_by: user.user?.id ?? null })));
-        if (historyError) throw historyError;
-      }
       setBatchOpen(false);
       setBatchRows([{ id: Date.now(), full_name: "", gown_size: "" }, { id: Date.now()+1, full_name: "", gown_size: "" }, { id: Date.now()+2, full_name: "", gown_size: "" }]);
       await loadStudents(selectedSection.id, studentPage);
@@ -799,9 +743,6 @@ export default function StudentsPage() {
       header: "Actions",
       render: (student: Student) => (
         <div className="data-table-actions">
-          <Button variant="outline" onClick={() => void openHistory(student)}>
-            Size History
-          </Button>
           {!student.archived_at && (
             <Button
               variant="outline"
@@ -1022,7 +963,7 @@ export default function StudentsPage() {
               serverPagination={{ page: studentPage, pageSize: studentPageSize, total: studentTotal, onPageChange: setStudentPage, onPageSizeChange: (size) => { setStudentPageSize(size); setStudentPage(1); } }}
               emptyMessage="No students registered in this section yet."
               initialPageSize={10}
-              mobileSummaryKeys={["name", "size", "actions"]}
+              mobilePresentation="table"
               columns={studentColumns}
             />
           </section>
@@ -1290,31 +1231,7 @@ export default function StudentsPage() {
         </div>
       </Modal>
 
-      <Modal
-        open={Boolean(historyStudent)}
-        title={`Gown size history — ${historyStudent?.full_name ?? "Student"}`}
-        description="Previous and current gown-size assignments."
-        onClose={() => setHistoryStudent(null)}
-      >
-        <div className="students-history">
-          <div className="students-history-current">
-            <span>Current size</span>
-            <strong>{historyStudent?.gown_size}</strong>
-          </div>
-          {history.length ? (
-            history.map((item) => (
-              <div className="students-history-row" key={item.id}>
-                <span>{new Date(item.changed_at).toLocaleString()}</span>
-                <strong>
-                  {item.previous_size || "Initial"} → {item.new_size}
-                </strong>
-              </div>
-            ))
-          ) : (
-            <p>No size changes have been recorded for this student.</p>
-          )}
-        </div>
-      </Modal>
+
 
     </div>
   );

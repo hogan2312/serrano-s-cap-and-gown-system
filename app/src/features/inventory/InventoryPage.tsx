@@ -352,13 +352,12 @@ export default function InventoryPage() {
               <div style={{ marginTop: 8 }}><Skeleton width={280} height={12} /></div>
             </div>
           </div>
-          <div className="inventory-mobile-list" aria-label="Inventory records">
-            {paginatedItems.map((item) => <article className="inventory-mobile-item" key={item.id}>
-              <div className="inventory-mobile-item__heading"><div><strong>{itemLabel(item)}</strong><span>{item.item_type === "cap" ? "Cap inventory" : `Size ${item.gown_size ?? "—"} · ${String(item.classification ?? "—").toUpperCase()}`}</span></div><span className="inventory-mobile-total">{item.total_quantity}<small>Total</small></span></div>
-              <div className="inventory-mobile-stock-grid"><div><strong>{item.available_quantity}</strong><span>Ready to use</span></div><div><strong>{item.needs_repair_quantity}</strong><span>Needs repair</span></div><div><strong>{item.damaged_quantity}</strong><span>Damaged</span></div></div>
-              {canManage && <Button variant="outline" onClick={() => { setSelectedItem(item.id); setModal("condition"); }}>Inspect / update</Button>}
+          <div className="inventory-mobile-list" aria-label="Loading inventory records">
+            {Array.from({ length: 3 }, (_, index) => <article className="inventory-mobile-item" key={index} aria-hidden="true">
+              <Skeleton width="58%" height={18} />
+              <Skeleton width="34%" height={12} />
+              <div className="inventory-mobile-stock-grid"><Skeleton height={22} /><Skeleton height={22} /><Skeleton height={22} /></div>
             </article>)}
-            {!visibleItems.length && <p className="inventory-mobile-empty">No matching inventory records.</p>}
           </div>
           <div className="inventory-table-wrap">
             <table className="inventory-table">
@@ -396,6 +395,14 @@ export default function InventoryPage() {
                 condition inspections.
               </p>
             </div>
+          </div>
+          <div className="inventory-mobile-list" aria-label="Inventory records">
+            {paginatedItems.map((item) => <article className="inventory-mobile-item" key={item.id}>
+              <div className="inventory-mobile-item__heading"><div><strong>{itemLabel(item)}</strong><span>{item.item_type === "cap" ? "Cap inventory" : `Size ${item.gown_size ?? "—"} · ${String(item.classification ?? "—").toUpperCase()}`}</span></div><span className="inventory-mobile-total">{item.total_quantity}<small>Total</small></span></div>
+              <div className="inventory-mobile-stock-grid"><div><strong>{item.available_quantity}</strong><span>Ready to use</span></div><div><strong>{item.needs_repair_quantity}</strong><span>Needs repair</span></div><div><strong>{item.damaged_quantity}</strong><span>Damaged</span></div></div>
+              {canManage && <Button variant="outline" onClick={() => { setSelectedItem(item.id); setModal("condition"); }}>Inspect / update</Button>}
+            </article>)}
+            {!visibleItems.length && <p className="inventory-mobile-empty">No matching inventory records.</p>}
           </div>
           <div className="inventory-table-wrap">
             <table className="inventory-table">

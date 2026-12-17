@@ -242,3 +242,31 @@ body { overflow-x: clip; }
   .finance-mobile-record__top { flex-direction: column; }
   .finance-mobile-amount { white-space: normal; }
 }
+
+
+/* Students intentionally remains a real table on phones: preserve row/column
+   comparison and allow a contained horizontal scroll instead of card conversion. */
+@media (max-width: 680px) {
+  .workspace-content .data-table-card--mobile-table .data-table-scroll {
+    display: block !important;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  .workspace-content .data-table-card--mobile-table .data-table-scroll .data-table {
+    min-width: 760px;
+  }
+  .workspace-content .data-table-card--mobile-table .data-table-mobile-list {
+    display: none !important;
+  }
+}
+
+/* Inventory uses compact mobile record summaries; keep them visible after data loads. */
+@media (max-width: 680px) {
+  .workspace-content .inventory-table-card .inventory-mobile-list {
+    display: grid !important;
+    gap: 10px;
+    padding: 2px 0;
+  }
+}

@@ -20,6 +20,8 @@ type DataTableProps<T> = {
   pageSizeOptions?: number[];
   /** Column keys shown in the compact mobile record summary. Remaining columns are tucked into a disclosure panel. */
   mobileSummaryKeys?: string[];
+  /** Keep the full table on narrow screens for modules where tabular comparison matters. */
+  mobilePresentation?: "cards" | "table";
   serverPagination?: {
     page: number;
     pageSize: number;
@@ -40,6 +42,7 @@ export function DataTable<T>({
   pageSizeOptions = [5, 10, 20, 50],
   serverPagination,
   mobileSummaryKeys,
+  mobilePresentation = "cards",
 }: DataTableProps<T>) {
   const instanceId = useId();
   const [page, setPage] = useState(1);
@@ -71,7 +74,7 @@ export function DataTable<T>({
   }
 
   return (
-    <section className="data-table-card" aria-label="Data table" aria-busy={loading}>
+    <section className={`data-table-card${mobilePresentation === "table" ? " data-table-card--mobile-table" : ""}`} aria-label="Data table" aria-busy={loading}>
       <div className="data-table-scroll">
         <table className="ui-table data-table">
           <thead>
@@ -109,7 +112,7 @@ export function DataTable<T>({
         </table>
       </div>
 
-      <div className="data-table-mobile-list" aria-label="Records">
+      {mobilePresentation !== "table" && <div className="data-table-mobile-list" aria-label="Records">
         {loading && data.length === 0 ? (
           <div className="data-table-mobile-state">Loading records…</div>
         ) : data.length === 0 ? (
@@ -139,7 +142,7 @@ export function DataTable<T>({
             </article>
           );
         })}
-      </div>
+      </div>}
 
       <TablePagination
         total={total}
