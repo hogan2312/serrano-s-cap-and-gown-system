@@ -440,3 +440,36 @@ html, body, #root { overflow-x: clip; }
     animation: none !important; transition-duration: .01ms !important; transform: none !important;
   }
 }
+
+/* SCAG table safety: preserve pagination and prevent narrow-screen cell collisions. */
+.workspace-content .ops-table-section { width:100%; min-width:0; max-width:100%; }
+.workspace-content :is(.ops-table-wrap,.payroll-desktop-table,.data-table-scroll,.table-responsive,.table-wrap,.inventory-table-wrap,.students-table-wrap,.reports-table-wrap,.activity-table-scroll) {
+  width:100%; max-width:100%; min-width:0;
+  overflow-x:auto !important;
+  overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+}
+.workspace-content :is(.ops-table-wrap,.payroll-desktop-table,.data-table-scroll,.table-responsive,.table-wrap,.inventory-table-wrap,.students-table-wrap,.reports-table-wrap,.activity-table-scroll) > table {
+  width:100%; max-width:none; table-layout:auto;
+}
+.workspace-content .ops-table { min-width:680px; }
+.workspace-content .payroll-desktop-table .ops-table { min-width:900px; }
+.workspace-content :is(.ops-table,.inventory-table,.activity-table,.reports-table) th,
+.workspace-content :is(.ops-table,.inventory-table,.activity-table,.reports-table) td {
+  white-space:normal; overflow-wrap:anywhere; word-break:normal; vertical-align:middle;
+}
+.workspace-content .ops-table td :is(button,.ui-button) { white-space:normal; }
+.workspace-content .data-table-card { min-width:0; }
+.workspace-content .data-table-mobile-card,
+.workspace-content .finance-mobile-record,
+.workspace-content .inventory-mobile-item { min-width:0; max-width:100%; overflow-wrap:anywhere; }
+.workspace-content .data-table-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+@media(max-width:680px) {
+  .workspace-content :is(.ops-table-wrap,.payroll-desktop-table,.data-table-scroll,.table-responsive,.table-wrap,.inventory-table-wrap,.students-table-wrap,.reports-table-wrap,.activity-table-scroll) { overflow-x:auto !important; }
+  .workspace-content .ops-table { min-width:680px; }
+  .workspace-content .payroll-desktop-table .ops-table { min-width:900px; }
+  .workspace-content .ops-table-section .data-table-footer { padding:10px 8px; }
+  .workspace-content .ops-table-section .data-table-summary { font-size:11px; }
+  .workspace-content .ops-table-section .data-table-controls { display:flex; flex-wrap:wrap; justify-content:flex-end; }
+}

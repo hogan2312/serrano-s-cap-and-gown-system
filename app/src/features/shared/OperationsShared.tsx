@@ -1,10 +1,11 @@
 import type { QueryKey } from "@tanstack/react-query";
 import { useSupabaseQuery } from "../../hooks/useSupabaseQuery";
-import { Children, useEffect, useState } from "react";
+import { Children, useEffect, useMemo, useState } from "react";
 import type { ReactNode, InputHTMLAttributes, SelectHTMLAttributes } from "react";
 import { getSupabaseClient } from "../../lib/supabase";
 import { Select as CustomSelect } from "../../components/ui/Select";
 import { queryKeys } from "../../lib/query/queryKeys";
+import { TablePagination } from "../../components/ui/TablePagination";
 
 export type Row = Record<string, any>;
 export const db = () => getSupabaseClient();
@@ -41,7 +42,22 @@ export function PageHead({ title, subtitle, action }: {title:string;subtitle:str
 export function Field({label,children}:{label:string;children:ReactNode}) { return <label className="ui-form-field"><span>{label}</span>{children}</label>; }
 export function TextInput(props: InputHTMLAttributes<HTMLInputElement>) { return <input className="ui-input" {...props}/>; }
 export function SelectInput({children,...props}:SelectHTMLAttributes<HTMLSelectElement>) { return <CustomSelect className="ui-select" {...props}>{children}</CustomSelect>; }
-export function Table({headers,children}:{headers:string[];children:ReactNode}) { return <div className="ops-table-wrap"><table className="ops-table"><thead><tr>{headers.map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{Children.count(children) ? children : <tr><td colSpan={headers.length} className="ops-no-records">No records found.</td></tr>}</tbody></table></div>; }
+export function Table({headers,children,pageSize: initialPageSize=10}:{headers:string[];children:ReactNode;pageSize?:number}) {
+  const [page,setPage] = useState(1);
+  const [pageSize,setPageSize] = useState(initialPageSize);
+  const rows = useMemo(() => Children.toArray(children), [children]);
+  const totalPages = Math.max(1,Math.ceil(rows.length/pageSize));
+  useEffect(() => { setPage(current => Math.min(current,totalPages)); },[totalPages]);
+  const visibleRows = rows.slice((page-1)*pageSize,page*pageSize);
+  return <section className="ops-table-section">
+    <div className="ops-table-wrap" role="region" aria-label="Table; swipe horizontally to see more columns" tabIndex={0}>
+      <table className="ops-table"><thead><tr>{headers.map(h=><th key={h}>{h}</th>)}</tr></thead>
+        <tbody>{rows.length ? visibleRows : <tr><td colSpan={headers.length} className="ops-no-records">No records found.</td></tr>}</tbody>
+      </table>
+    </div>
+    <TablePagination total={rows.length} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={(size)=>{setPageSize(size);setPage(1);}} />
+  </section>;
+}
 export function Notice({children}:{children:ReactNode}) { return <p className="ops-notice">{children}</p>; }
 export type SchoolYearOption = Row & { legacy_id: string; school_year_id: string; student_count: number };
 
