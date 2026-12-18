@@ -1,0 +1,54 @@
+SCAG COMPLETE SRC REPLACEMENT
+
+This archive contains the complete replacement src/ directory for the uploaded
+SCAG source snapshot. Replace the existing project src folder as a whole;
+do not merge individual files.
+
+SAFE REPLACEMENT STEPS (PowerShell, from your app project root):
+1. Stop the Vite dev server (Ctrl+C).
+2. Rename the existing source folder as a backup:
+   Rename-Item .\src .\src_backup_20261219
+3. Extract this ZIP into the project root. It should create .\src.
+4. Keep the existing root package.json, package-lock.json, index.html, public/,
+   .env, tsconfig files, and vite.config.ts. Do not replace them with files from
+   this archive.
+5. Run:
+   npm run build
+6. If the build succeeds, run:
+   npm run dev
+
+MOBILE DRAWER CHANGES:
+- Mobile drawer starts at the top edge and covers the full viewport height.
+- Mobile drawer hides the sidebar logo and business-name lockup.
+- Mobile top bar hides its duplicate logo; the page title and hamburger remain.
+- Search remains at the top of the drawer.
+- Drawer is emphasized by a dimmed/blurred scrim and a strong right-side shadow.
+- The workspace (including its header) translates right as one 100vw-wide panel.
+  It does not shrink or compress to fit beside the drawer.
+- Tap outside the drawer or press Escape to close it.
+- Selecting a page closes the drawer.
+
+FILES REMOVED AFTER CHECKING LOCAL REFERENCES:
+- src/components/layout/PageHeader.tsx
+- src/components/ui/FormActions.tsx
+- src/features/schools/SectionsDirectoryPage.tsx
+- src/features/shared/OperationsPages.tsx
+- src/features/shared/RentalsPage.tsx
+- src/hooks/useAuth.ts
+- src/assets/hero.png
+- src/assets/react.svg
+- src/assets/serranos-full-logo.webp
+- src/assets/vite.svg
+- src/README.m and src/README.md (placeholder files)
+
+The removed files/assets had no remaining local imports or references in this
+uploaded src snapshot. All active route, feature, hook, component, and stylesheet
+files are retained. CSS stylesheets are intentionally retained because their
+rules overlap and are imported as a cascade; deleting them without a full visual
+regression test would be unsafe.
+
+VALIDATION:
+- Checked all relative imports in src; no missing local import targets found.
+- ZIP integrity checked after packaging.
+- A full TypeScript/Vite build was not run because the uploaded archive contains
+  src only and does not include the root project configuration or dependencies.

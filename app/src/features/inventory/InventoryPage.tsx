@@ -438,7 +438,7 @@ export default function InventoryPage() {
                     : "Cap inventory"}
               </h2>
               <p className="muted">
-                Showing {visibleItems.length} {visibleItems.length === 1 ? "record" : "records"}. {activeTab === "ready" ? "Only items with available quantities are shown." : activeTab === "repair" ? "Only items marked as needing repair are shown." : "Only damaged inventory is shown."}
+                {visibleItems.length.toLocaleString("en-PH")} {visibleItems.length === 1 ? "matching record" : "matching records"}{activeTab === "ready" ? " · Items with available stock only" : activeTab === "repair" ? " · Items marked as needing repair" : " · Damaged inventory only"}.
               </p>
             </div>
             {canManage && <div className="inventory-heading-actions">
