@@ -1,5 +1,4 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
 const Dashboard = lazy(() =>
@@ -114,15 +113,14 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
         onClose={closeMobileMenu}
         onSignOut={onSignOut}
       />
-      {createPortal(
+      <div className={`workspace${mobileMenuOpen ? " is-pushed" : ""}`}>
         <AppTopBar
           pageLabel={(location.pathname.replace(/\/+$/, "") === "/role-permissions" ? "Roles & Permissions" : navigation.find((item) => item.id === page)?.label) ?? "SCAG"}
           onMenuClick={() => setMobileMenuOpen((open) => !open)}
           menuOpen={mobileMenuOpen}
-        />,
-        document.body,
-      )}
-      <main className={`workspace${mobileMenuOpen ? " is-pushed" : ""}`} inert={mobileMenuOpen}>
+          pushed={mobileMenuOpen}
+        />
+        <main className="workspace-main" inert={mobileMenuOpen}>
         {!isOnline && (
           <div className="network-banner" role="status">
             You’re offline. Cached app files may be available, but changes are read-only until your connection returns.
@@ -139,7 +137,8 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
           {renderPage()}
         </Suspense>
         </div>
-      </main>
+        </main>
+      </div>
     </div>
     </ToastProvider>
   );
