@@ -76,3 +76,63 @@ html, body, #root { width: 100%; max-width: 100%; overflow-x: clip !important; }
   .ui-skeleton::after { animation: none !important; }
   .workspace-content *, .workspace-content *::before, .workspace-content *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* SCAG mobile-first table presentation: keep the viewport fixed-width and
+   convert dense data tables into labeled records instead of shrinking columns. */
+html, body, #root { max-width:100%; width:100%; overflow-x:clip; }
+.workspace, .workspace-content, .page-container, .ops-page,
+.workspace-content > *, .workspace-content :is(section, article, form, fieldset, main, aside) {
+  min-width:0; max-width:100%;
+}
+.ops-table-section { width:100%; min-width:0; max-width:100%; }
+.ops-table-mobile-cards { display:none; }
+@media (max-width: 680px) {
+  .workspace-content :is(.ops-table-wrap,.payroll-desktop-table,.data-table-scroll,.table-responsive,.table-wrap,.inventory-table-wrap,.students-table-wrap,.reports-table-wrap,.activity-table-scroll) {
+    overflow-x:hidden !important;
+  }
+  .workspace-content .ops-table-wrap > .ops-table { display:none; }
+  .ops-table-mobile-cards { display:grid; gap:10px; width:100%; min-width:0; }
+  .ops-table-mobile-card {
+    display:grid; gap:0; min-width:0; max-width:100%; padding:12px;
+    border:1px solid var(--scag-border,#e5e8f0); border-radius:12px;
+    background:#fff; box-shadow:0 2px 8px rgba(35,20,55,.035);
+  }
+  .ops-table-mobile-field {
+    display:grid; grid-template-columns:minmax(86px, .38fr) minmax(0, 1fr);
+    gap:10px; align-items:start; padding:8px 0;
+    border-bottom:1px solid rgba(90,75,110,.10); min-width:0;
+  }
+  .ops-table-mobile-field:last-child { border-bottom:0; }
+  .ops-table-mobile-label {
+    color:var(--scag-muted,#777); font-size:10px; font-weight:700;
+    line-height:1.4; text-transform:uppercase; letter-spacing:.035em;
+  }
+  .ops-table-mobile-value {
+    min-width:0; max-width:100%; overflow-wrap:anywhere; word-break:normal;
+    font-size:12px; line-height:1.45; color:var(--scag-text,#30263d);
+  }
+  .ops-table-mobile-value :is(button,.ui-button) { max-width:100%; white-space:normal; }
+  .ops-table-mobile-field--actions .ops-table-mobile-value { display:flex; flex-wrap:wrap; gap:7px; }
+  .ops-table-mobile-empty { padding:20px 12px; text-align:center; color:var(--scag-muted,#777); }
+  .workspace-content .data-table-scroll { overflow:hidden !important; }
+  .workspace-content .data-table-card--mobile-table .data-table-scroll { display:none; }
+  .workspace-content .data-table-mobile-list { display:grid; }
+  .workspace-content .data-table-footer { display:grid; grid-template-columns:minmax(0,1fr); gap:9px; padding:10px 11px; }
+  .workspace-content .data-table-summary { max-width:none; font-size:11px; }
+  .workspace-content .data-table-controls { display:flex; justify-content:space-between; align-items:center; width:100%; gap:8px; }
+  .workspace-content .data-table-page-size { display:none; }
+  .workspace-content .data-table-pagination { display:flex; align-items:center; justify-content:flex-end; gap:6px; width:100%; }
+  .workspace-content .data-table-pagination .pagination-edge { display:none; }
+  .workspace-content .data-table-pagination button { width:36px; min-width:36px; height:36px; min-height:36px; }
+  .workspace-content .data-table-pagination .pagination-page-label { min-width:62px; text-align:center; font-size:12px; }
+  .workspace-content .pagination-desktop-label { display:none; }
+  .workspace-content .pagination-mobile-label { display:inline; }
+  .calendar-page, .calendar-main, .calendar-main--full { min-width:0; max-width:100%; }
+  .calendar-overview-grid { grid-template-columns:minmax(0,1fr); }
+  .calendar-toolbar { flex-wrap:wrap; }
+  .calendar-grid { width:100%; min-width:0; gap:3px; }
+  .calendar-day { min-width:0; padding:4px 2px; }
+  .calendar-event-chip { min-width:0; max-width:100%; overflow:hidden; }
+  .calendar-event-chip b, .calendar-event-chip small { overflow-wrap:anywhere; }
+}

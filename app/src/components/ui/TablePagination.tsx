@@ -48,11 +48,11 @@ export function TablePagination({
           </label>
         ) : null}
         <div className="data-table-pagination" aria-label="Table pagination">
-          <button type="button" onClick={() => onPageChange(1)} disabled={safePage <= 1 || loading} aria-label="First page">«</button>
+          <button type="button" onClick={() => onPageChange(1)} disabled={safePage <= 1 || loading} aria-label="First page" className="pagination-edge">«</button>
           <button type="button" onClick={() => onPageChange((current) => Math.max(1, current - 1))} disabled={safePage <= 1 || loading} aria-label="Previous page">‹</button>
-          <span>Page <strong>{safePage}</strong> of <strong>{pages}</strong></span>
+          <span className="pagination-page-label"><span className="pagination-desktop-label">Page </span><strong>{safePage}</strong><span className="pagination-desktop-label"> of </span><span className="pagination-mobile-label"> / {pages}</span><strong className="pagination-desktop-label">{pages}</strong></span>
           <button type="button" onClick={() => onPageChange((current) => Math.min(pages, current + 1))} disabled={safePage >= pages || loading} aria-label="Next page">›</button>
-          <button type="button" onClick={() => onPageChange(pages)} disabled={safePage >= pages || loading} aria-label="Last page">»</button>
+          <button type="button" onClick={() => onPageChange(pages)} disabled={safePage >= pages || loading} aria-label="Last page" className="pagination-edge">»</button>
         </div>
       </div>
     </footer>
