@@ -1,8 +1,38 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    VitePWA({
+      registerType: "prompt",
+      includeAssets: ["favicon.png"],
+      manifest: {
+        name: "Serrano's Cap & Gown Management",
+        short_name: "SCAG",
+        description: "Serrano's Cap & Gown Management System",
+        theme_color: "#281542",
+        background_color: "#ffffff",
+        display: "standalone",
+        orientation: "portrait",
+        start_url: "/",
+        scope: "/",
+        icons: [
+          {
+            src: "/icons/icon-192.png",
+            sizes: "192x192",
+            type: "image/png",
+          },
+          {
+            src: "/icons/icon-512.png",
+            sizes: "512x512",
+            type: "image/png",
+          },
+        ],
+      },
+    }),
+  ],
   build: {
     rolldownOptions: {
       output: {
@@ -25,21 +55,18 @@ export default defineConfig({
               test: /node_modules[\\/]react-router(?:-dom)?[\\/]/,
             },
             {
-              // Excel parsing is only needed when users import/export spreadsheets.
               name: "xlsx-vendor",
               test: /node_modules[\\/]xlsx[\\/]/,
             },
             {
-              // OCR is only needed for image-based student roster imports.
               name: "tesseract-vendor",
-              test: /node_modules[\\/]tesseract\\.js[\\/]/,
+              test: /node_modules[\\/]tesseract\.js[\\/]/,
             },
             {
               name: "tesseract-core-vendor",
-              test: /node_modules[\\/]tesseract\\.js-core[\\/]/,
+              test: /node_modules[\\/]tesseract\.js-core[\\/]/,
             },
             {
-              // Keep this fallback last so named groups take precedence.
               name: "vendor",
               test: /node_modules[\\/]/,
             },

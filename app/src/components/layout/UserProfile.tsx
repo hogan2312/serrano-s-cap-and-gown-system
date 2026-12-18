@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { getSupabaseClient } from "../../lib/supabase";
+import { ConfirmDialog } from "../ui/ConfirmDialog";
 
 type Profile = { display_name: string | null; username: string | null };
 
 export function UserProfile({ userId, email, onSignOut, placement = "header" }: { userId: string; email: string; onSignOut: () => void; placement?: "header" | "sidebar" }) {
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
   const rootRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
@@ -42,8 +44,18 @@ export function UserProfile({ userId, email, onSignOut, placement = "header" }: 
       </summary>
       <div className="app-profile-menu__panel">
         <div className="app-profile-menu__identity"><strong>{label}</strong><span>{email}</span></div>
-        <button type="button" onClick={onSignOut}>Sign out</button>
+        <button type="button" onClick={() => { rootRef.current && (rootRef.current.open = false); setConfirmSignOut(true); }}>Sign out</button>
       </div>
+      <ConfirmDialog
+        open={confirmSignOut}
+        title="Sign out of SCAG?"
+        message="Are you sure you want to sign out? You will need to sign in again to access SCAG."
+        confirmLabel="Sign out"
+        cancelLabel="Stay signed in"
+        variant="danger"
+        onConfirm={() => { setConfirmSignOut(false); onSignOut(); }}
+        onCancel={() => setConfirmSignOut(false)}
+      />
     </details>
   );
 }
