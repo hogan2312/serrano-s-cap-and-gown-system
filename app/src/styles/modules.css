@@ -648,3 +648,99 @@
 }
 .school-management-flow button { padding:7px 10px; border:1px solid var(--border-color, #e2e8f0); border-radius:999px; background:var(--surface, #fff); color:var(--text-secondary, #64748b); font:inherit; font-weight:650; cursor:pointer; }
 .school-management-flow button:hover { border-color:var(--color-primary, #7650a8); color:var(--color-primary, #7650a8); }
+
+/* Inventory refresh: compact filters, clean summary table, and a separate condition queue. */
+.inventory-filter-panel {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(150px, 1fr)) auto;
+  gap: 12px;
+  align-items: end;
+  margin: 0 0 16px;
+  padding: 14px;
+  border: 1px solid #e9e3f0;
+  border-radius: 12px;
+  background: #fff;
+}
+.inventory-filter-panel > label { display: grid; gap: 6px; min-width: 0; color: #625970; font-size: 11px; font-weight: 800; }
+.inventory-filter-panel > label > span { text-transform: uppercase; letter-spacing: .04em; }
+.inventory-filter-panel .ui-select,
+.inventory-filter-panel .ui-input { width: 100%; min-width: 0; }
+.inventory-item-detail { display: block; margin-top: 3px; color: #81788d; font-size: 11px; font-weight: 500; }
+.inventory-table--summary { min-width: 0; }
+.inventory-table--summary th:first-child,
+.inventory-table--summary td:first-child { width: 48%; }
+.inventory-attention-section { margin-top: 22px; padding-top: 18px; border-top: 1px solid #eee9f3; }
+.inventory-attention-section .inventory-section-title { margin-bottom: 12px; }
+.inventory-table--attention { min-width: 0; }
+.inventory-condition-pill { display: inline-flex; padding: 5px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.inventory-condition-pill.is-repair { background: #fff3dc; color: #895c12; }
+.inventory-condition-pill.is-damaged { background: #fde9e9; color: #a12e35; }
+.inventory-attention-empty { margin: 0; padding: 16px; border: 1px dashed #ded6e7; border-radius: 10px; color: #81788d; font-size: 12px; }
+.inventory-mobile-stock-grid--ready { grid-template-columns: minmax(0, 1fr); }
+.inventory-mobile-attention { display: grid; gap: 8px; margin-top: 8px; }
+.inventory-mobile-attention span { display: flex; justify-content: space-between; gap: 8px; padding: 7px 9px; border-radius: 8px; background: #faf8fc; font-size: 12px; }
+@media (max-width: 900px) {
+  .inventory-filter-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .inventory-filter-panel { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+  .inventory-filter-panel > .ui-button { width: 100%; }
+}
+
+/* Employee payroll: responsive tables, summary cards, and touch-friendly forms. */
+.payroll-page { display: grid; gap: 18px; min-width: 0; }
+.payroll-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.payroll-panel { min-width: 0; }
+.payroll-desktop-table { max-width: 100%; overflow-x: auto; }
+.payroll-desktop-table .ops-table { min-width: 900px; }
+.payroll-row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.payroll-mobile-records { display: none; }
+.payroll-mobile-metrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; padding: 13px 0; }
+.payroll-mobile-metrics > div { display: grid; gap: 3px; }
+.payroll-mobile-metrics small { color: #8a8094; font-size: 11px; }
+.payroll-mobile-metrics strong { color: #281542; font-size: 14px; overflow-wrap: anywhere; }
+.payroll-balance-hint { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid #e8e0f0; border-radius: 10px; background: #faf8fc; }
+.payroll-balance-hint span { color: #71677b; font-size: 12px; }
+.payroll-balance-hint strong { color: #281542; }
+.payroll-page .finance-tabs { width: 100%; overflow-x: auto; }
+.payroll-page .finance-form > label { display: grid; gap: 7px; color: #51465e; font-size: 13px; font-weight: 650; }
+@media (max-width: 760px) {
+  .payroll-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width: 100%; }
+  .payroll-actions > button { width: 100%; min-width: 0; }
+  .payroll-actions > button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .payroll-panel { padding: 14px; }
+  .payroll-panel .finance-panel-heading { flex-direction: column; align-items: stretch; }
+  .payroll-panel .finance-panel-heading > button { width: 100%; }
+  .payroll-desktop-table { display: none; }
+  .payroll-mobile-records { display: grid; gap: 10px; }
+  .payroll-mobile-records .finance-mobile-record { min-width: 0; }
+  .payroll-row-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .payroll-row-actions button { width: 100%; min-width: 0; white-space: normal; }
+  .payroll-tabs { width: 100%; }
+  .payroll-tabs .finance-tab { flex: 0 0 auto; }
+}
+@media (max-width: 420px) {
+  .payroll-actions { grid-template-columns: minmax(0,1fr); }
+  .payroll-actions > button:last-child:nth-child(odd) { grid-column: auto; }
+  .payroll-row-actions { grid-template-columns: minmax(0,1fr); }
+  .payroll-page .finance-summary-grid { grid-template-columns: minmax(0,1fr); }
+}
+.inventory-attention-page { margin-top: 0; }
+
+
+/* Inventory segmented views: one page, independently filtered table states. */
+.inventory-view-tabs { display:flex; gap:8px; width:100%; margin:0 0 14px; padding:5px; border:1px solid #e9e3f0; border-radius:12px; background:#fff; overflow-x:auto; }
+.inventory-view-tabs button { display:flex; align-items:center; justify-content:center; gap:9px; flex:1 0 auto; min-height:42px; padding:9px 16px; border:1px solid transparent; border-radius:9px; background:transparent; color:#625970; font:inherit; font-size:13px; font-weight:750; white-space:nowrap; cursor:pointer; }
+.inventory-view-tabs button span { display:inline-flex; align-items:center; justify-content:center; min-width:23px; height:23px; padding:0 6px; border-radius:999px; background:#f0ecf5; color:#655477; font-size:11px; }
+.inventory-view-tabs button.is-active { border-color:#e2d5f0; background:#f6f0fb; color:#4d3269; box-shadow:0 1px 2px rgba(38,20,55,.06); }
+.inventory-view-tabs button.is-active span { background:#6c4a89; color:#fff; }
+.inventory-view-tabs button:focus-visible { outline:3px solid rgba(108,74,137,.25); outline-offset:2px; }
+@media (max-width:600px) { .inventory-view-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; } .inventory-view-tabs button { flex-direction:column; gap:4px; min-width:0; padding:8px 5px; font-size:11px; white-space:normal; text-align:center; } .inventory-view-tabs button span { min-width:20px; height:20px; } }
+
+/* Payroll year selector */
+.payroll-year-filter { display: flex; align-items: center; gap: 10px; min-width: 190px; color: #51465e; font-size: 13px; font-weight: 700; }
+.payroll-year-filter select { min-width: 112px; }
+@media (max-width: 640px) {
+  .payroll-year-filter { width: 100%; align-items: stretch; flex-direction: column; }
+  .payroll-year-filter select { width: 100%; }
+}

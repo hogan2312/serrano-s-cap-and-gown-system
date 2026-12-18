@@ -284,11 +284,17 @@ body { overflow-x: clip; }
   table-layout: fixed;
 }
 .workspace-content .students-page .data-table th:nth-child(1),
-.workspace-content .students-page .data-table td:nth-child(1) { width: 58%; }
+.workspace-content .students-page .data-table td:nth-child(1) { width: 50%; }
 .workspace-content .students-page .data-table th:nth-child(2),
-.workspace-content .students-page .data-table td:nth-child(2) { width: 20%; }
+.workspace-content .students-page .data-table td:nth-child(2) { width: 22%; }
 .workspace-content .students-page .data-table th:nth-child(3),
-.workspace-content .students-page .data-table td:nth-child(3) { width: 22%; }
+.workspace-content .students-page .data-table td:nth-child(3) { width: 28%; }
+.workspace-content .students-page .data-table th { white-space: normal; line-height: 1.2; }
+.workspace-content .students-page .data-table th:nth-child(2),
+.workspace-content .students-page .data-table th:nth-child(3) { text-align: center; padding-inline: 4px; }
+.workspace-content .students-page .data-table td:nth-child(2),
+.workspace-content .students-page .data-table td:nth-child(3) { text-align: center; }
+.students-number { display:inline-block; margin-right:5px; color:#766985; font-variant-numeric:tabular-nums; font-weight:800; }
 .workspace-content .students-page .data-table td { overflow-wrap: anywhere; }
 .workspace-content .students-page .data-table-mobile-list { display: none !important; }
 .students-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:9px; min-width:0; }
@@ -320,11 +326,14 @@ body { overflow-x: clip; }
   .workspace-content .students-page .data-table th,
   .workspace-content .students-page .data-table td { padding:10px 7px; font-size:12px; }
   .workspace-content .students-page .data-table th:nth-child(1),
-  .workspace-content .students-page .data-table td:nth-child(1) { width:56%; }
+  .workspace-content .students-page .data-table td:nth-child(1) { width:50%; }
   .workspace-content .students-page .data-table th:nth-child(2),
-  .workspace-content .students-page .data-table td:nth-child(2) { width:20%; }
+  .workspace-content .students-page .data-table td:nth-child(2) { width:22%; }
   .workspace-content .students-page .data-table th:nth-child(3),
-  .workspace-content .students-page .data-table td:nth-child(3) { width:24%; }
+  .workspace-content .students-page .data-table td:nth-child(3) { width:28%; }
+  .workspace-content .students-page .data-table th { font-size:10px; letter-spacing:.02em; overflow-wrap:normal; }
+  .workspace-content .students-page .data-table th:nth-child(2),
+  .workspace-content .students-page .data-table th:nth-child(3) { white-space:normal; }
   .students-row-menu { right:0; }
 }
 @media (max-width: 700px) {

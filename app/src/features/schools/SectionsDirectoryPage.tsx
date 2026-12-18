@@ -12,7 +12,7 @@ import { usePermissions } from "../../hooks/usePermissions";
 import { getSupabaseClient } from "../../lib/supabase";
 
 type Row = { id: string; school_year_id: string; name: string; archived_at: string | null; school: string; year: string; graduation: string; studentCount: number };
-type Assignment = { id: string; school_id: string; academic_year_id: string; graduation_level: string; archived_at: string | null };
+type Assignment = { id: string; school_id: string; academic_year_id: string; graduation_level: string; gown_color: "BLACK" | "WHITE" | null; archived_at: string | null };
 type School = { id: string; name: string; archived_at: string | null };
 type Year = { id: string; name: string; archived_at: string | null };
 type Section = { id: string; school_year_id: string; name: string; archived_at: string | null };
@@ -40,7 +40,7 @@ export default function SectionsDirectoryPage() {
     setLoading(true);
     try {
       const [a, s, y, sec] = await Promise.all([
-        client.from("school_years").select("id,school_id,academic_year_id,graduation_level,archived_at"),
+        client.from("school_years").select("id,school_id,academic_year_id,graduation_level,gown_color,archived_at"),
         client.from("schools").select("id,name,archived_at"),
         client.from("academic_years").select("id,name,archived_at"),
         client.from("school_sections").select("id,school_year_id,name,archived_at").order("name"),
@@ -58,7 +58,7 @@ export default function SectionsDirectoryPage() {
         for (const student of data ?? []) counts.set(student.school_section_id, (counts.get(student.school_section_id) ?? 0) + 1);
       }
       const assignmentMap = new Map(assignments.map(v => [v.id, v]));
-      setAssignmentOptions(assignments.flatMap(assignment => { const school = schools.get(assignment.school_id); const year = years.get(assignment.academic_year_id); return school && year && !assignment.archived_at && !school.archived_at && !year.archived_at ? [{ id: assignment.id, label: `${school.name} · ${year.name} · ${assignment.graduation_level.replaceAll("_", " ")}` }] : []; }));
+      setAssignmentOptions(assignments.flatMap(assignment => { const school = schools.get(assignment.school_id); const year = years.get(assignment.academic_year_id); return school && year && !assignment.archived_at && !school.archived_at && !year.archived_at ? [{ id: assignment.id, label: `${school.name} · ${year.name} · ${assignment.graduation_level.replaceAll("_", " ")} · ${assignment.gown_color ?? "BLACK"} gown` }] : []; }));
       setRows(sections.flatMap(section => {
         const assignment = assignmentMap.get(section.school_year_id);
         const school = assignment ? schools.get(assignment.school_id) : undefined;

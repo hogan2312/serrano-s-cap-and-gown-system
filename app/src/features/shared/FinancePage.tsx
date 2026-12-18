@@ -25,6 +25,9 @@ export function FinancePage() {
   const methods = useRows("payment_methods");
   const expenses = useRows("expenses", "*", "incurred_on");
   const categories = useRows("expense_categories");
+  const payrollRecords = useRows("payroll_records", "gross_salary");
+  const payrollAdvances = useRows("salary_advances", "amount");
+  const payrollPayments = useRows("payroll_payments", "amount");
   const [modal, setModal] = useState<"payment" | "expense" | "">("");
   const [activeSection, setActiveSection] = useState<"receivables" | "payments" | "expenses">("receivables");
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -98,15 +101,18 @@ export function FinancePage() {
     (sum, row) => sum + Math.min(row.expected, Math.max(0, row.amountPaid)),
     0,
   );
-  const expenseTotal = expenses.rows.reduce((sum, row) => sum + Number(row.amount || 0), 0);
+  const operatingExpenseTotal = expenses.rows.reduce((sum, row) => sum + Number(row.amount || 0), 0);
+  const payrollCostTotal = payrollRecords.rows.reduce((sum, row) => sum + Number(row.gross_salary || 0), 0);
+  const payrollCashPaid = payrollAdvances.rows.reduce((sum, row) => sum + Number(row.amount || 0), 0) + payrollPayments.rows.reduce((sum, row) => sum + Number(row.amount || 0), 0);
+  const expenseTotal = operatingExpenseTotal + payrollCostTotal;
   const projectedBalance = expected - expenseTotal;
-  const actualCashBalance = paid - expenseTotal;
+  const actualCashBalance = paid - operatingExpenseTotal - payrollCashPaid;
   const paidPercent = expected > 0 ? Math.min(100, (appliedPaid / expected) * 100) : 0;
   const allowedPaymentMethods = methods.rows.filter((method) => {
     const name = String(method.name || "").trim().toLowerCase();
     return method.is_active !== false && (name === "cash" || name === "gcash");
   }).sort((a, b) => String(a.name).toLowerCase() === "gcash" ? -1 : String(b.name).toLowerCase() === "gcash" ? 1 : 0);
-  const loading = payments.loading || expenses.loading || methods.loading || categories.loading || schoolYearLoading;
+  const loading = payments.loading || expenses.loading || methods.loading || categories.loading || schoolYearLoading || payrollRecords.loading || payrollAdvances.loading || payrollPayments.loading;
   const receivables = expectedRows.map((row) => ({ ...row, due: Math.max(0, row.expected - row.amountPaid) })).sort((a, b) => b.due - a.due);
 
   function openForm(type: "payment" | "expense") {
@@ -153,17 +159,17 @@ export function FinancePage() {
   }
 
   return <section className="page-container ops-page finance-page">
-    <PageHead title="Finance" subtitle="Manage school collections, payments received, outstanding balances, and expenses." action={<div className="finance-actions"><Button variant="outline" onClick={() => openForm("payment")}>＋ Record Payment</Button><Button onClick={() => openForm("expense")}>＋ Record Expense</Button></div>} />
+    <PageHead title="Finance" subtitle="Manage school collections, outstanding balances, business expenses, and employee payroll costs." action={<div className="finance-actions"><Button variant="outline" onClick={() => openForm("payment")}>＋ Record Payment</Button><Button onClick={() => openForm("expense")}>＋ Record Expense</Button></div>} />
     {error && <div className="finance-error" role="alert">{error}</div>}
     <div className="finance-summary-grid">
       <article className="finance-summary-card"><span>Expected Money</span><strong>{money(expected)}</strong><small>Rental price × registered students</small></article>
       <article className="finance-summary-card"><span>Paid</span><strong>{money(paid)}</strong><small>Payments received</small></article>
       <article className="finance-summary-card"><span>Remaining</span><strong>{money(remaining)}</strong><small>Outstanding school balances</small></article>
-      <article className="finance-summary-card"><span>Expenses</span><strong>{money(expenseTotal)}</strong><small>Total recorded expenses</small></article>
+      <article className="finance-summary-card"><span>Expenses</span><strong>{money(expenseTotal)}</strong><small>Operating expenses + gross payroll</small></article>
     </div>
     <div className="finance-overview-grid">
       <section className="finance-panel finance-collection-panel"><div className="finance-panel-heading"><div><h2>Collection status</h2><p>Paid and remaining as a share of expected collections</p></div><strong>{paidPercent.toFixed(1)}% paid</strong></div><div className="finance-chart-layout"><div className="finance-donut" style={{ background: `conic-gradient(#2f8f68 0% ${paidPercent}%, #e8e2f0 ${paidPercent}% 100%)` }} role="img" aria-label={`${paidPercent.toFixed(1)} percent paid`}><div><strong>{paidPercent.toFixed(0)}%</strong><span>Collected</span></div></div><div className="finance-legend"><div><i className="paid-dot"/><span>Applied to expected</span><strong>{money(appliedPaid)}</strong></div><div><i className="remaining-dot"/><span>Remaining</span><strong>{money(remaining)}</strong></div><div><i className="expense-dot"/><span>Expenses</span><strong>{money(expenseTotal)}</strong></div></div></div></section>
-      <section className="finance-panel finance-balance-panel"><div className="finance-panel-heading"><div><h2>Balance overview</h2><p>Expected income and cash received are kept separate.</p></div></div><div className="finance-balance-row"><span>Projected Balance</span><strong>{money(projectedBalance)}</strong><small>Expected Money − Expenses</small></div><div className="finance-balance-row"><span>Actual Cash Balance</span><strong>{money(actualCashBalance)}</strong><small>Paid − Expenses</small></div></section>
+      <section className="finance-panel finance-balance-panel"><div className="finance-panel-heading"><div><h2>Balance overview</h2><p>Includes employee salary costs and recorded cash releases.</p></div></div><div className="finance-balance-row"><span>Projected Balance</span><strong>{money(projectedBalance)}</strong><small>Expected Money − operating expenses − gross payroll</small></div><div className="finance-balance-row"><span>Actual Cash Balance</span><strong>{money(actualCashBalance)}</strong><small>Collections − operating expenses − advances − final payroll payments</small></div></section>
     </div>
     <section className="finance-records-section" aria-label="Financial records">
       <div className="finance-tabs" role="tablist" aria-label="Finance sections">

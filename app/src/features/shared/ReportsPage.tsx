@@ -44,9 +44,9 @@ export function ReportsPage() {
     try {
       let resultRows: Row[] = [];
       if (kind === "inventory") {
-        const { data, error: queryError } = await db.from("inventory_items").select("item_type,gown_size,classification,total_quantity,available_quantity,rented_quantity,awaiting_inspection_quantity,needs_repair_quantity,damaged_quantity").is("archived_at", null).order("item_type").order("gown_size");
+        const { data, error: queryError } = await db.from("inventory_items").select("item_type,gown_size,gown_color,classification,total_quantity,available_quantity,rented_quantity,awaiting_inspection_quantity,needs_repair_quantity,damaged_quantity").is("archived_at", null).order("item_type").order("gown_size");
         if (queryError) throw queryError;
-        resultRows = (data ?? []).map((r) => ({ "Item type": r.item_type, "Gown size": r.gown_size, Classification: r.classification, "Total stock": r.total_quantity, Available: r.available_quantity, Rented: r.rented_quantity, "Awaiting inspection": r.awaiting_inspection_quantity, "Needs repair": r.needs_repair_quantity, Damaged: r.damaged_quantity }));
+        resultRows = (data ?? []).map((r) => ({ "Item type": r.item_type, "Gown color": r.gown_color, "Gown size": r.gown_size, Classification: r.classification, "Total stock": r.total_quantity, Available: r.available_quantity, Rented: r.rented_quantity, "Awaiting inspection": r.awaiting_inspection_quantity, "Needs repair": r.needs_repair_quantity, Damaged: r.damaged_quantity }));
       } else if (kind === "rentals") {
         const [{ data: rentalData, error: rentalError }, { data: distributionData, error: distributionError }, { data: returnData, error: returnError }, { data: links, error: linkError }, { data: schoolData, error: schoolError }, { data: yearData, error: yearError }] = await Promise.all([
           db.from("rentals").select("id,school_academic_year_id,price_per_set,student_count,total_charge,status,created_at").order("created_at", { ascending: false }),
@@ -78,7 +78,7 @@ export function ReportsPage() {
         const [{ data: studentData, error: studentError }, { data: sections, error: sectionError }, { data: years, error: yearError }, { data: schools, error: schoolError }, { data: academicYears, error: academicError }] = await Promise.all([
           db.from("school_students").select("id,school_section_id,full_name,gown_size,created_at").is("archived_at", null).order("full_name"),
           db.from("school_sections").select("id,school_year_id,name").is("archived_at", null),
-          db.from("school_years").select("id,school_id,academic_year_id,graduation_level,gown_classification").is("archived_at", null),
+          db.from("school_years").select("id,school_id,academic_year_id,graduation_level,gown_classification,gown_color").is("archived_at", null),
           db.from("schools").select("id,name"),
           db.from("academic_years").select("id,name"),
         ]);
@@ -89,7 +89,7 @@ export function ReportsPage() {
         const academicMap = new Map((academicYears ?? []).map((r) => [r.id, r.name]));
         resultRows = (studentData ?? []).map((student) => {
           const section = sectionMap.get(student.school_section_id); const year = section ? yearMap.get(section.school_year_id) : undefined;
-          return { Student: student.full_name, "Gown size": student.gown_size, Section: section?.name ?? "Unknown", School: year ? schoolMap.get(year.school_id) ?? "Unknown" : "Unknown", "Academic year": year ? academicMap.get(year.academic_year_id) ?? "Unknown" : "Unknown", "Graduation level": year?.graduation_level ?? "", Classification: year?.gown_classification ?? "", "Registered at": student.created_at, _schoolId: year?.school_id ?? "", _academicYearId: year?.academic_year_id ?? "" };
+          return { Student: student.full_name, "Gown size": student.gown_size, Section: section?.name ?? "Unknown", School: year ? schoolMap.get(year.school_id) ?? "Unknown" : "Unknown", "Academic year": year ? academicMap.get(year.academic_year_id) ?? "Unknown" : "Unknown", "Graduation level": year?.graduation_level ?? "", Classification: year?.gown_classification ?? "", "Gown color": year?.gown_color ?? "BLACK", "Registered at": student.created_at, _schoolId: year?.school_id ?? "", _academicYearId: year?.academic_year_id ?? "" };
         }).filter((row) => {
           const registered = dateOnly(String(row["Registered at"]));
           return (!schoolId || row._schoolId === schoolId) && (!academicYearId || row._academicYearId === academicYearId) && (!from || registered >= from) && (!to || registered <= to);

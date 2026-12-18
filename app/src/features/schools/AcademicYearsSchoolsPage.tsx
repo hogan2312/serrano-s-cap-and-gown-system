@@ -33,6 +33,7 @@ type SchoolYear = {
   school_id: string;
   academic_year_id: string;
   gown_classification: "OLD" | "NEW" | "ANY";
+  gown_color: "BLACK" | "WHITE";
   graduation_level: "KINDER" | "GRADE_6" | "GRADE_12";
   archived_at: string | null;
   rental_price: number | null;
@@ -58,6 +59,7 @@ type SchoolForm = {
   contact_person: string;
   contact_number: string;
   gown_classification: "OLD" | "NEW" | "ANY";
+  gown_color: "BLACK" | "WHITE";
   graduation_level: "KINDER" | "GRADE_6" | "GRADE_12";
   rental_price: string;
 };
@@ -68,6 +70,7 @@ const emptySchoolForm: SchoolForm = {
   contact_person: "",
   contact_number: "",
   gown_classification: "ANY",
+  gown_color: "BLACK",
   graduation_level: "GRADE_12",
   rental_price: "",
 };
@@ -168,22 +171,46 @@ export default function AcademicYearsSchoolsPage() {
       setLoading(true);
       try {
         // Invalidate the shared directory query before loading the latest server state.
-        await queryClient.invalidateQueries({ queryKey: queryKeys.academicManagement.directory });
+        await queryClient.invalidateQueries({
+          queryKey: queryKeys.academicManagement.directory,
+        });
         const directory = await queryClient.fetchQuery({
           queryKey: queryKeys.academicManagement.directory,
           staleTime: 30_000,
           queryFn: async () => {
             const [yearResult, schoolResult, linkResult] = await Promise.all([
-              client.from("academic_years").select("id,year,name,is_current,archived_at").order("year", { ascending: false }),
-              client.from("schools").select("id,name,address,contact_person,contact_number,archived_at").order("name"),
-              client.from("school_years").select("id,school_id,academic_year_id,gown_classification,graduation_level,archived_at,rental_price").order("created_at", { ascending: false }),
+              client
+                .from("academic_years")
+                .select("id,year,name,is_current,archived_at")
+                .order("year", { ascending: false }),
+              client
+                .from("schools")
+                .select(
+                  "id,name,address,contact_person,contact_number,archived_at",
+                )
+                .order("name"),
+              client
+                .from("school_years")
+                .select(
+                  "id,school_id,academic_year_id,gown_classification,gown_color,graduation_level,archived_at,rental_price",
+                )
+                .order("created_at", { ascending: false }),
             ]);
-            if (yearResult.error) throw new Error(`Academic years: ${errorMessage(yearResult.error)}`);
-            if (schoolResult.error) throw new Error(`Schools: ${errorMessage(schoolResult.error)}`);
-            if (linkResult.error) throw new Error(`School-year assignments: ${errorMessage(linkResult.error)}`);
+            if (yearResult.error)
+              throw new Error(
+                `Academic years: ${errorMessage(yearResult.error)}`,
+              );
+            if (schoolResult.error)
+              throw new Error(`Schools: ${errorMessage(schoolResult.error)}`);
+            if (linkResult.error)
+              throw new Error(
+                `School-year assignments: ${errorMessage(linkResult.error)}`,
+              );
             const nextYears = (yearResult.data ?? []) as AcademicYear[];
             const schools = (schoolResult.data ?? []) as School[];
-            const schoolMap = new Map(schools.map((school) => [school.id, school]));
+            const schoolMap = new Map(
+              schools.map((school) => [school.id, school]),
+            );
             const links = (linkResult.data ?? []).flatMap((link) => {
               const school = schoolMap.get(link.school_id);
               return school ? [{ ...link, school }] : [];
@@ -228,7 +255,11 @@ export default function AcademicYearsSchoolsPage() {
     void loadAll();
     void client.auth.getUser().then(async ({ data }) => {
       if (!data.user) return;
-      const { data: role } = await client.from("user_roles").select("role").eq("user_id", data.user.id).maybeSingle();
+      const { data: role } = await client
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", data.user.id)
+        .maybeSingle();
       setIsSuperAdmin(role?.role === "super_admin");
     });
   }, [loadAll, client]);
@@ -239,9 +270,11 @@ export default function AcademicYearsSchoolsPage() {
         queryKey: queryKeys.academicManagement.sections(schoolYearId),
         staleTime: 30_000,
         queryFn: async () => {
-          const { data, error } = await client.from("school_sections")
+          const { data, error } = await client
+            .from("school_sections")
             .select("id,school_year_id,name,archived_at")
-            .eq("school_year_id", schoolYearId).order("name");
+            .eq("school_year_id", schoolYearId)
+            .order("name");
           if (error) throw error;
           return (data ?? []) as SchoolSection[];
         },
@@ -403,6 +436,7 @@ export default function AcademicYearsSchoolsPage() {
       contact_person: row.school.contact_person ?? "",
       contact_number: row.school.contact_number ?? "",
       gown_classification: row.gown_classification,
+      gown_color: row.gown_color ?? "BLACK",
       graduation_level: row.graduation_level,
       rental_price: row.rental_price == null ? "" : String(row.rental_price),
     });
@@ -424,7 +458,10 @@ export default function AcademicYearsSchoolsPage() {
         .eq("name", schoolName);
       if (sameNameError) throw sameNameError;
       const sameNameIds = (sameNameSchools ?? []).map((school) => school.id);
-      let rentalPriceValue: number | null = schoolForm.rental_price.trim() === "" ? null : Number(schoolForm.rental_price);
+      let rentalPriceValue: number | null =
+        schoolForm.rental_price.trim() === ""
+          ? null
+          : Number(schoolForm.rental_price);
       if (rentalPriceValue === null && sameNameIds.length) {
         const { data: existingPrice, error: existingPriceError } = await client
           .from("school_years")
@@ -435,7 +472,8 @@ export default function AcademicYearsSchoolsPage() {
           .limit(1)
           .maybeSingle();
         if (existingPriceError) throw existingPriceError;
-        if (existingPrice?.rental_price != null) rentalPriceValue = Number(existingPrice.rental_price);
+        if (existingPrice?.rental_price != null)
+          rentalPriceValue = Number(existingPrice.rental_price);
       }
       if (sameNameIds.length) {
         let duplicateQuery = client
@@ -471,6 +509,7 @@ export default function AcademicYearsSchoolsPage() {
           .from("school_years")
           .update({
             gown_classification: schoolForm.gown_classification,
+            gown_color: schoolForm.gown_color,
             graduation_level: schoolForm.graduation_level,
             rental_price: rentalPriceValue,
           })
@@ -495,6 +534,7 @@ export default function AcademicYearsSchoolsPage() {
           school_id: newSchool.id,
           academic_year_id: selectedYearId,
           gown_classification: schoolForm.gown_classification,
+          gown_color: schoolForm.gown_color,
           graduation_level: schoolForm.graduation_level,
           rental_price: rentalPriceValue,
         });
@@ -502,16 +542,19 @@ export default function AcademicYearsSchoolsPage() {
       }
       // Keep one school-wide price across all graduation-level entries with the same
       // school name in this academic year. Their gown classifications remain independent.
-      const { data: matchingSchools, error: matchingSchoolsError } = await client
-        .from("schools")
-        .select("id")
-        .eq("name", schoolName);
+      const { data: matchingSchools, error: matchingSchoolsError } =
+        await client.from("schools").select("id").eq("name", schoolName);
       if (matchingSchoolsError) throw matchingSchoolsError;
       const matchingSchoolIds = (matchingSchools ?? []).map((item) => item.id);
       if (matchingSchoolIds.length) {
         const { error: sharedPriceError } = await client
           .from("school_years")
-          .update({ rental_price: schoolForm.rental_price.trim() === "" ? null : Number(schoolForm.rental_price) })
+          .update({
+            rental_price:
+              schoolForm.rental_price.trim() === ""
+                ? null
+                : Number(schoolForm.rental_price),
+          })
           .eq("academic_year_id", selectedYearId)
           .in("school_id", matchingSchoolIds);
         if (sharedPriceError) throw sharedPriceError;
@@ -758,7 +801,7 @@ export default function AcademicYearsSchoolsPage() {
                 : "info"
           }
         >
-          {row.gown_classification}
+          {`${row.gown_classification} · ${row.gown_color ?? "BLACK"}`}
         </StatusBadge>
       ),
     },
@@ -766,7 +809,11 @@ export default function AcademicYearsSchoolsPage() {
       key: "rental_price",
       header: "Rental price",
       render: (row: SchoolYear) => (
-        <strong>{row.rental_price == null ? "Not set" : `₱${Number(row.rental_price).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}</strong>
+        <strong>
+          {row.rental_price == null
+            ? "Not set"
+            : `₱${Number(row.rental_price).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+        </strong>
       ),
     },
     {
@@ -824,19 +871,28 @@ export default function AcademicYearsSchoolsPage() {
           <p className="eyebrow">OPERATIONS SETUP</p>
           <h1>{tab === "schools" ? "School Directory" : "Academic Years"}</h1>
           <p>
-            Manage academic years, school registration, and school classifications.
+            Manage academic years, school registration, and school
+            classifications.
           </p>
         </div>
         {tab === "years" && !activeYears.some((year) => year.is_current) && (
-          <Button disabled={!canManage || busy || permissionLoading} onClick={() => void createCurrentYear()}>
+          <Button
+            disabled={!canManage || busy || permissionLoading}
+            onClick={() => void createCurrentYear()}
+          >
             + Create Current Academic Year
           </Button>
         )}
-        {tab === "years" && activeYears.some((year) => year.is_current) && isSuperAdmin && (
-          <Button disabled={busy || permissionLoading} onClick={openCreateYear}>
-            + Add Academic Year
-          </Button>
-        )}
+        {tab === "years" &&
+          activeYears.some((year) => year.is_current) &&
+          isSuperAdmin && (
+            <Button
+              disabled={busy || permissionLoading}
+              onClick={openCreateYear}
+            >
+              + Add Academic Year
+            </Button>
+          )}
         {tab === "schools" && (
           <Button
             disabled={!canManage || busy || !selectedYearId}
@@ -1172,6 +1228,25 @@ export default function AcademicYearsSchoolsPage() {
                 <option value="ANY">Any</option>
               </Select>
             </FormField>
+            <FormField
+              label="Gown color"
+              htmlFor="school-gown-color"
+              hint="The selected color determines which gown inventory and size series apply to this school for the academic year."
+            >
+              <Select
+                id="school-gown-color"
+                value={schoolForm.gown_color}
+                onChange={(event) =>
+                  setSchoolForm((current) => ({
+                    ...current,
+                    gown_color: event.target.value as SchoolForm["gown_color"],
+                  }))
+                }
+              >
+                <option value="BLACK">Black gown</option>
+                <option value="WHITE">White gown</option>
+              </Select>
+            </FormField>
           </div>
           <FormField
             label="Rental price per student (₱)"
@@ -1184,7 +1259,12 @@ export default function AcademicYearsSchoolsPage() {
               min="0"
               step="0.01"
               value={schoolForm.rental_price}
-              onChange={(event) => setSchoolForm((current) => ({ ...current, rental_price: event.target.value }))}
+              onChange={(event) =>
+                setSchoolForm((current) => ({
+                  ...current,
+                  rental_price: event.target.value,
+                }))
+              }
               placeholder="Enter rental price"
             />
           </FormField>
@@ -1206,8 +1286,6 @@ export default function AcademicYearsSchoolsPage() {
           </div>
         </form>
       </Modal>
-
-
     </div>
   );
 }

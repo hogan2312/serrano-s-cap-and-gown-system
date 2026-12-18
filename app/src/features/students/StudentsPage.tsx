@@ -31,6 +31,7 @@ type SchoolYear = {
   school_id: string;
   academic_year_id: string;
   gown_classification: "OLD" | "NEW" | "ANY";
+  gown_color: "BLACK" | "WHITE";
   graduation_level: "KINDER" | "GRADE_6" | "GRADE_12";
   archived_at: string | null;
   school: School;
@@ -167,7 +168,7 @@ export default function StudentsPage() {
         queryFn: () => Promise.all([
           db.from("academic_years").select("id,name,year,is_current,archived_at").order("year", { ascending: false }),
           db.from("schools").select("id,name,address,archived_at").order("name"),
-          db.from("school_years").select("id,school_id,academic_year_id,gown_classification,graduation_level,archived_at").order("created_at", { ascending: false }),
+          db.from("school_years").select("id,school_id,academic_year_id,gown_classification,gown_color,graduation_level,archived_at").order("created_at", { ascending: false }),
           db.from("school_sections").select("id,school_year_id,archived_at"),
         ]),
       });
@@ -380,9 +381,9 @@ export default function StudentsPage() {
       !selectedSection ||
       !studentName.trim() ||
       !/^\d+$/.test(gownSize.trim()) ||
-      Number(gownSize) < 20 || Number(gownSize) > 60
+      Number(gownSize) < 10 || Number(gownSize) > 70
     ) {
-      notify(!studentName.trim() ? "Enter the student's full name." : "Gown size must be a whole number from 20 to 60.", "danger");
+      notify(!studentName.trim() ? "Enter the student's full name." : "Gown size must be a whole number from 10 to 70.", "danger");
       return;
     }
     setBusy(true);
@@ -462,9 +463,9 @@ export default function StudentsPage() {
       if (!row.gown_size.trim()) errors.push("Missing gown size");
       else if (
         !/^\d+$/.test(row.gown_size.trim()) ||
-        Number(row.gown_size) <= 0
+        Number(row.gown_size) < 10 || Number(row.gown_size) > 70
       )
-        errors.push("Gown size must be a positive whole number");
+        errors.push("Gown size must be a whole number from 10 to 70");
       if (key && current.has(key))
         errors.push("Student already exists in this section");
       if (key && seen.has(key)) errors.push("Duplicate name in uploaded list");
@@ -617,59 +618,93 @@ export default function StudentsPage() {
     XLSX.writeFile(book, "SCAG_Student_Import_Template.xlsx");
   }
   function labelDocument(rows: Student[]) {
-    const cells = rows.map((student) => `
-      <td><article class="label">
-        <div class="brand">SERRANO'S CAP AND GOWN</div>
-        <div class="student-name">${escapeHtml(student.full_name)}</div>
-        <div class="school">${escapeHtml(selectedSchoolYear?.school.name ?? "")}</div>
-        <div class="section">${escapeHtml(selectedSection?.name ?? "")}</div>
-        <div class="size-label">GOWN SIZE <strong>${escapeHtml(student.gown_size)}</strong></div>
-      </article></td>`);
-    const tableRows = Array.from({ length: Math.ceil(cells.length / 4) }, (_, index) =>
-      `<tr>${cells.slice(index * 4, index * 4 + 4).join("")}${"<td></td>".repeat(Math.max(0, 4 - cells.slice(index * 4, index * 4 + 4).length))}</tr>`
-    ).join("");
+    const school = escapeHtml(selectedSchoolYear?.school.name ?? "");
+    const section = escapeHtml(selectedSection?.name ?? "");
+    const pages = Array.from({ length: Math.ceil(rows.length / 20) }, (_, pageIndex) => {
+      const pageStudents = rows.slice(pageIndex * 20, (pageIndex + 1) * 20);
+      const cells = Array.from({ length: 20 }, (_, cellIndex) => {
+        const student = pageStudents[cellIndex];
+        if (!student) return "<td class=\"empty\"></td>";
+        const number = pageIndex * 20 + cellIndex + 1;
+        return `<td><article class="label">
+          <div class="brand">SERRANO'S CAP AND GOWN</div>
+          <div class="school">${school}</div>
+          <div class="section">${section}</div>
+          <div class="gown-color">${escapeHtml(selectedSchoolYear?.gown_color ?? "BLACK")} GOWN</div>
+          <div class="student-name">${number}. ${escapeHtml(student.full_name)}</div>
+          <div class="size-label"><span>GOWN SIZE</span><strong>${escapeHtml(student.gown_size)}</strong></div>
+        </article></td>`;
+      });
+      const tableRows = Array.from({ length: 5 }, (_, rowIndex) =>
+        `<tr>${cells.slice(rowIndex * 4, rowIndex * 4 + 4).join("")}</tr>`
+      ).join("");
+      return `<section class="sheet"><table><tbody>${tableRows}</tbody></table></section>`;
+    }).join("");
+
     return `<!doctype html><html><head><meta charset="utf-8"><title>SCAG Student Labels</title>
       <style>
-      @page{size:A4;margin:5mm}
+      @page{size:13in 8.5in landscape;margin:.25in}
       *{box-sizing:border-box}
-      html,body{margin:0;padding:0;font-family:Arial,sans-serif;color:#17131c}
-      table{width:100%;border-collapse:collapse;table-layout:fixed}
-      td{width:25%;height:34mm;border:.25mm solid #777;padding:2mm;vertical-align:middle;overflow:hidden}
-      .label{height:30mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
-      .brand{font-size:6.5pt;font-weight:800;letter-spacing:.45px;text-transform:uppercase;margin-bottom:2mm}
-      .student-name{font-size:11pt;font-weight:800;line-height:1.15;margin-bottom:1.2mm;overflow-wrap:anywhere}
-      .school{font-size:7pt;font-weight:700;line-height:1.15}
-      .section{font-size:7pt;line-height:1.15;margin-top:.6mm}
-      .size-label{display:flex;align-items:center;gap:2mm;margin-top:1.4mm;font-size:6.5pt;letter-spacing:.4px}
-      .size-label strong{font-size:12pt}
-      @media screen{body{padding:8px;background:#eee}table{background:white}}
-      </style></head><body><table><tbody>${tableRows}</tbody></table></body></html>`;
+      html,body{margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;color:#17131c}
+      .sheet{width:12.5in;height:8in;margin:0 auto;page-break-after:always;break-after:page;overflow:hidden}
+      .sheet:last-child{page-break-after:auto;break-after:auto}
+      table{width:100%;height:100%;border-collapse:collapse;table-layout:fixed}
+      tr{height:20%}
+      td{width:25%;height:20%;border:.25mm solid #777;padding:0 3mm;vertical-align:middle;overflow:hidden}
+      .label{height:100%;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:stretch;overflow:hidden;line-height:1.15}
+      .brand,.school,.section,.gown-color{text-align:center}
+      .brand{font-size:10pt;font-weight:800;letter-spacing:.35px;text-transform:uppercase;margin:0 0 2mm}
+      .school{font-size:10pt;font-weight:700;margin:0 0 1mm}
+      .section{font-size:10pt;margin:0 0 1mm}.gown-color{font-size:8pt;font-weight:700;letter-spacing:.3px;margin:0 0 3mm}
+      .student-name{font-size:15pt;font-weight:800;text-align:left;overflow-wrap:anywhere;line-height:1.12;margin:0 0 3mm}
+      .size-label{display:flex;align-items:baseline;justify-content:flex-start;gap:3mm;text-align:left;font-size:11pt;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+      .size-label strong{font-size:21pt;line-height:1;font-weight:900}
+      @media screen{body{background:#e9e7eb;padding:12px}.sheet{background:#fff;margin:0 auto 12px;box-shadow:0 1px 5px #0002}}
+      </style></head><body>${pages}</body></html>`;
   }
 
   function createLabelsPdf(rows: Student[]) {
-    // Build a real, self-contained PDF (no print dialog or external PDF package).
-    const pageW = 595.28, pageH = 841.89, margin = 22, cols = 4, rowsPerPage = 8;
-    const cellW = (pageW - margin * 2) / cols, cellH = (pageH - margin * 2) / rowsPerPage;
+    // Landscape long bond paper (13 x 8.5 inches), 4 columns x 5 rows per page.
+    const pageW = 936, pageH = 612, marginX = 18, marginY = 18, cols = 4, rowsPerPage = 5;
+    const cellW = (pageW - marginX * 2) / cols, cellH = (pageH - marginY * 2) / rowsPerPage;
     const safe = (value: string) => value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7E]/g, "?").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
     const text = (value: string, x: number, y: number, size: number, bold = false) =>
       `BT /${bold ? "F2" : "F1"} ${size} Tf 1 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)} Tm (${safe(value)}) Tj ET\n`;
+    const centered = (value: string, x: number, y: number, width: number, size: number, bold = false) => {
+      const estimatedWidth = Math.min(value.length * size * (bold ? .55 : .51), width);
+      return text(value, x + (width - estimatedWidth) / 2, y, size, bold);
+    };
+    const wrapName = (value: string, maxChars: number) => {
+      const words = value.split(/\s+/);
+      const lines: string[] = [];
+      let line = "";
+      for (const word of words) {
+        const next = line ? `${line} ${word}` : word;
+        if (next.length > maxChars && line) { lines.push(line); line = word; }
+        else line = next;
+      }
+      if (line) lines.push(line);
+      return lines.length <= 2 ? lines : [lines[0], `${lines.slice(1).join(" ").slice(0, maxChars - 1)}…`];
+    };
+
     const pageStreams: string[] = [];
     for (let offset = 0; offset < rows.length; offset += cols * rowsPerPage) {
-      let stream = "0.72 G 0.5 w\n";
+      let stream = "0.72 G 0.55 w\n";
       const pageRows = rows.slice(offset, offset + cols * rowsPerPage);
       pageRows.forEach((student, index) => {
         const col = index % cols, row = Math.floor(index / cols);
-        const x = margin + col * cellW, y = pageH - margin - (row + 1) * cellH;
+        const x = marginX + col * cellW, y = pageH - marginY - (row + 1) * cellH;
         stream += `${x.toFixed(2)} ${y.toFixed(2)} ${cellW.toFixed(2)} ${cellH.toFixed(2)} re S\n`;
-        const centerText = (value: string, yy: number, size: number, bold = false) => {
-          const approxWidth = Math.min(value.length * size * (bold ? .56 : .52), cellW - 12);
-          return text(value, x + (cellW - approxWidth) / 2, yy, size, bold);
-        };
-        stream += centerText("SERRANO'S CAP AND GOWN", y + cellH - 23, 6.2, true);
-        stream += centerText(student.full_name.slice(0, 30), y + cellH - 42, 10, true);
-        stream += centerText((selectedSchoolYear?.school.name ?? "").slice(0, 34), y + cellH - 55, 6.5, true);
-        stream += centerText((selectedSection?.name ?? "").slice(0, 34), y + cellH - 66, 6.5);
-        stream += centerText(`GOWN SIZE  ${student.gown_size}`, y + 13, 9, true);
+        const inset = 10;
+        stream += centered("SERRANO'S CAP AND GOWN", x + inset, y + cellH - 25, cellW - inset * 2, 10, true);
+        stream += centered((selectedSchoolYear?.school.name ?? ""), x + inset, y + cellH - 43, cellW - inset * 2, 9.5, true);
+        stream += centered((selectedSection?.name ?? ""), x + inset, y + cellH - 58, cellW - inset * 2, 9.5, false);
+        stream += centered(`${selectedSchoolYear?.gown_color ?? "BLACK"} GOWN`, x + inset, y + cellH - 72, cellW - inset * 2, 8, true);
+        const nameLines = wrapName(`${offset + index + 1}. ${student.full_name}`, 27);
+        stream += text(nameLines[0], x + inset, y + 34, 13, true);
+        if (nameLines[1]) stream += text(nameLines[1], x + inset, y + 22, 11.5, true);
+        stream += text("GOWN SIZE", x + inset, y + 10, 11, true);
+        stream += text(String(student.gown_size), x + inset + 77, y + 7, 20, true);
       });
       pageStreams.push(stream);
     }
@@ -748,8 +783,8 @@ export default function StudentsPage() {
       gown_size: row.gown_size.trim(),
     })).filter((row) => row.full_name || row.gown_size);
     if (!rows.length) { notify("Add at least one student row.", "danger"); return; }
-    const invalid = rows.find((row) => !row.full_name || !/^\d+$/.test(row.gown_size) || Number(row.gown_size) < 20 || Number(row.gown_size) > 60);
-    if (invalid) { notify("Every row needs a student name and a whole-number gown size from 20 to 60.", "danger"); return; }
+    const invalid = rows.find((row) => !row.full_name || !/^\d+$/.test(row.gown_size) || Number(row.gown_size) < 10 || Number(row.gown_size) > 70);
+    if (invalid) { notify("Every row needs a student name and a whole-number gown size from 10 to 70.", "danger"); return; }
     const existing = await fetchExistingStudentNames(selectedSection.id);
     const seen = new Set<string>();
     for (const row of rows) {
@@ -774,7 +809,11 @@ export default function StudentsPage() {
     {
       key: "name",
       header: "Student Name",
-      render: (student: Student) => <strong>{student.full_name}</strong>,
+      render: (student: Student) => {
+        const rowIndex = visibleStudents.findIndex((row) => row.id === student.id);
+        const displayNumber = Math.max(1, (studentPage - 1) * studentPageSize + rowIndex + 1);
+        return <strong><span className="students-number">{displayNumber}.</span> {student.full_name}</strong>;
+      },
     },
     {
       key: "size",
@@ -858,6 +897,9 @@ export default function StudentsPage() {
                     >
                       {row.gown_classification} GOWN
                     </span>
+                    <span className="students-pill students-pill-color">
+                      {row.gown_color ?? "BLACK"} GOWN
+                    </span>
                     <span className="students-pill">
                       {sectionCounts[row.id] ?? 0} sections
                     </span>
@@ -899,8 +941,9 @@ export default function StudentsPage() {
               </p>
               <h2>{selectedSchoolYear.school.name}</h2>
               <p>
-                Gown classification:{" "}
-                <strong>{selectedSchoolYear.gown_classification}</strong>
+                Gown classification: <strong>{selectedSchoolYear.gown_classification}</strong>
+                <span className="students-summary-divider"> · </span>
+                Gown color: <strong>{selectedSchoolYear.gown_color ?? "BLACK"}</strong>
               </p>
             </div>
             <div className="students-section-actions">
@@ -1033,13 +1076,13 @@ export default function StudentsPage() {
           <FormField
             label="Gown size"
             htmlFor="student-gown-size"
-            hint="Enter a whole-number gown size from 20 to 60."
+            hint="Enter a whole-number gown size from 10 to 70."
           >
             <Input
               id="student-gown-size"
               type="number"
-              min="20"
-              max="60"
+              min="10"
+              max="70"
               step="1"
               value={gownSize}
               onChange={(event) => setGownSize(event.target.value)}
@@ -1071,7 +1114,7 @@ export default function StudentsPage() {
           {batchRows.map((row, index) => <div className="students-batch-row" key={row.id}>
             <span className="students-batch-number">{index + 1}</span>
             <Input aria-label={`Student ${index + 1} full name`} placeholder="Full name" value={row.full_name} onChange={(event) => setBatchRows((current) => current.map((item) => item.id === row.id ? { ...item, full_name: event.target.value } : item))} />
-            <Input aria-label={`Student ${index + 1} gown size`} type="number" min="20" max="60" step="1" placeholder="20–60" value={row.gown_size} onChange={(event) => setBatchRows((current) => current.map((item) => item.id === row.id ? { ...item, gown_size: event.target.value } : item))} />
+            <Input aria-label={`Student ${index + 1} gown size`} type="number" min="10" max="70" step="1" placeholder="10–70" value={row.gown_size} onChange={(event) => setBatchRows((current) => current.map((item) => item.id === row.id ? { ...item, gown_size: event.target.value } : item))} />
             <button type="button" className="students-row-remove" aria-label="Remove row" onClick={() => setBatchRows((current) => current.filter((item) => item.id !== row.id))}>×</button>
           </div>)}
           <div className="students-batch-footer"><Button type="button" variant="outline" onClick={() => setBatchRows((current) => [...current, { id: Date.now() + Math.random(), full_name: "", gown_size: "" }])}>+ Add Row</Button><span>{batchRows.length} rows</span></div>

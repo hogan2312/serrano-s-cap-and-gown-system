@@ -19,6 +19,7 @@ const ActivityLogsPage = lazy(
   () => import("../features/activity/ActivityLogs"),
 );
 const InventoryPage = lazy(() => import("../features/inventory/InventoryPage"));
+const PayrollPage = lazy(() => import("../features/shared/PayrollPage").then((m) => ({ default: m.PayrollPage })));
 const FinancePage = lazy(() => import("../features/shared/FinancePage").then((m) => ({ default: m.FinancePage })));
 const CalendarPage = lazy(() => import("../features/shared/CalendarPage").then((m) => ({ default: m.CalendarPage })));
 const ReportsPage = lazy(() => import("../features/shared/ReportsPage").then((m) => ({ default: m.ReportsPage })));
@@ -34,6 +35,7 @@ function pageFromPath(pathname: string): Page | null {
   const cleanPath = pathname.replace(/\/+$/, "") || "/";
   if (cleanPath === "/") return "dashboard";
   if (cleanPath === "/role-permissions") return "users";
+  if (["/inventory", "/inventory-ready", "/inventory-attention"].includes(cleanPath)) return "inventory";
   const match = navigation.find((item) => pagePath(item.id) === cleanPath);
   return match?.id ?? null;
 }
@@ -72,6 +74,12 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
         return <InventoryPage />;
       case "finance":
         return <FinancePage />;
+      case "employees":
+        return <PayrollPage initialTab="employees" />;
+      case "payroll":
+        return <PayrollPage initialTab="payroll" />;
+      case "salary-advances":
+        return <PayrollPage initialTab="advances" />;
       case "calendar":
         return <CalendarPage />;
       case "reports":

@@ -1,17 +1,16 @@
-SCAG Students Page – Gown Size Filter and Desktop Actions
+SCAG Student Labels Layout Update
 
-Files to merge into your existing app:
+Updated file:
 - src/features/students/StudentsPage.tsx
-- src/styles/responsive-overrides.css
 
-Changes:
-1. Replaced the gown-size dropdown with a numeric search input.
-2. Added a Clear filter button whenever a gown-size filter is active.
-3. Desktop now shows Edit and Archive/Restore buttons directly in each row.
-4. Mobile retains the compact three-dot action menu to avoid crowding.
-5. Existing student table presentation, search, server pagination, and Supabase query behavior are preserved.
+Label layout changes:
+1. PDF labels use landscape long bond paper (13 x 8.5 inches).
+2. Each page contains exactly 4 columns x 5 rows (20 label cells).
+3. More than 20 students continue onto additional pages, with numbering continuing across pages.
+4. Removed top and bottom cell padding; only horizontal inset remains in the Word-compatible HTML layout.
+5. Brand, school, and section remain centered.
+6. Student number and name are left-aligned.
+7. GOWN SIZE and its numeric value appear together on one line, left-aligned.
+8. Increased typography sizes for easier reading.
 
-After merging, run:
-  npm run build
-
-Then test the Students page at desktop width and at a mobile viewport.
+Apply by merging the included src folder into the existing SCAG app. Keep existing package files and configuration unchanged. Run `npm run build` locally before deployment.

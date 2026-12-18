@@ -53,7 +53,7 @@ export async function loadSchoolYearOptions(): Promise<{ rows: SchoolYearOption[
   const client = db();
   const [yearResult, legacyResult] = await Promise.all([
     client.from("school_years")
-      .select("id,school_id,academic_year_id,graduation_level,gown_classification,rental_price,schools(name),academic_years(name,is_current,archived_at)")
+      .select("id,school_id,academic_year_id,graduation_level,gown_classification,gown_color,rental_price,schools(name),academic_years(name,is_current,archived_at)")
       .is("archived_at", null)
       .order("created_at", { ascending: false }),
     client.from("school_academic_years")
