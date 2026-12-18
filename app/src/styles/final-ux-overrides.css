@@ -789,3 +789,64 @@ html, body, #root { max-width:100%; width:100%; overflow-x:clip; }
   .app-sidebar.is-open { z-index: 1402 !important; }
   .sidebar-scrim { z-index: 1401 !important; }
 }
+
+
+/* Focused shell fixes: persistent top bar and reliable outside-click drawer close. */
+.app-topbar {
+  position: fixed !important;
+  top: 0 !important;
+  z-index: 1200 !important;
+}
+
+@media (max-width: 1024px) {
+  /* The scrim covers the complete page, including the header. Its click only
+     closes navigation; the inert workspace prevents click-through actions. */
+  .sidebar-scrim,
+  .sidebar-scrim.is-visible {
+    position: fixed !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    z-index: 1401 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    cursor: pointer;
+  }
+
+  .app-sidebar.is-open {
+    position: fixed !important;
+    z-index: 1402 !important;
+  }
+
+  .app-shell:has(.app-sidebar.is-open) .workspace {
+    z-index: 1 !important;
+  }
+}
+
+/* Keep the global header attached to the viewport. AppShell renders it through
+   a body portal so transforms/overflow on application layout ancestors cannot
+   establish a different fixed-position containing block. */
+body > .app-topbar {
+  position: fixed !important;
+  inset-block-start: 0 !important;
+  inset-inline-end: 0 !important;
+  z-index: 1300 !important;
+  margin: 0 !important;
+  min-height: 72px !important;
+  width: auto !important;
+}
+@media (min-width: 1025px) {
+  body > .app-topbar {
+    inset-inline-start: var(--sidebar-width, 258px) !important;
+  }
+  .workspace { padding-top: 72px !important; }
+}
+@media (max-width: 1024px) {
+  body > .app-topbar {
+    inset-inline-start: 0 !important;
+    min-height: 62px !important;
+  }
+  .workspace { padding-top: 62px !important; }
+}
