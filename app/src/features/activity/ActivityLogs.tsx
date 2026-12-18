@@ -3,6 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { getSupabaseClient } from "../../lib/supabase";
 import { TablePagination } from "../../components/ui/TablePagination";
 import { ErrorState } from "../../components/ui/AsyncState";
+import { Skeleton } from "../../components/ui/Skeleton";
+import { Select } from "../../components/ui/Select";
 import type { ActivityLog } from "../../types/permissions";
 import { queryKeys } from "../../lib/query/queryKeys";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
@@ -135,21 +137,21 @@ export default function ActivityLogsPage() {
         </div>
         <div className="activity-filter-field">
           <label htmlFor="activity-date">Date</label>
-          <select id="activity-date" value={dateFilter} onChange={(event) => setDateFilter(event.target.value)}>
+          <Select id="activity-date" value={dateFilter} onChange={(event) => setDateFilter(event.target.value)}>
             <option value="all">All time</option><option value="today">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option>
-          </select>
+          </Select>
         </div>
         <div className="activity-filter-field">
           <label htmlFor="activity-action">Action</label>
-          <select id="activity-action" value={actionFilter} onChange={(event) => setActionFilter(event.target.value)}>
+          <Select id="activity-action" value={actionFilter} onChange={(event) => setActionFilter(event.target.value)}>
             <option value="all">All actions</option>{actions.map((action) => <option key={action} value={action}>{readable(action)}</option>)}
-          </select>
+          </Select>
         </div>
         <div className="activity-filter-field">
           <label htmlFor="activity-entity">Module</label>
-          <select id="activity-entity" value={entityFilter} onChange={(event) => setEntityFilter(event.target.value)}>
+          <Select id="activity-entity" value={entityFilter} onChange={(event) => setEntityFilter(event.target.value)}>
             <option value="all">All modules</option>{entities.map((entity) => <option key={entity} value={entity}>{readable(entity)}</option>)}
-          </select>
+          </Select>
         </div>
         <button type="button" className="activity-clear" onClick={clearFilters}>Clear filters</button>
       </section>
@@ -159,7 +161,7 @@ export default function ActivityLogsPage() {
           <table className="activity-table">
             <thead><tr><th>Date &amp; time</th><th>User</th><th>Activity</th><th>Module</th><th>Details</th><th>Reference</th></tr></thead>
             <tbody>
-              {loading ? <tr><td colSpan={6} className="activity-empty">Loading activity…</td></tr> : filteredLogs.length === 0 ? <tr><td colSpan={6} className="activity-empty">No matching activities. Try changing your filters.</td></tr> : paginatedLogs.map((log) => (
+              {loading ? Array.from({ length: 7 }, (_, row) => <tr key={`activity-skeleton-${row}`} aria-hidden="true">{Array.from({ length: 6 }, (_, col) => <td key={col}><Skeleton width={col === 2 ? "78%" : "55%"} height={13} /></td>)}</tr>) : filteredLogs.length === 0 ? <tr><td colSpan={6} className="activity-empty">No matching activities. Try changing your filters.</td></tr> : paginatedLogs.map((log) => (
                 <tr key={String(log.id)}>
                   <td><span className="activity-date">{new Date(log.occurred_at).toLocaleDateString()}</span><small className="activity-time">{new Date(log.occurred_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</small></td>
                   <td><span className="activity-user">{log.actor_id ? actors[log.actor_id] ?? "User" : "System"}</span></td>

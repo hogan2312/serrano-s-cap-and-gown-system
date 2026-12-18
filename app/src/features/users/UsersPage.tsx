@@ -162,7 +162,6 @@ export default function UsersPage() {
           <h1>User Management</h1>
           <p className="muted">Manage user accounts, roles, and access.</p>
         </div>
-        <Button onClick={() => setShowForm(true)}>+ Create User</Button>
       </div>
 
       <div className="users-toolbar">
@@ -173,7 +172,7 @@ export default function UsersPage() {
       <section className="users-accounts-section">
         <div className="users-accounts-heading">
           <div><h2>User Accounts</h2><p className="muted">Manage individual accounts, roles, and access.</p></div>
-          <span className="users-count">{filteredUsers.length} {filteredUsers.length === 1 ? "user" : "users"}</span>
+          <div className="users-accounts-heading__actions"><span className="users-count">{filteredUsers.length} {filteredUsers.length === 1 ? "user" : "users"}</span><Button onClick={() => setShowForm(true)}>+ Create User</Button></div>
         </div>
       <DataTable<UserProfile>
         key={debouncedSearch}

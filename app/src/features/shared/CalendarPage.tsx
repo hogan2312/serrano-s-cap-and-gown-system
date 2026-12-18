@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "../../components/ui/Button";
+import { PageSkeleton } from "../../components/ui/AsyncState";
 import { db, useRows, useCurrentUser, loadSchoolYearOptions, PageHead, Field, TextInput, SelectInput, Table, Notice, type Row } from "./OperationsShared";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -69,6 +70,8 @@ export function CalendarPage() {
     setError(""); setModal("event");
   };
   const generatedTitle = `${schoolFor(f.school_academic_year_id)} - ${typeFor(f.event_type_id)}`;
+
+  if (events.loading || types.loading) return <div className="page-container ops-page calendar-page"><PageSkeleton variant="calendar" label="Loading calendar events" /></div>;
 
   async function save() {
     setBusy(true); setError("");

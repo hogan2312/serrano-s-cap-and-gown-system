@@ -875,32 +875,6 @@ export default function AcademicYearsSchoolsPage() {
             classifications.
           </p>
         </div>
-        {tab === "years" && !activeYears.some((year) => year.is_current) && (
-          <Button
-            disabled={!canManage || busy || permissionLoading}
-            onClick={() => void createCurrentYear()}
-          >
-            + Create Current Academic Year
-          </Button>
-        )}
-        {tab === "years" &&
-          activeYears.some((year) => year.is_current) &&
-          isSuperAdmin && (
-            <Button
-              disabled={busy || permissionLoading}
-              onClick={openCreateYear}
-            >
-              + Add Academic Year
-            </Button>
-          )}
-        {tab === "schools" && (
-          <Button
-            disabled={!canManage || busy || !selectedYearId}
-            onClick={() => void openNewSchool()}
-          >
-            + Add School
-          </Button>
-        )}
       </header>
 
       <nav className="schools-tabs" aria-label="Academic setup sections">
@@ -937,14 +911,20 @@ export default function AcademicYearsSchoolsPage() {
                 following year.
               </p>
             </div>
-            <label className="schools-archive-toggle">
-              <input
-                type="checkbox"
-                checked={showArchived}
-                onChange={(event) => setShowArchived(event.target.checked)}
-              />{" "}
-              Show archived
-            </label>
+            <div className="schools-panel-actions">
+              {tab === "years" && !activeYears.some((year) => year.is_current) && (
+                <Button disabled={!canManage || busy || permissionLoading} onClick={() => void createCurrentYear()}>
+                  + Create Current Academic Year
+                </Button>
+              )}
+              {tab === "years" && activeYears.some((year) => year.is_current) && isSuperAdmin && (
+                <Button disabled={busy || permissionLoading} onClick={openCreateYear}>+ Add Academic Year</Button>
+              )}
+              <label className="schools-archive-toggle">
+                <input type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} />{" "}
+                Show archived
+              </label>
+            </div>
           </div>
           {selectedYear && (
             <div className="schools-current-year">
@@ -988,14 +968,13 @@ export default function AcademicYearsSchoolsPage() {
                 Grade 6, and Grade 12 assignments in the same year.
               </p>
             </div>
-            <label className="schools-archive-toggle">
-              <input
-                type="checkbox"
-                checked={showArchived}
-                onChange={(event) => setShowArchived(event.target.checked)}
-              />{" "}
-              Show archived
-            </label>
+            <div className="schools-panel-actions">
+              <Button disabled={!canManage || busy || !selectedYearId} onClick={() => void openNewSchool()}>+ Add School</Button>
+              <label className="schools-archive-toggle">
+                <input type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} />{" "}
+                Show archived
+              </label>
+            </div>
           </div>
           <div className="schools-year-filter">
             <label htmlFor="school-year-filter">Academic year</label>

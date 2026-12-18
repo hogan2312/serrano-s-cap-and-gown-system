@@ -68,30 +68,60 @@ export function Dashboard() {
     { label: "School balances due", value: canFinance ? money(data.due) : "Restricted", hint: canFinance ? `${money(data.paid)} collected of ${money(data.billed)}` : "Finance access required", to: "/finance" },
   ];
 
+  const shortcuts = [
+    { label: "Record payment", description: "Log incoming collections", to: "/finance/payments", icon: "₱", allowed: canFinance },
+    { label: "Record expense", description: "Track business spending", to: "/finance/expenses", icon: "↗", allowed: canFinance },
+    { label: "Open calendar", description: "View upcoming school events", to: "/calendar", icon: "▦", allowed: canOperate },
+    { label: "Salary advances", description: "Record released employee advances", to: "/salary-advances", icon: "＋", allowed: canFinance },
+  ].filter((item) => item.allowed);
+
   return (
-    <div className="page-container dashboard-page">
-      <header className="page-heading">
-        <div><p className="eyebrow">Business overview</p><h1>{greeting}</h1><p className="muted">Here’s the current operating picture for Serrano’s Cap and Gown.</p></div>
-        <button className="secondary-button" type="button" onClick={() => void refetch()} disabled={loading}>{loading ? "Refreshing…" : "Refresh data"}</button>
+    <div className="page-container dashboard-page dashboard-redesign">
+      <header className="dashboard-hero">
+        <div className="dashboard-hero__copy">
+          <span className="dashboard-hero__eyebrow">SERRANO’S CAP & GOWN · BUSINESS OVERVIEW</span>
+          <h1>{greeting}, welcome back.</h1>
+          <p>Your operations, finances, and upcoming school activities at a glance.</p>
+        </div>
+        <div className="dashboard-hero__actions">
+          <span className="dashboard-today">{new Date().toLocaleDateString("en-PH", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</span>
+          <button className="secondary-button" type="button" onClick={() => void refetch()} disabled={loading}>{loading ? "Refreshing…" : "↻ Refresh"}</button>
+        </div>
       </header>
       {error && <ErrorState title="Some dashboard data could not be loaded" message={error instanceof Error ? error.message : "Check your access and connection."} onRetry={() => void refetch()} retrying={isFetching} className="dashboard-load-error" />}
-      <section className="metric-grid" aria-label="Business metrics">
-        {metrics.map((metric) => <Link className="metric-card dashboard-metric" to={metric.to} key={metric.label}><p>{metric.label}</p><strong>{loading ? "—" : metric.value}</strong><span>{metric.hint}</span></Link>)}
+
+      <section className="dashboard-shortcuts" aria-label="Quick actions">
+        <div className="dashboard-section-heading"><div><span className="eyebrow">QUICK ACTIONS</span><h2>Where would you like to go?</h2></div></div>
+        <div className="dashboard-shortcut-grid">
+          {shortcuts.map((item) => <Link className="dashboard-shortcut" to={item.to} key={item.to}>
+            <span className="dashboard-shortcut__icon" aria-hidden="true">{item.icon}</span>
+            <span className="dashboard-shortcut__text"><strong>{item.label}</strong><small>{item.description}</small></span>
+            <span className="dashboard-shortcut__arrow" aria-hidden="true">↗</span>
+          </Link>)}
+        </div>
       </section>
+
+      <section className="dashboard-metrics-section" aria-label="Business metrics">
+        <div className="dashboard-section-heading"><div><span className="eyebrow">AT A GLANCE</span><h2>Business snapshot</h2></div></div>
+        <div className="metric-grid dashboard-metric-grid">
+          {metrics.map((metric, index) => <Link className={`metric-card dashboard-metric dashboard-metric--${index + 1}`} to={metric.to} key={metric.label}><p>{metric.label}</p><strong>{loading ? "—" : metric.value}</strong><span>{metric.hint}</span></Link>)}
+        </div>
+      </section>
+
       <section className="dashboard-finance-strip" aria-label="Financial summary">
         <div><span>Total rental charges</span><strong>{loading ? "—" : canFinance ? money(data.billed) : "Restricted"}</strong></div>
         <div><span>Payments received</span><strong>{loading ? "—" : canFinance ? money(data.paid) : "Restricted"}</strong></div>
         <div><span>Still outstanding</span><strong>{loading ? "—" : canFinance ? money(data.due) : "Restricted"}</strong></div>
       </section>
+
       <section className="content-grid dashboard-lower-grid">
-        <article className="panel"><div className="panel-heading"><h2>Upcoming activities</h2><Link to="/calendar">Open calendar</Link></div>
+        <article className="panel dashboard-feed-panel"><div className="panel-heading"><div><span className="eyebrow">WHAT’S NEXT</span><h2>Upcoming activities</h2></div><Link to="/calendar">View calendar <span aria-hidden="true">↗</span></Link></div>
           {loading ? <LoadingState label="Loading upcoming activities…" rows={2} /> : !canOperate ? <div className="empty-state">Operations access is required to view calendar activities.</div> : data.events.length ? <ul className="dashboard-list">{data.events.map((event) => <li key={event.id}><span className="dashboard-date">{new Date(`${event.event_date}T12:00:00`).toLocaleDateString("en-PH", { month: "short", day: "numeric" })}</span><div><strong>{event.title}</strong><small>{new Date(`${event.event_date}T12:00:00`).toLocaleDateString("en-PH", { year: "numeric" })}</small></div></li>)}</ul> : <div className="empty-state">No upcoming calendar events. Create a graduation or related activity to see it here.</div>}
         </article>
-        <article className="panel"><div className="panel-heading"><h2>Recent activity</h2><Link to="/activity">View activity logs</Link></div>
+        <article className="panel dashboard-feed-panel"><div className="panel-heading"><div><span className="eyebrow">LATEST UPDATES</span><h2>Recent activity</h2></div><Link to="/activity">View logs <span aria-hidden="true">↗</span></Link></div>
           {loading ? <LoadingState label="Loading recent activity…" rows={2} /> : !hasPermission("audit.read") ? <div className="empty-state">Audit access is required to view recent activity.</div> : data.activity.length ? <ul className="dashboard-list">{data.activity.map((item) => <li key={item.id}><span className="dashboard-activity-dot" aria-hidden="true"/><div><strong>{item.action.replaceAll("_", " ")}</strong><small>{item.entity_type} · {new Date(item.occurred_at).toLocaleString("en-PH")}</small></div></li>)}</ul> : <div className="empty-state">No activity has been recorded yet.</div>}
         </article>
       </section>
-      <section className="dashboard-quick-links"><h2>Quick access</h2><div><Link to="/schools">Manage schools</Link><Link to="/students">Student records</Link><Link to="/inventory">Update inventory</Link><Link to="/reports">View reports</Link></div></section>
     </div>
   );
 }

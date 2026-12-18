@@ -1,0 +1,78 @@
+/* Final system-wide responsive and interaction pass. */
+:root {
+  --scag-motion-fast: 180ms;
+  --scag-motion-spring: cubic-bezier(.2, .85, .25, 1.2);
+}
+html, body, #root { width: 100%; max-width: 100%; overflow-x: clip !important; }
+.workspace, .workspace-content, .page-container, .ops-page,
+.workspace-content > *, .workspace-content :is(section, article, form, fieldset, main, aside) {
+  min-width: 0; max-width: 100%;
+}
+.workspace-content :is(.ops-table-wrap, .payroll-desktop-table, .data-table-scroll, .table-responsive, .table-wrap, .inventory-table-wrap, .students-table-wrap, .reports-table-wrap, .activity-table-scroll) {
+  max-width: 100%; overflow-x: hidden !important; scrollbar-width: none;
+}
+.workspace-content :is(.ops-table, .data-table, .ui-table, .activity-table, .inventory-table, .reports-table) {
+  width: 100% !important; max-width: 100%; table-layout: fixed;
+}
+.workspace-content :is(.ops-table, .data-table, .ui-table, .activity-table, .inventory-table, .reports-table) :is(th, td) {
+  min-width: 0; max-width: 100%; overflow-wrap: anywhere; word-break: normal; white-space: normal;
+}
+.workspace-content :is(.ops-table, .data-table, .ui-table, .activity-table, .inventory-table, .reports-table) th {
+  font-size: 10px; line-height: 1.35;
+}
+.workspace-content :is(.ops-table, .data-table, .ui-table, .activity-table, .inventory-table, .reports-table) td {
+  line-height: 1.45;
+}
+.workspace-content :is(td, th) :is(button, a, .ops-pill, .status-badge) { max-width: 100%; }
+.workspace-content :is(.data-table-mobile-field__value, .finance-mobile-record, .inventory-mobile-item, .ops-table-wrap) { overflow-wrap: anywhere; }
+
+/* Compact, consistent pagination. */
+.workspace-content .data-table-footer { gap: 8px; padding: 10px 14px; }
+.workspace-content .data-table-controls { gap: 12px; }
+.workspace-content .data-table-pagination { gap: 4px; }
+.workspace-content .data-table-pagination button {
+  width: 32px; min-width: 32px; height: 32px; min-height: 32px; border-radius: 9px;
+  font-size: 16px; transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+.workspace-content .data-table-pagination button:active { transform: scale(.92); }
+.pagination-mobile-label { display: none; }
+
+/* Mobile pagination uses only previous / next and a compact page count. */
+@media (max-width: 620px) {
+  .workspace-content .data-table-footer { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; }
+  .workspace-content .data-table-summary { font-size: 10px; }
+  .workspace-content .data-table-controls { width: auto; flex: 0 0 auto; justify-content: flex-end; }
+  .workspace-content .data-table-page-size { display: none; }
+  .workspace-content .data-table-pagination { width: auto; margin: 0; justify-content: flex-end; gap: 7px; }
+  .workspace-content .data-table-pagination .pagination-edge { display: none; }
+  .workspace-content .data-table-pagination button { width: 36px; min-width: 36px; height: 36px; min-height: 36px; }
+  .pagination-desktop-label { display: none; }
+  .pagination-mobile-label { display: inline; font-weight: 700; color: #4b4058; }
+  .workspace-content .data-table-pagination .pagination-page-label { padding: 0 2px; font-size: 11px; white-space: nowrap; }
+}
+@media (max-width: 390px) {
+  .workspace-content .data-table-summary { max-width: 42%; line-height: 1.35; }
+  .workspace-content .data-table-footer { padding-inline: 9px; }
+  .workspace-content .data-table-pagination { gap: 4px; }
+}
+
+/* Mobile skeleton cards mirror the final mobile table layout. */
+.data-table-mobile-skeletons { display: grid; gap: 10px; }
+.data-table-mobile-card--skeleton { display: grid; gap: 14px; padding: 14px; }
+.mobile-skeleton-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.mobile-skeleton-heading .ui-skeleton:first-child { width: 48%; height: 15px; }
+.mobile-skeleton-heading .ui-skeleton:last-child { width: 22%; height: 13px; }
+.mobile-skeleton-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mobile-skeleton-grid .ui-skeleton { width: 82%; height: 11px; }
+.ui-skeleton { position: relative; display: block; overflow: hidden; border-radius: 6px; background: #eeeaf2; }
+.ui-skeleton::after { position: absolute; inset: 0; content: ""; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255,255,255,.82), transparent); animation: scag-skeleton-shimmer 1.35s ease-in-out infinite; }
+@keyframes scag-skeleton-shimmer { to { transform: translateX(100%); } }
+
+/* Avoid visual noise and preserve keyboard focus. */
+.workspace-content :is(.page-subtitle, .section-description, .panel-description):empty { display: none; }
+.workspace-content :is(button, a, input, select, textarea) { scroll-margin: 12px; }
+.workspace-content :is(button, .ui-button, .primary-button, .btn-primary) { touch-action: manipulation; }
+@media (prefers-reduced-motion: reduce) {
+  .ui-skeleton::after { animation: none !important; }
+  .workspace-content *, .workspace-content *::before, .workspace-content *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

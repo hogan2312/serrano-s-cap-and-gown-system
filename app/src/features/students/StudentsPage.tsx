@@ -10,6 +10,7 @@ import { Modal } from "../../components/ui/Modal";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { Toast } from "../../components/ui/Toast";
 import { usePermissions } from "../../hooks/usePermissions";
+import { PageSkeleton } from "../../components/ui/AsyncState";
 import { getSupabaseClient } from "../../lib/supabase";
 import { queryKeys } from "../../lib/query/queryKeys";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
@@ -863,7 +864,9 @@ export default function StudentsPage() {
           </p>
         </div>
       </header>
-      {!selectedSchoolYear ? (
+      {(loading || permissionLoading) ? (
+        <PageSkeleton variant="cards" label="Loading schools and student directory" />
+      ) : !selectedSchoolYear ? (
         <>
           <div className="students-year-bar">
             <div className="students-current-year">

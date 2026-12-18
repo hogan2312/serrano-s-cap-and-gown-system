@@ -584,3 +584,41 @@
 
 .activity-details { display: inline-block; max-width: 320px; color: #51445f; line-height: 1.45; overflow-wrap: anywhere; }
 @media (max-width: 620px) { .activity-table { min-width: 760px; } .activity-details { max-width: 260px; } }
+
+/* Consistent animated loading handoff for feature pages */
+.page-skeleton { display:grid; gap:18px; padding:clamp(14px,2vw,24px); border:1px solid var(--border, #e8e5ee); border-radius:18px; background:var(--surface, #fff); min-width:0; }
+.page-skeleton__heading { display:grid; gap:10px; max-width:420px; }
+.page-skeleton__toolbar { display:flex; gap:12px; flex-wrap:wrap; }
+.page-skeleton__table { display:grid; border:1px solid var(--border, #e8e5ee); border-radius:12px; overflow:hidden; }
+.page-skeleton__table > div { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:16px; align-items:center; padding:16px; border-bottom:1px solid var(--border, #eee); }
+.page-skeleton__calendar { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:8px; }
+.page-skeleton__cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:14px; }
+.page-skeleton__cards > div { display:grid; gap:14px; padding:18px; border:1px solid var(--border,#e8e5ee); border-radius:14px; }
+.data-table-mobile-skeleton { display:grid; gap:12px; }
+.data-table-mobile-skeleton .data-table-mobile-card { display:grid; gap:12px; }
+@media(max-width:640px) {
+ .page-skeleton { padding:12px; gap:14px; }
+ .page-skeleton__table > div { grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padding:13px; }
+ .page-skeleton__calendar { gap:4px; }
+ .page-skeleton__calendar > span { height:42px !important; }
+}
+
+/* Custom accessible dropdowns: consistent on desktop and mobile, without native OS picker sheets. */
+.scag-select { position:relative; display:block; width:100%; min-width:0; }
+.scag-select__trigger { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:42px; padding:9px 12px; border:1px solid var(--color-border,#ded7e7); border-radius:9px; background:#fff; color:var(--color-text,#30263d); text-align:left; cursor:pointer; transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease; }
+.scag-select__trigger:hover:not(:disabled),.scag-select__trigger[aria-expanded="true"] { border-color:#9b7bb9; box-shadow:0 0 0 3px rgb(112 73 151 / 9%); }
+.scag-select__trigger:active:not(:disabled) { transform:scale(.995); }
+.scag-select__trigger:focus-visible { outline:3px solid rgb(212 175 55 / 45%); outline-offset:2px; }
+.scag-select__trigger svg { width:18px; height:18px; flex:0 0 18px; color:#766785; transition:transform .16s ease; }
+.scag-select__trigger[aria-expanded="true"] svg { transform:rotate(180deg); }
+.scag-select__placeholder { color:#898192; }
+.scag-select__menu { position:absolute; z-index:1300; top:calc(100% + 6px); left:0; width:100%; max-height:min(300px,45dvh); overflow:auto; padding:5px; border:1px solid #e5deec; border-radius:11px; background:#fff; box-shadow:0 14px 34px rgb(35 22 50 / 18%); animation:scag-select-enter .14s ease-out; }
+.scag-select__menu button { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:40px; padding:9px 10px; border:0; border-radius:7px; background:transparent; color:#33283f; text-align:left; font-size:13px; cursor:pointer; }
+.scag-select__menu button:hover:not(:disabled),.scag-select__menu button.is-selected { background:#f3edf8; color:#4d2d70; }
+.scag-select__menu button:disabled { opacity:.45; cursor:not-allowed; }
+.scag-select__native { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; margin:-1px!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important; }
+@keyframes scag-select-enter { from { opacity:0; transform:translateY(-4px) scale(.99); } to { opacity:1; transform:translateY(0) scale(1); } }
+@media(prefers-reduced-motion:reduce){.scag-select__menu{animation:none}.scag-select__trigger{transition:none}}
+
+.page-skeleton--report .page-skeleton__table > div { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.page-skeleton--cards .page-skeleton__cards > div { min-height:112px; }

@@ -744,3 +744,49 @@
   .payroll-year-filter { width: 100%; align-items: stretch; flex-direction: column; }
   .payroll-year-filter select { width: 100%; }
 }
+
+/* Payroll academic-year selector sits above the page heading. */
+.payroll-academic-filter { display:flex; justify-content:flex-end; width:100%; margin:0 0 -4px; }
+.payroll-academic-filter label { display:grid; grid-template-columns:auto minmax(180px,260px); align-items:center; gap:10px; color:#51465e; font-size:13px; font-weight:700; }
+.payroll-academic-filter select { min-width:0; }
+@media (max-width:600px) {
+  .payroll-academic-filter { justify-content:stretch; }
+  .payroll-academic-filter label { grid-template-columns:1fr; width:100%; gap:6px; }
+}
+
+/* Table-heading action placement and finance route navigation. */
+.schools-panel-actions,
+.users-accounts-heading__actions,
+.inventory-heading-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.inventory-heading-actions { flex: 0 0 auto; }
+.finance-route-tabs { margin: 0 0 18px; width: max-content; }
+.finance-route-tabs .finance-tab { text-decoration: none; }
+.finance-route-tabs .finance-tab-count { margin-left: 2px; }
+@media (max-width: 760px) {
+  .schools-panel-actions { width: 100%; justify-content: space-between; }
+  .schools-panel-actions > .ui-button { flex: 1 1 100%; }
+  .inventory-section-title { align-items: flex-start; flex-direction: column; }
+  .inventory-heading-actions { width: 100%; }
+  .inventory-heading-actions .ui-button { flex: 1 1 0; }
+  .finance-route-tabs { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .finance-route-tabs .finance-tab { min-width: 0; white-space: normal; line-height: 1.25; padding: 9px 7px; }
+  .users-accounts-heading__actions { width: 100%; justify-content: space-between; }
+}
+
+/* Payroll academic-year filter belongs in the page header action area. */
+.payroll-page .ui-page-header__actions { align-self:flex-start; }
+.payroll-page .payroll-academic-filter { width:auto; margin:0; }
+.payroll-page .payroll-academic-filter label { grid-template-columns:auto minmax(190px,250px); }
+.payroll-page .payroll-academic-filter .scag-select { min-width:190px; }
+@media(max-width:760px) {
+  .payroll-page .ui-page-header__actions { width:100%; }
+  .payroll-page .payroll-academic-filter { width:100%; }
+  .payroll-page .payroll-academic-filter label { grid-template-columns:1fr; width:100%; }
+  .payroll-page .payroll-academic-filter .scag-select { width:100%; }
+}

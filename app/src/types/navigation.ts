@@ -1,6 +1,6 @@
 export type Page =
   | "dashboard" | "schools" | "inventory"
-  | "students" | "finance" | "employees" | "payroll" | "salary-advances" | "calendar" | "users" | "activity" | "reports";
+  | "students" | "finance" | "employees" | "salary-setup" | "payroll" | "salary-advances" | "calendar" | "users" | "activity" | "reports";
 
 export const navigation: Array<{ id: Page; label: string; icon: string; group?: string }> = [
   { id: "dashboard", label: "Dashboard", icon: "▦" },
@@ -11,7 +11,8 @@ export const navigation: Array<{ id: Page; label: string; icon: string; group?: 
   { id: "reports", label: "Reports", icon: "▧", group: "Operations" },
   { id: "finance", label: "Finance", icon: "₱", group: "Finance" },
   { id: "employees", label: "Employees", icon: "♙", group: "Human Resources" },
-  { id: "payroll", label: "Payroll", icon: "₱", group: "Human Resources" },
+  { id: "salary-setup", label: "Employee Salary Setup", icon: "＄", group: "Human Resources" },
+  { id: "payroll", label: "Payroll Settlements", icon: "₱", group: "Human Resources" },
   { id: "salary-advances", label: "Salary Advances", icon: "↗", group: "Human Resources" },
   { id: "users", label: "User Management", icon: "♟", group: "Administration" },
   { id: "activity", label: "Activity Logs", icon: "◷", group: "Administration" },

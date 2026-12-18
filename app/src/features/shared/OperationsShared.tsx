@@ -3,6 +3,7 @@ import { useSupabaseQuery } from "../../hooks/useSupabaseQuery";
 import { Children, useEffect, useState } from "react";
 import type { ReactNode, InputHTMLAttributes, SelectHTMLAttributes } from "react";
 import { getSupabaseClient } from "../../lib/supabase";
+import { Select as CustomSelect } from "../../components/ui/Select";
 import { queryKeys } from "../../lib/query/queryKeys";
 
 export type Row = Record<string, any>;
@@ -39,7 +40,7 @@ export function useRows(table: string, select = "*", orderField?: string) {
 export function PageHead({ title, subtitle, action }: {title:string;subtitle:string;action?:ReactNode}) { return <header className="ui-page-header"><div className="ui-page-header__copy"><p className="eyebrow">SCAG MANAGEMENT</p><h1>{title}</h1><p className="muted">{subtitle}</p></div>{action ? <div className="ui-page-header__actions">{action}</div> : null}</header>; }
 export function Field({label,children}:{label:string;children:ReactNode}) { return <label className="ui-form-field"><span>{label}</span>{children}</label>; }
 export function TextInput(props: InputHTMLAttributes<HTMLInputElement>) { return <input className="ui-input" {...props}/>; }
-export function SelectInput({children,...props}:SelectHTMLAttributes<HTMLSelectElement>) { return <select className="ui-select" {...props}>{children}</select>; }
+export function SelectInput({children,...props}:SelectHTMLAttributes<HTMLSelectElement>) { return <CustomSelect className="ui-select" {...props}>{children}</CustomSelect>; }
 export function Table({headers,children}:{headers:string[];children:ReactNode}) { return <div className="ops-table-wrap"><table className="ops-table"><thead><tr>{headers.map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{Children.count(children) ? children : <tr><td colSpan={headers.length} className="ops-no-records">No records found.</td></tr>}</tbody></table></div>; }
 export function Notice({children}:{children:ReactNode}) { return <p className="ops-notice">{children}</p>; }
 export type SchoolYearOption = Row & { legacy_id: string; school_year_id: string; student_count: number };

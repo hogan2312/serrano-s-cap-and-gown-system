@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "../../components/ui/Button";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { FormField } from "../../components/ui/FormField";
@@ -19,7 +20,10 @@ type FinanceSchoolTotal = {
   expected: number;
 };
 
-export function FinancePage() {
+export function FinancePage({ initialSection }: { initialSection?: "receivables" | "payments" | "expenses" }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const routeSection = location.pathname.endsWith("/payments") ? "payments" : location.pathname.endsWith("/expenses") ? "expenses" : "receivables";
   const userId = useCurrentUser();
   const payments = useRows("payments", "*", "paid_at");
   const methods = useRows("payment_methods");
@@ -29,11 +33,12 @@ export function FinancePage() {
   const payrollAdvances = useRows("salary_advances", "amount");
   const payrollPayments = useRows("payroll_payments", "amount");
   const [modal, setModal] = useState<"payment" | "expense" | "">("");
-  const [activeSection, setActiveSection] = useState<"receivables" | "payments" | "expenses">("receivables");
+  const [activeSection, setActiveSection] = useState<"receivables" | "payments" | "expenses">(initialSection || routeSection);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [form, setForm] = useState<FinanceForm>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  useEffect(() => { setActiveSection(initialSection || routeSection); }, [initialSection, routeSection]);
   const [schoolYearOptions, setSchoolYearOptions] = useState<Row[]>([]);
   const [schoolYearLoading, setSchoolYearLoading] = useState(true);
 
@@ -159,9 +164,14 @@ export function FinancePage() {
   }
 
   return <section className="page-container ops-page finance-page">
-    <PageHead title="Finance" subtitle="Manage school collections, outstanding balances, business expenses, and employee payroll costs." action={<div className="finance-actions"><Button variant="outline" onClick={() => openForm("payment")}>＋ Record Payment</Button><Button onClick={() => openForm("expense")}>＋ Record Expense</Button></div>} />
+    <PageHead title={activeSection === "payments" ? "Payment Records" : activeSection === "expenses" ? "Expense Records" : "Finance"} subtitle={activeSection === "payments" ? "Review and manage incoming school payments." : activeSection === "expenses" ? "Review and manage recorded business expenses." : "Monitor school collections, outstanding balances, and overall financial performance."} />
+    <nav className="finance-tabs finance-route-tabs" aria-label="Finance pages">
+      <button type="button" className={activeSection === "receivables" ? "finance-tab is-active" : "finance-tab"} aria-current={activeSection === "receivables" ? "page" : undefined} onClick={() => navigate("/finance")}>Overview</button>
+      <button type="button" className={activeSection === "payments" ? "finance-tab is-active" : "finance-tab"} aria-current={activeSection === "payments" ? "page" : undefined} onClick={() => navigate("/finance/payments")}>Payment Records <span className="finance-tab-count">{payments.rows.length}</span></button>
+      <button type="button" className={activeSection === "expenses" ? "finance-tab is-active" : "finance-tab"} aria-current={activeSection === "expenses" ? "page" : undefined} onClick={() => navigate("/finance/expenses")}>Expense Records <span className="finance-tab-count">{expenses.rows.length}</span></button>
+    </nav>
     {error && <div className="finance-error" role="alert">{error}</div>}
-    <div className="finance-summary-grid">
+    {activeSection === "receivables" && <><div className="finance-summary-grid">
       <article className="finance-summary-card"><span>Expected Money</span><strong>{money(expected)}</strong><small>Rental price × registered students</small></article>
       <article className="finance-summary-card"><span>Paid</span><strong>{money(paid)}</strong><small>Payments received</small></article>
       <article className="finance-summary-card"><span>Remaining</span><strong>{money(remaining)}</strong><small>Outstanding school balances</small></article>
@@ -170,20 +180,9 @@ export function FinancePage() {
     <div className="finance-overview-grid">
       <section className="finance-panel finance-collection-panel"><div className="finance-panel-heading"><div><h2>Collection status</h2><p>Paid and remaining as a share of expected collections</p></div><strong>{paidPercent.toFixed(1)}% paid</strong></div><div className="finance-chart-layout"><div className="finance-donut" style={{ background: `conic-gradient(#2f8f68 0% ${paidPercent}%, #e8e2f0 ${paidPercent}% 100%)` }} role="img" aria-label={`${paidPercent.toFixed(1)} percent paid`}><div><strong>{paidPercent.toFixed(0)}%</strong><span>Collected</span></div></div><div className="finance-legend"><div><i className="paid-dot"/><span>Applied to expected</span><strong>{money(appliedPaid)}</strong></div><div><i className="remaining-dot"/><span>Remaining</span><strong>{money(remaining)}</strong></div><div><i className="expense-dot"/><span>Expenses</span><strong>{money(expenseTotal)}</strong></div></div></div></section>
       <section className="finance-panel finance-balance-panel"><div className="finance-panel-heading"><div><h2>Balance overview</h2><p>Includes employee salary costs and recorded cash releases.</p></div></div><div className="finance-balance-row"><span>Projected Balance</span><strong>{money(projectedBalance)}</strong><small>Expected Money − operating expenses − gross payroll</small></div><div className="finance-balance-row"><span>Actual Cash Balance</span><strong>{money(actualCashBalance)}</strong><small>Collections − operating expenses − advances − final payroll payments</small></div></section>
-    </div>
-    <section className="finance-records-section" aria-label="Financial records">
-      <div className="finance-tabs" role="tablist" aria-label="Finance sections">
-        <button type="button" role="tab" id="finance-tab-receivables" aria-selected={activeSection === "receivables"} aria-controls="finance-panel-receivables" className={`finance-tab${activeSection === "receivables" ? " is-active" : ""}`} onClick={() => setActiveSection("receivables")}>
-          <span>Receivables</span><span className="finance-tab-count">{receivables.length}</span>
-        </button>
-        <button type="button" role="tab" id="finance-tab-payments" aria-selected={activeSection === "payments"} aria-controls="finance-panel-payments" className={`finance-tab${activeSection === "payments" ? " is-active" : ""}`} onClick={() => setActiveSection("payments")}>
-          <span>Payment Records</span><span className="finance-tab-count">{payments.rows.length}</span>
-        </button>
-        <button type="button" role="tab" id="finance-tab-expenses" aria-selected={activeSection === "expenses"} aria-controls="finance-panel-expenses" className={`finance-tab${activeSection === "expenses" ? " is-active" : ""}`} onClick={() => setActiveSection("expenses")}>
-          <span>Expense History</span><span className="finance-tab-count">{expenses.rows.length}</span>
-        </button>
-      </div>
-
+    </div></>}
+    <section className="finance-records-section" aria-label="Finance records">
+      {/* Record pages are separate routes; the overview keeps receivables as its primary table. */}
       {activeSection === "receivables" && <section className="finance-panel finance-records-panel" role="tabpanel" id="finance-panel-receivables" aria-labelledby="finance-tab-receivables">
         <div className="finance-panel-heading"><div><h2>Receivables by school</h2><p>Expected collections based on configured school prices and registered students.</p></div></div>
         <div className="ops-table-wrap finance-desktop-records"><table className="ops-table"><thead><tr><th>School</th><th>Academic Year</th><th>Students</th><th>Price / Student</th><th>Expected</th><th>Paid</th><th>Remaining</th><th>Status</th></tr></thead><tbody>{receivables.map((row) => <tr key={row.key}><td>{row.school_name}</td><td>{row.academic_year_name}</td><td>{row.student_count}</td><td>{money(row.rental_price)}</td><td>{money(row.expected)}</td><td>{money(row.amountPaid)}</td><td>{money(row.due)}</td><td><span className={`ops-pill ${row.due <= 0 ? "ops-pill--paid" : row.amountPaid > 0 ? "ops-pill--partially-paid" : "ops-pill--unpaid"}`}>{row.due <= 0 ? "Paid" : row.amountPaid > 0 ? "Partially paid" : "Unpaid"}</span></td></tr>)}{!loading && receivables.length === 0 && <tr><td colSpan={8} className="ops-no-records">No school prices or registered students found yet.</td></tr>}</tbody></table></div>

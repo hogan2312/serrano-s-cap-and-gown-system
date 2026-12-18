@@ -69,6 +69,39 @@ export default function App() {
     return () => subscription.unsubscribe();
   }, []);
 
+  // Keep all mounted screens synchronized with Supabase changes from other users/devices.
+  useEffect(() => {
+    if (!session || !supabase) return;
+    const tables = [
+      "academic_years", "activity_logs", "calendar_event_types", "calendar_events",
+      "distributions", "employees", "expenses", "inventory_items", "notifications",
+      "payments", "payroll_records", "payroll_periods", "payroll_payments", "salary_advances",
+      "profiles", "rental_packages", "rentals", "returns", "role_permissions",
+      "school_academic_years", "school_sections", "school_students", "school_years",
+      "schools", "user_permission_overrides", "user_roles", "stock", "stock_movements",
+      "stock_transfers", "stock_adjustments", "stock_requests", "stock_request_items",
+    ];
+    let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+    const channel = supabase.channel(`scag-realtime-${session.user.id}`);
+    for (const table of tables) {
+      channel.on("postgres_changes", { event: "*", schema: "public", table }, () => {
+        if (refreshTimer) clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(() => {
+          void queryClient.invalidateQueries();
+        }, 180);
+      });
+    }
+    channel.subscribe((status) => {
+      if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        console.warn("[SCAG] Realtime connection status:", status);
+      }
+    });
+    return () => {
+      if (refreshTimer) clearTimeout(refreshTimer);
+      void supabase?.removeChannel(channel);
+    };
+  }, [session?.user.id]);
+
   async function finishPasswordReset() {
     await supabase?.auth.signOut();
     const cleanUrl = `${window.location.origin}${window.location.pathname}`;

@@ -36,6 +36,7 @@ function pageFromPath(pathname: string): Page | null {
   if (cleanPath === "/") return "dashboard";
   if (cleanPath === "/role-permissions") return "users";
   if (["/inventory", "/inventory-ready", "/inventory-attention"].includes(cleanPath)) return "inventory";
+  if (["/finance", "/finance/payments", "/finance/expenses"].includes(cleanPath)) return "finance";
   const match = navigation.find((item) => pagePath(item.id) === cleanPath);
   return match?.id ?? null;
 }
@@ -73,9 +74,11 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
       case "inventory":
         return <InventoryPage />;
       case "finance":
-        return <FinancePage />;
+        return <FinancePage initialSection={location.pathname.endsWith("/payments") ? "payments" : location.pathname.endsWith("/expenses") ? "expenses" : "receivables"} />;
       case "employees":
         return <PayrollPage initialTab="employees" />;
+      case "salary-setup":
+        return <PayrollPage initialTab="salary-setup" />;
       case "payroll":
         return <PayrollPage initialTab="payroll" />;
       case "salary-advances":

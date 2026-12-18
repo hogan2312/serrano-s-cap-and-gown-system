@@ -17,6 +17,23 @@ export function LoadingState({ label = "Loading content…", rows = 3 }: Loading
   );
 }
 
+
+export function PageSkeleton({ variant = "table", label = "Loading page" }: { variant?: "table" | "calendar" | "report" | "cards"; label?: string }) {
+  return (
+    <section className={`page-skeleton page-skeleton--${variant}`} role="status" aria-label={label} aria-busy="true">
+      <span className="ui-state__sr-only">{label}</span>
+      <div className="page-skeleton__heading"><Skeleton width="34%" height={25} /><Skeleton width="58%" height={12} /></div>
+      {variant === "calendar" ? (
+        <><div className="page-skeleton__toolbar"><Skeleton width="32%" height={38} /><Skeleton width="22%" height={38} /></div><div className="page-skeleton__calendar">{Array.from({length: 35}, (_,i)=><Skeleton key={i} height={58} />)}</div></>
+      ) : variant === "cards" ? (
+        <div className="page-skeleton__cards">{Array.from({length:6},(_,i)=><div key={i}><Skeleton width="45%" height={18}/><Skeleton width="75%" height={12}/><Skeleton width="90%" height={12}/></div>)}</div>
+      ) : (
+        <><div className="page-skeleton__toolbar"><Skeleton width="28%" height={38}/><Skeleton width="18%" height={38}/></div><div className="page-skeleton__table">{Array.from({length:7},(_,i)=><div key={i}>{Array.from({length:variant === "report" ? 4 : 6},(_,j)=><Skeleton key={j} width={`${j===0?72:42+(j*7)%35}%`} height={13}/>)}</div>)}</div></>
+      )}
+    </section>
+  );
+}
+
 type EmptyStateProps = { title?: string; description?: string; action?: ReactNode; className?: string };
 export function EmptyState({ title = "Nothing here yet", description, action, className = "" }: EmptyStateProps) {
   return (

@@ -301,14 +301,6 @@ export default function InventoryPage() {
           <h1>Inventory</h1>
           <p className="muted">Manage ready-to-use stock, items needing repair, and damaged inventory.</p>
         </div>
-        {canManage && (
-          <div className="inventory-heading-actions">
-            <Button variant="outline" onClick={() => setModal("adjust")}>
-              Adjust stock
-            </Button>
-            {activeTab === "ready" && <Button onClick={() => setModal("stock")}>+ Add stock</Button>}
-          </div>
-        )}
       </header>
 
       {notice && (
@@ -449,6 +441,10 @@ export default function InventoryPage() {
                 Showing {visibleItems.length} {visibleItems.length === 1 ? "record" : "records"}. {activeTab === "ready" ? "Only items with available quantities are shown." : activeTab === "repair" ? "Only items marked as needing repair are shown." : "Only damaged inventory is shown."}
               </p>
             </div>
+            {canManage && <div className="inventory-heading-actions">
+              <Button variant="outline" onClick={() => setModal("adjust")}>Adjust stock</Button>
+              {activeTab === "ready" && <Button onClick={() => setModal("stock")}>+ Add stock</Button>}
+            </div>}
           </div>
           {activeTab === "ready" && <><div className="inventory-mobile-list" aria-label="Ready-to-use inventory records">
             {paginatedItems.map((item) => (

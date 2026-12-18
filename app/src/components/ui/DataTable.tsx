@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { TablePagination } from "./TablePagination";
+import { Skeleton } from "./Skeleton";
 
 export type DataTableColumn<T> = {
   key: string;
@@ -114,7 +115,9 @@ export function DataTable<T>({
 
       {mobilePresentation !== "table" && <div className="data-table-mobile-list" aria-label="Records">
         {loading && data.length === 0 ? (
-          <div className="data-table-mobile-state">Loading records…</div>
+          <div className="data-table-mobile-skeleton" role="status" aria-label="Loading records">
+            {Array.from({ length: 5 }, (_, index) => <article className="data-table-mobile-card" key={index}><Skeleton width="48%" height={16}/><Skeleton width="82%" height={12}/><Skeleton width="65%" height={12}/><Skeleton width="100%" height={34}/></article>)}
+          </div>
         ) : data.length === 0 ? (
           <div className="data-table-mobile-state">{emptyMessage}</div>
         ) : visibleRows.map((row, rowIndex) => {

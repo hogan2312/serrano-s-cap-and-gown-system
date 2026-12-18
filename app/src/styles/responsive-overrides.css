@@ -378,3 +378,65 @@ body { overflow-x: clip; }
   .students-row-actions-desktop { display:none !important; }
   .students-row-actions-mobile { display:flex !important; }
 }
+
+/* System-wide motion and responsive interaction polish.
+   Motion is purposeful: origin-aware entrances, restrained overshoot, and staggered content. */
+:root {
+  --scag-motion-fast: 140ms;
+  --scag-motion-base: 220ms;
+  --scag-motion-spring: cubic-bezier(.2, 1.35, .35, 1);
+  --scag-motion-smooth: cubic-bezier(.2, .75, .25, 1);
+}
+html, body, #root, .app-shell, .workspace, .workspace-content,
+.workspace-content > *, .workspace-content :is(section, article, form, fieldset, .panel, .card, .ui-card) {
+  min-width: 0;
+  max-width: 100%;
+}
+html, body, #root { overflow-x: clip; }
+.workspace, .workspace-content, .page-container, .ops-page { overflow-x: clip; }
+.workspace-content :is(.ops-table-wrap, .payroll-desktop-table, .data-table-scroll, .table-responsive, .table-wrap, .inventory-table-wrap, .students-table-wrap, .reports-table-wrap) {
+  width: 100%; max-width: 100%; overflow-x: hidden; scrollbar-width: none;
+}
+.workspace-content :is(.ops-table, .data-table, table) { width: 100%; max-width: 100%; table-layout: fixed; }
+.workspace-content :is(th, td) { min-width: 0; overflow-wrap: anywhere; word-break: normal; }
+.workspace-content :is(pre, code, .long-id, .reference-number) { overflow-wrap: anywhere; white-space: pre-wrap; }
+.workspace-content :is(button, a, input, select, textarea, summary) { scroll-margin: 12px; }
+.workspace-content :is(button, .ui-button, .primary-button, .btn-primary, a.button-like) { min-height: 44px; }
+.workspace-content :is(button, .ui-button, .primary-button, .btn-primary):not(:disabled) {
+  transform-origin: center;
+  transition: transform var(--scag-motion-fast) var(--scag-motion-spring), box-shadow var(--scag-motion-fast) ease, filter var(--scag-motion-fast) ease;
+}
+.workspace-content :is(button, .ui-button, .primary-button, .btn-primary):not(:disabled):hover { transform: translateY(-2px) scale(1.025); filter: saturate(1.08); }
+.workspace-content :is(button, .ui-button, .primary-button, .btn-primary):not(:disabled):active { transform: translateY(1px) scale(.96, .93); }
+.workspace-content :is(.finance-panel, .finance-summary-card, .ui-card, .data-table-card, .inventory-mobile-item, .finance-mobile-record) {
+  animation: scag-enter 420ms var(--scag-motion-spring) both;
+  transform-origin: var(--scag-origin, center top);
+}
+.workspace-content :is(.finance-summary-grid, .payroll-summary-grid, .content-grid, .metric-grid) > *:nth-child(1) { animation-delay: 0ms; }
+.workspace-content :is(.finance-summary-grid, .payroll-summary-grid, .content-grid, .metric-grid) > *:nth-child(2) { animation-delay: 45ms; }
+.workspace-content :is(.finance-summary-grid, .payroll-summary-grid, .content-grid, .metric-grid) > *:nth-child(3) { animation-delay: 90ms; }
+.workspace-content :is(.finance-summary-grid, .payroll-summary-grid, .content-grid, .metric-grid) > *:nth-child(4) { animation-delay: 135ms; }
+@keyframes scag-enter {
+  0% { opacity: 0; transform: translateY(10px) scale(.975); }
+  68% { opacity: 1; transform: translateY(-2px) scale(1.008); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes scag-rubber-focus {
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(1.035, .97); }
+  65% { transform: scale(.99, 1.02); }
+}
+.workspace-content :is(input, select, textarea):focus-visible { animation: scag-rubber-focus 260ms var(--scag-motion-spring); }
+.payroll-advance-search { width: min(100%, 420px); margin: 0 0 12px; }
+.payroll-form-note { margin: 0; padding: 10px 12px; border-radius: 10px; background: #f6f1fa; color: #655775; font-size: 12px; line-height: 1.5; }
+@media (max-width: 680px) {
+  .workspace-content :is(.ops-table-wrap, .payroll-desktop-table, .data-table-scroll, .table-responsive, .table-wrap) { overflow-x: hidden !important; }
+  .workspace-content :is(.ops-table, .data-table, table) { table-layout: fixed; }
+  .payroll-advance-search { width: 100%; }
+  .workspace-content :is(button, .ui-button, .primary-button, .btn-primary, a) { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-content *, .workspace-content *::before, .workspace-content *::after {
+    animation: none !important; transition-duration: .01ms !important; transform: none !important;
+  }
+}
