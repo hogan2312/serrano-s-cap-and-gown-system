@@ -1,6 +1,6 @@
 export type Page =
   | "dashboard" | "schools" | "inventory"
-  | "students" | "finance" | "employees" | "salary-setup" | "payroll" | "salary-advances" | "calendar" | "users" | "activity" | "reports";
+  | "students" | "more" | "finance" | "employees" | "salary-setup" | "payroll" | "salary-advances" | "calendar" | "users" | "activity" | "reports";
 
 export const navigation: Array<{ id: Page; label: string; icon: string; group?: string }> = [
   { id: "dashboard", label: "Dashboard", icon: "▦" },

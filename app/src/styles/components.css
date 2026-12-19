@@ -622,3 +622,27 @@
 
 .page-skeleton--report .page-skeleton__table > div { grid-template-columns:repeat(4,minmax(0,1fr)); }
 .page-skeleton--cards .page-skeleton__cards > div { min-height:112px; }
+
+
+/* Increment 09 — mobile administration surfaces */
+.activity-mobile-list { display: none; }
+@media (max-width: 680px) {
+  .activity-table-scroll { display: none; }
+  .activity-mobile-list { display: grid; gap: 0; }
+  .activity-mobile-card { display: grid; gap: 7px; min-width: 0; padding: 14px 15px; border-bottom: 1px solid #eef1f5; }
+  .activity-mobile-card:last-child { border-bottom: 0; }
+  .activity-mobile-card__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .activity-mobile-card__top time { color: #8490a2; font-size: 10px; }
+  .activity-mobile-card > strong { color: #263449; font-size: 13px; }
+  .activity-mobile-card__module { color: #6b7280; font-size: 11px; font-weight: 650; }
+  .activity-mobile-card p { margin: 0; color: #475569; font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+  .activity-mobile-empty { margin: 0; padding: 22px 14px; color: #8490a2; text-align: center; font-size: 12px; }
+  .roles-permission-card > header { padding: 14px; }
+  .roles-permission-row { min-height: 62px; padding: 12px 14px; gap: 12px; }
+  .roles-permission-row input { width: 22px; height: 22px; }
+  .workspace-content .users-page .users-accounts-heading { flex-direction: column; align-items: stretch; }
+  .workspace-content .users-page .users-accounts-heading__actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
+  .workspace-content .users-page .users-accounts-heading__actions .ui-button { flex: 1; min-height: 44px; }
+  .workspace-content .users-page .users-role-permissions-link { align-items: stretch; gap: 12px; padding: 16px; }
+  .workspace-content .users-page .users-role-permissions-link .ui-button { width: 100%; min-height: 44px; justify-content: center; }
+}

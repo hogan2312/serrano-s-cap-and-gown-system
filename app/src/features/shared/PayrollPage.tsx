@@ -204,12 +204,26 @@ export function PayrollPage({ initialTab = "payroll" }: { initialTab?: PayrollTa
         </>}
         {formKind === "advance" && <>
           <label>Employee name
-            <Input list="payroll-advance-employees" value={form.employee_name || ""} onChange={(e) => {
-              const value = e.target.value;
-              const match = employees.rows.find((employee: Row) => employee.is_active !== false && employee.full_name.toLocaleLowerCase() === value.trim().toLocaleLowerCase());
-              setForm((current) => ({ ...current, employee_name: value, employee_id: match?.id || "" }));
-            }} placeholder="Search and select employee…" required />
-            <datalist id="payroll-advance-employees">{employees.rows.filter((employee: Row) => employee.is_active !== false).map((employee: Row) => <option key={employee.id} value={employee.full_name}>{employee.employee_code}</option>)}</datalist>
+            <Select
+              value={form.employee_id || ""}
+              onChange={(event) => setField("employee_id", event.target.value)}
+              searchPlaceholder="Search employee name or ID…"
+              required
+            >
+              <option value="">Select employee</option>
+              {employees.rows
+                .filter((employee: Row) => employee.is_active !== false)
+                .slice()
+                .sort((a: Row, b: Row) => String(a.full_name || "").localeCompare(String(b.full_name || "")))
+                .map((employee: Row) => (
+                  <option key={employee.id} value={employee.id}>
+                    {employee.full_name}{employee.employee_code ? ` · ${employee.employee_code}` : ""}
+                  </option>
+                ))}
+            </Select>
+            {!employees.loading && employees.rows.filter((employee: Row) => employee.is_active !== false).length === 0 && (
+              <small className="payroll-form-note">No active employees found. Add or activate an employee first.</small>
+            )}
           </label>
           <label>Academic year<Select value={form.payroll_period_id || ""} onChange={(e) => setField("payroll_period_id", e.target.value)} required>
             <option value="">Select academic year</option>

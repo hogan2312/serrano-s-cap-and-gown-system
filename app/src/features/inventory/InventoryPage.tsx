@@ -167,6 +167,17 @@ export default function InventoryPage() {
     [categoryFilter, classificationFilter, colorFilter, sizeSearch],
   );
   const selected = items.find((i) => i.id === selectedItem);
+  const inventorySummary = useMemo(() => {
+    return items.reduce(
+      (summary, item) => ({
+        total: summary.total + Number(item.total_quantity || 0),
+        ready: summary.ready + Number(item.available_quantity || 0),
+        repair: summary.repair + Number(item.needs_repair_quantity || 0),
+        damaged: summary.damaged + Number(item.damaged_quantity || 0),
+      }),
+      { total: 0, ready: 0, repair: 0, damaged: 0 },
+    );
+  }, [items]);
   const sourceQuantity = selected
     ? Number(
         fromCondition === "good"
@@ -217,10 +228,10 @@ export default function InventoryPage() {
       if (
         itemType === "gown" &&
         (!/^\d+$/.test(gownSize.trim()) ||
-          Number(gownSize) < 10 ||
-          Number(gownSize) > 70)
+          Number(gownSize) < 20 ||
+          Number(gownSize) > 60)
       )
-        throw new Error("Gown size must be a whole number from 10 to 70.");
+        throw new Error("Gown size must be a whole number from 20 to 60.");
       const existing = items.find(
         (item) =>
           item.item_type === itemType &&
@@ -314,6 +325,20 @@ export default function InventoryPage() {
           </button>
         </div>
       )}
+
+      <section className="scag-mobile-inventory-overview" aria-label="Inventory overview">
+        <div className="scag-mobile-inventory-summary">
+          <article><span>Total units</span><strong>{inventorySummary.total.toLocaleString("en-PH")}</strong></article>
+          <article><span>Ready to use</span><strong>{inventorySummary.ready.toLocaleString("en-PH")}</strong></article>
+          <article><span>Needs repair</span><strong>{inventorySummary.repair.toLocaleString("en-PH")}</strong></article>
+          <article><span>Damaged</span><strong>{inventorySummary.damaged.toLocaleString("en-PH")}</strong></article>
+        </div>
+        <div className="scag-mobile-inventory-actions">
+          <div><strong>Stock management</strong><span>{items.length} active inventory {items.length === 1 ? "item" : "items"}</span></div>
+          {canManage && <Button onClick={() => { setItemType("gown"); setModal("stock"); }}>+ Add stock</Button>}
+        </div>
+        <p className="scag-mobile-inventory-note">Low-stock alerts and request tracking will appear here once their threshold and request workflows are connected to the verified database fields.</p>
+      </section>
 
       <div className="inventory-view-tabs" role="tablist" aria-label="Inventory condition views">
         <button type="button" role="tab" aria-selected={activeTab === "ready"} className={activeTab === "ready" ? "is-active" : ""} onClick={() => { setActiveTab("ready"); setPage(1); }}>Ready-to-Use <span>{items.filter((item) => item.available_quantity > 0).length}</span></button>
@@ -529,12 +554,12 @@ export default function InventoryPage() {
                 Gown size
                 <Input
                   type="number"
-                  min="10"
-                  max="70"
+                  min="20"
+                  max="60"
                   step="1"
                   value={gownSize}
                   onChange={(e) => setGownSize(e.target.value)}
-                  placeholder="10–70"
+                  placeholder="20–60"
                   required
                 />
               </label>

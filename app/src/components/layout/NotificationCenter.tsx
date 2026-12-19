@@ -27,6 +27,14 @@ export function NotificationCenter() {
 
   useEffect(() => { void loadNotifications(); }, [loadNotifications]);
   useEffect(() => {
+    const openFromMobileMenu = () => {
+      setOpen(true);
+      void loadNotifications();
+    };
+    window.addEventListener("scag:open-notifications", openFromMobileMenu);
+    return () => window.removeEventListener("scag:open-notifications", openFromMobileMenu);
+  }, [loadNotifications]);
+  useEffect(() => {
     const onPointerDown = (event: PointerEvent) => { if (!rootRef.current?.contains(event.target as Node)) setOpen(false); };
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);

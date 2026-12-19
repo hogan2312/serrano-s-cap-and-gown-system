@@ -14,6 +14,10 @@ import { PageSkeleton } from "../../components/ui/AsyncState";
 import { getSupabaseClient } from "../../lib/supabase";
 import { queryKeys } from "../../lib/query/queryKeys";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
+import { MobileStudentImageCapture } from "./MobileStudentImageCapture";
+import { MobileOcrReviewScreen } from "./MobileOcrReviewScreen";
+import { TesseractStudentListOcrProvider } from "./tesseractOcrProvider";
+import type { OcrExtractedRow } from "./ocrImport";
 type AcademicYear = {
   id: string;
   name: string;
@@ -143,6 +147,11 @@ export default function StudentsPage() {
       { id: 3, full_name: "", gown_size: "" },
     ]);
   const [blankLabelCount] = useState(8);
+  const [mobileOcrStep, setMobileOcrStep] = useState<"capture" | "review" | null>(null);
+  const [mobileOcrRows, setMobileOcrRows] = useState<OcrExtractedRow[]>([]);
+  const [mobileOcrWarnings, setMobileOcrWarnings] = useState<string[]>([]);
+  const [mobileOcrExistingStudents, setMobileOcrExistingStudents] = useState<Array<{ id: string; full_name: string }>>([]);
+  const mobileOcrProvider = useMemo(() => new TesseractStudentListOcrProvider(), []);
   const notify = (text: string, type: "success" | "danger" = "success") =>
     setNotice({ id: Date.now() + Math.random(), text, type });
   const debouncedSearch = useDebouncedValue(search);
@@ -464,7 +473,7 @@ export default function StudentsPage() {
       notify(
         !studentName.trim()
           ? "Enter the student's full name."
-          : "Gown size must be a whole number from 10 to 70.",
+          : "Gown size must be a whole number from 20 to 60.",
         "danger",
       );
       return;
@@ -584,10 +593,10 @@ export default function StudentsPage() {
       if (!row.gown_size.trim()) errors.push("Missing gown size");
       else if (
         !/^\d+$/.test(row.gown_size.trim()) ||
-        Number(row.gown_size) < 10 ||
-        Number(row.gown_size) > 70
+        Number(row.gown_size) < 20 ||
+        Number(row.gown_size) > 60
       )
-        errors.push("Gown size must be a whole number from 10 to 70");
+        errors.push("Gown size must be a whole number from 20 to 60");
       if (key && current.has(key))
         errors.push("Student already exists in this section");
       if (key && seen.has(key)) errors.push("Duplicate name in uploaded list");
@@ -1045,8 +1054,8 @@ export default function StudentsPage() {
       (row) =>
         !row.full_name ||
         !/^\d+$/.test(row.gown_size) ||
-        Number(row.gown_size) < 10 ||
-        Number(row.gown_size) > 70,
+        Number(row.gown_size) < 20 ||
+        Number(row.gown_size) > 60,
     );
     if (invalid) {
       notify(
@@ -1287,16 +1296,16 @@ export default function StudentsPage() {
         <>
           <div className="students-breadcrumb">
             <button
+              type="button"
               onClick={() => {
-                setSelectedSchoolYear(null);
-                setSections([]);
+                window.location.href = "/schools";
               }}
             >
-              ← Academic year
+              ← Schools
             </button>
             <span>/</span>
-            <strong>{selectedSchoolYear.school.name}</strong>
-            <span className="students-context">{selectedYear?.name}</span>
+            <strong aria-current="page">{selectedSchoolYear.school.name}</strong>
+            <span className="students-context" aria-label="Academic year">{selectedYear?.name}</span>
           </div>
           <div className="students-school-summary">
             <div>
@@ -1406,18 +1415,22 @@ export default function StudentsPage() {
                   </Button>
                   {labelsMenuOpen && (
                     <div className="students-label-menu" role="menu">
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setLabelsMenuOpen(false);
-                          setImportSource("EXCEL");
-                          setPreviewRows([]);
-                          setImportOpen(true);
-                        }}
-                      >
-                        Import Lists
-                      </button>
+                      {canManage && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setLabelsMenuOpen(false);
+                            setPreviewRows([]);
+                            setImportFileName("");
+                            setMobileOcrRows([]);
+                            setMobileOcrWarnings([]);
+                            setMobileOcrStep("capture");
+                          }}
+                        >
+                          Import Students (Camera / Image / Excel / CSV)
+                        </button>
+                      )}
                       <div className="students-menu-divider" />
                       <button
                         type="button"
@@ -1934,6 +1947,75 @@ export default function StudentsPage() {
           )}
         </div>
       </Modal>
+
+      {mobileOcrStep === "capture" && (
+        <div className="scag-mobile-ocr-workflow">
+          <MobileStudentImageCapture
+            provider={mobileOcrProvider}
+            onCancel={() => setMobileOcrStep(null)}
+            onUploadSpreadsheet={() => {
+              setMobileOcrStep(null);
+              setImportSource("EXCEL");
+              setPreviewRows([]);
+              setImportOpen(true);
+            }}
+            onRowsReady={async (rows, warnings) => {
+              if (!selectedSection) return;
+              try {
+                const existing = await fetchAllActiveStudents(selectedSection.id);
+                setMobileOcrExistingStudents(existing.map((student) => ({ id: student.id, full_name: student.full_name })));
+                setMobileOcrRows(rows);
+                setMobileOcrWarnings(warnings);
+                setMobileOcrStep("review");
+              } catch (error) {
+                notify(`Unable to check existing students. ${messageOf(error)}`, "danger");
+              }
+            }}
+          />
+        </div>
+      )}
+
+      {mobileOcrStep === "review" && selectedSection && (
+        <div className="scag-mobile-ocr-workflow">
+          {mobileOcrWarnings.length > 0 && (
+            <div className="scag-mobile-card" role="status">
+              <strong>Image processing notes</strong>
+              {mobileOcrWarnings.map((warning, index) => <p key={`${index}-${warning}`}>{warning}</p>)}
+            </div>
+          )}
+          <MobileOcrReviewScreen
+            schoolName={selectedSchoolYear?.school.name ?? "Selected school"}
+            sectionName={selectedSection.name}
+            initialRows={mobileOcrRows}
+            existingStudents={mobileOcrExistingStudents}
+            onCancel={() => setMobileOcrStep("capture")}
+            onConfirmImport={async (rowsToInsert) => {
+              if (!canManage) throw new Error("You do not have permission to import students.");
+              // Recheck immediately before writing so records added after the review
+              // opened are not silently duplicated by this import.
+              const latestExisting = await fetchExistingStudentNames(selectedSection.id);
+              const incomingNames = rowsToInsert.map((row) => row.studentName.trim());
+              const duplicates = incomingNames.filter((name) => latestExisting.has(name.toLowerCase()));
+              if (duplicates.length) {
+                throw new Error(`${duplicates.length} student name(s) now exist in this section. Reopen the review and remove or correct the duplicates.`);
+              }
+              const { error } = await db.from("school_students").insert(
+                rowsToInsert.map((row) => ({
+                  school_section_id: selectedSection.id,
+                  full_name: row.studentName.trim(),
+                  gown_size: String(row.gownSize),
+                })),
+              );
+              if (error) throw error;
+              await loadStudents(selectedSection.id, 1);
+              await loadSetup();
+              setMobileOcrStep(null);
+              setMobileOcrRows([]);
+              setMobileOcrWarnings([]);
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }

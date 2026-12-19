@@ -57,7 +57,17 @@ export function Table({headers,children,pageSize: initialPageSize=10}:{headers:s
     </div>
     <div className="ops-table-mobile-cards" aria-label="Records">
       {rows.length ? visibleRows.map((row, index) => {
-        const cells = isValidElement(row) ? Children.toArray((row.props as { children?: ReactNode }).children) : [];
+        const cells = isValidElement(row) ? Children.toArray((row.props as { children?: ReactNode }).children).map((cell) => {
+          // Table rows contain <td> elements. Reuse only their contents in the
+          // mobile card layout; rendering a <td> inside a <div> is invalid HTML.
+          if (isValidElement(cell) && typeof cell.type === "string" && cell.type.toLowerCase() === "td") {
+            return (cell.props as { children?: ReactNode }).children ?? "—";
+          }
+          if (isValidElement(cell) && typeof cell.type === "string" && cell.type.toLowerCase() === "th") {
+            return (cell.props as { children?: ReactNode }).children ?? "—";
+          }
+          return cell;
+        }) : [];
         return <article className="ops-table-mobile-card" key={isValidElement(row) ? String(row.key ?? index) : index}>
           {headers.map((header, cellIndex) => <div className={`ops-table-mobile-field${cellIndex === headers.length - 1 ? " ops-table-mobile-field--actions" : ""}`} key={`${header}-${cellIndex}`}>
             <span className="ops-table-mobile-label">{header}</span>

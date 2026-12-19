@@ -42,3 +42,24 @@ A payroll record is unique per employee per season. Advances and final payments 
 - Salary Advances provides the released-advance ledger and a direct Record Advance action. No pending or approval status is used.
 - No attendance, leave, or performance-management features are included.
 - Existing responsive card layouts and mobile-friendly action controls are retained.
+
+
+## Mobile PWA integration increment — 2026-12-19
+
+- Wired the More menu's Notification Preferences entry to open the existing top-bar Notification Center using the `scag:open-notifications` browser event.
+- The notification center refreshes its data when opened through this entry point.
+- Existing notification access and database policies remain unchanged.
+- Build verification is pending: this source-only ZIP does not include the project-root `tsconfig.json` (and does not include the full Vite project root), so `npm run build` cannot complete from this archive alone.
+
+
+## Mobile PWA release hardening — Increment 10
+
+- Hardened network-state tracking for browser resume, page restore, and visibility changes. The hook remains a browser connectivity hint only; API/database operations must still handle real request failures.
+- Improved PWA update prompt accessibility, touch target sizes, safe-area placement, and duplicate-click protection while an update is applying.
+- Improved install prompt handling for iPadOS desktop-style Safari user agents and made dismissal temporary (7 days) rather than permanent.
+- Added responsive styling for update prompts without changing desktop application navigation.
+- No offline write queue was introduced. SCAG continues to treat offline mode as read-only; financial, student, inventory, and administrative mutations require a successful online request.
+
+### Release verification still required
+
+The provided source archive contains the `src` folder and a `package.json` inside it, but does not contain the project root `index.html`, `tsconfig*.json`, Vite configuration, or the service-worker/manifest build configuration. Therefore a complete production build and real PWA install/update/offline test cannot be truthfully marked as passed from this archive alone. Restore these files from the full project root before running the release checklist.

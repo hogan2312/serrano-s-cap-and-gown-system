@@ -174,6 +174,18 @@ export default function ActivityLogsPage() {
             </tbody>
           </table>
         </div>
+        <div className="activity-mobile-list" aria-label="Activity timeline">
+          {loading ? Array.from({ length: 4 }, (_, index) => <div className="activity-mobile-card" key={`activity-mobile-skeleton-${index}`}><Skeleton width="45%" height={14} /><Skeleton width="75%" height={14} /><Skeleton width="55%" height={12} /></div>) : paginatedLogs.map((log) => (
+            <article className="activity-mobile-card" key={`mobile-${String(log.id)}`}>
+              <div className="activity-mobile-card__top"><span className="activity-action">{readable(log.action)}</span><time dateTime={log.occurred_at}>{new Date(log.occurred_at).toLocaleDateString()} · {new Date(log.occurred_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time></div>
+              <strong>{log.actor_id ? actors[log.actor_id] ?? "User" : "System"}</strong>
+              <span className="activity-mobile-card__module">{log.entity_type === "school_students" ? "Students" : readable(log.entity_type)}</span>
+              {studentChangeSummary(log) !== "—" && <p>{studentChangeSummary(log)}</p>}
+              {log.entity_id && <small className="activity-reference">Reference {shortReference(log.entity_id)}</small>}
+            </article>
+          ))}
+          {!loading && filteredLogs.length === 0 && <p className="activity-mobile-empty">No matching activities. Try changing your filters.</p>}
+        </div>
         <footer className="activity-table-footer"><span>Newest activities appear first</span></footer>
       </section>
       <TablePagination total={filteredLogs.length} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize} />

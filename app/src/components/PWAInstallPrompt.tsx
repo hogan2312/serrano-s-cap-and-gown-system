@@ -6,7 +6,17 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
-const DISMISS_KEY = "scag_install_prompt_dismissed_v1";
+const DISMISS_KEY = "scag_install_prompt_dismissed_until_v2";
+const DISMISS_DAYS = 7;
+
+function wasRecentlyDismissed(): boolean {
+  try {
+    const until = Number(window.localStorage.getItem(DISMISS_KEY) || 0);
+    return Number.isFinite(until) && until > Date.now();
+  } catch {
+    return false;
+  }
+}
 
 function isStandaloneMode(): boolean {
   if (typeof window === "undefined") return false;
@@ -18,7 +28,7 @@ function isStandaloneMode(): boolean {
 function isIosSafari(): boolean {
   if (typeof navigator === "undefined") return false;
   const ua = navigator.userAgent || "";
-  const isIos = /iPad|iPhone|iPod/.test(ua);
+  const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const isWebKit = /WebKit/.test(ua);
   const isCriOSOrFx = /CriOS|FxiOS|EdgiOS/.test(ua);
   return isIos && isWebKit && !isCriOSOrFx;
@@ -29,7 +39,7 @@ export default function PWAInstallPrompt() {
   const [showIosGuide, setShowIosGuide] = useState(false);
   const [dismissed, setDismissed] = useState<boolean>(() => {
     try {
-      return window.localStorage.getItem(DISMISS_KEY) === "1";
+      return wasRecentlyDismissed();
     } catch {
       return false;
     }
@@ -83,7 +93,7 @@ export default function PWAInstallPrompt() {
     setDismissed(true);
     setShowIosGuide(false);
     try {
-      window.localStorage.setItem(DISMISS_KEY, "1");
+      window.localStorage.setItem(DISMISS_KEY, String(Date.now() + DISMISS_DAYS * 24 * 60 * 60 * 1000));
     } catch {
       // ignore storage quota errors
     }
@@ -91,11 +101,14 @@ export default function PWAInstallPrompt() {
 
   async function handleInstall() {
     if (deferredPrompt) {
-      await deferredPrompt.prompt();
-      const choice = await deferredPrompt.userChoice;
-      setDeferredPrompt(null);
-      if (choice.outcome === "accepted") {
-        setInstalled(true);
+      try {
+        await deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice;
+        if (choice.outcome === "accepted") setInstalled(true);
+      } catch (error) {
+        console.error("[SCAG PWA] Install prompt failed:", error);
+      } finally {
+        setDeferredPrompt(null);
       }
       return;
     }
@@ -108,7 +121,7 @@ export default function PWAInstallPrompt() {
   if (!deferredPrompt && !showIosGuide) return null;
 
   return (
-    <div className="scg-install-banner" role="dialog" aria-label="Install Serrano's Cap and Gown">
+    <div className="scg-install-banner" role="region" aria-label="Install Serrano's Cap and Gown">
       <div className="scg-install-banner__inner">
         <img
           src={emblem}

@@ -1,0 +1,4 @@
+-- Historical migration placeholder.
+-- Black Cap inventory and color-aware uniqueness are already established.
+-- Both BLACK and WHITE caps are supported by subsequent migrations.
+-- No database changes are required here.

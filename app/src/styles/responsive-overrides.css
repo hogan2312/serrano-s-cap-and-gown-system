@@ -473,3 +473,92 @@ html, body, #root { overflow-x: clip; }
   .workspace-content .ops-table-section .data-table-summary { font-size:11px; }
   .workspace-content .ops-table-section .data-table-controls { display:flex; flex-wrap:wrap; justify-content:flex-end; }
 }
+
+/* Increment 07: mobile inventory overview and stock actions. */
+.scag-mobile-inventory-overview { display: none; }
+.scag-mobile-inventory-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin: 0 0 12px;
+}
+.scag-mobile-inventory-summary article {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid var(--scag-border, #e8e2ec);
+  border-radius: 13px;
+  background: var(--surface-bg, #fff);
+}
+.scag-mobile-inventory-summary span,
+.scag-mobile-inventory-actions span {
+  color: var(--text-muted, #766e7e);
+  font-size: 11px;
+}
+.scag-mobile-inventory-summary strong {
+  color: var(--scag-primary, #604579);
+  font-size: 23px;
+  line-height: 1.1;
+}
+.scag-mobile-inventory-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid var(--scag-border, #e8e2ec);
+  border-radius: 13px;
+  background: var(--surface-bg, #fff);
+}
+.scag-mobile-inventory-actions > div { display: grid; gap: 4px; min-width: 0; }
+.scag-mobile-inventory-actions button { flex: 0 0 auto; min-height: 42px; }
+.scag-mobile-inventory-note { margin: 8px 2px 14px; color: var(--text-muted, #766e7e); font-size: 11px; line-height: 1.45; }
+@media (max-width: 680px) {
+  .scag-mobile-inventory-overview { display: block; }
+  .inventory-page .inventory-heading { margin-bottom: 12px; }
+}
+@media (max-width: 360px) {
+  .scag-mobile-inventory-actions { align-items: stretch; flex-direction: column; }
+  .scag-mobile-inventory-actions button { width: 100%; }
+}
+
+
+/* Increment 08 — compact mobile Finance and Calendar experiences. */
+@media (max-width: 767px) {
+  .finance-page { gap: 14px; }
+  .finance-route-tabs { display: flex; gap: 7px; overflow-x: auto; max-width: 100%; padding: 3px 1px 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .finance-route-tabs::-webkit-scrollbar { display: none; }
+  .finance-route-tabs .finance-tab { flex: 0 0 auto; min-height: 42px; white-space: nowrap; }
+  .finance-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .finance-summary-card { min-width: 0; padding: 13px; }
+  .finance-summary-card strong { font-size: clamp(1rem, 4.5vw, 1.35rem); overflow-wrap: anywhere; }
+  .finance-overview-grid { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+  .finance-panel-heading { align-items: flex-start; flex-wrap: wrap; gap: 10px; }
+  .finance-panel-heading > button { width: 100%; min-height: 44px; }
+  .calendar-page .ops-tabs { display: flex; gap: 6px; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+  .calendar-page .ops-tabs::-webkit-scrollbar { display: none; }
+  .calendar-page .ops-tabs button { flex: 0 0 auto; white-space: nowrap; min-height: 42px; }
+  .calendar-toolbar { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
+  .calendar-toolbar > div:first-child { flex: 1 1 100%; }
+  .calendar-nav { width: 100%; display: grid; grid-template-columns: 1fr 44px 44px; }
+  .calendar-nav button { min-height: 42px; }
+  .calendar-grid { display: none; }
+  .calendar-mobile-agenda { display: grid; gap: 9px; margin-top: 12px; }
+  .calendar-mobile-agenda__heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .calendar-mobile-agenda__heading h3 { margin: 0; font-size: .98rem; }
+  .calendar-mobile-agenda__heading span { color: var(--text-muted, #756b80); font-size: .78rem; }
+  .calendar-mobile-agenda__item { display: grid; grid-template-columns: 48px minmax(0, 1fr) 16px; align-items: center; gap: 11px; width: 100%; min-height: 68px; padding: 10px; border: 1px solid var(--border-subtle, #e7e0ed); border-radius: 12px; background: var(--surface-bg, #fff); color: inherit; text-align: left; cursor: pointer; }
+  .calendar-mobile-agenda__date { display: grid; justify-items: center; gap: 1px; padding: 5px 3px; border-radius: 9px; background: var(--surface-muted, #f2eef7); color: var(--brand-primary, #68449a); }
+  .calendar-mobile-agenda__date strong { font-size: 1.1rem; line-height: 1.1; }
+  .calendar-mobile-agenda__date small { font-size: .7rem; font-weight: 700; text-transform: uppercase; }
+  .calendar-mobile-agenda__copy { display: grid; min-width: 0; gap: 4px; }
+  .calendar-mobile-agenda__copy strong { overflow-wrap: anywhere; font-size: .86rem; }
+  .calendar-mobile-agenda__copy small { color: var(--text-muted, #756b80); font-size: .74rem; overflow-wrap: anywhere; }
+  .calendar-mobile-agenda__arrow { color: var(--text-muted, #756b80); font-size: 1.4rem; }
+}
+@media (max-width: 420px) {
+  .finance-summary-grid { grid-template-columns: minmax(0, 1fr); }
+  .finance-summary-card small { font-size: .72rem; }
+}
+@media (min-width: 768px) { .calendar-mobile-agenda { display: none; } }

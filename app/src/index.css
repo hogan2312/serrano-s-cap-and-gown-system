@@ -13,3 +13,77 @@
 @import "./styles/responsive-overrides.css";
 @import "./styles/final-ux-overrides.css";
 @import "./styles/motion-and-responsive.css";
+
+/* School workspace replaces the directory view when a school is opened. */
+.schools-page.has-school-workspace > .page-heading,
+.schools-page.has-school-workspace > .schools-tabs,
+.schools-page.has-school-workspace > .schools-panel,
+.schools-page.has-school-workspace > .school-management-panel { display: none !important; }
+.scag-school-workspace { width: 100%; min-width: 0; padding: 4px 0 28px; }
+.scag-school-workspace__topbar { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; margin-bottom: 22px; }
+.scag-school-workspace__topbar h1 { margin: 4px 0; font-size: clamp(1.5rem, 4vw, 2rem); }
+.scag-school-workspace__topbar p:last-child { margin: 4px 0 0; color: var(--text-muted, #777); }
+.scag-school-workspace__tabs { display: flex; gap: 8px; overflow-x: auto; border-bottom: 1px solid var(--border, #e5e5e5); margin-bottom: 20px; padding-bottom: 8px; }
+.scag-school-workspace__tabs button { flex: 0 0 auto; border: 0; border-radius: 9px; padding: 11px 15px; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.scag-school-workspace__tabs button.is-active { background: #eee8ff; color: #6841a5; }
+.scag-school-workspace .scag-school-profile__list { max-width: 900px; }
+.scag-school-workspace__ocr { padding: 20px; border: 1px solid var(--border, #e5e5e5); border-radius: 14px; }
+.scag-school-workspace__ocr h2 { margin: 0 0 8px; }
+.scag-school-workspace__ocr p { max-width: 650px; line-height: 1.6; }
+.scag-school-workspace__ocr small { display: block; margin-top: 12px; color: var(--text-muted, #777); }
+@media (min-width: 768px) { .scag-school-workspace__topbar { flex-direction: row; align-items: flex-start; } }
+.school-management-panel:has(.schools-page.has-school-workspace) { padding-top: 0; }
+.school-management-panel:has(.schools-page.has-school-workspace) .school-management-intro { display: none !important; }
+
+/* School → section workspace: cards are the primary navigation on mobile. */
+.scag-school-section-card { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; margin: 10px 0; text-align: left; border: 1px solid var(--border, #e5e5e5); border-radius: 14px; background: var(--surface, #fff); color: inherit; cursor: pointer; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.scag-school-section-card:active { transform: scale(.985); }
+.scag-school-section-card > span:first-child { display: grid; gap: 5px; }
+.scag-school-section-card small { color: var(--text-muted, #777); }
+.scag-school-section-card > span:last-child { font-size: 1.5rem; color: #7650a8; }
+.scag-school-section-workspace__heading { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 18px; }
+.scag-school-section-workspace__heading > div { flex: 1 1 140px; min-width: 0; }
+.scag-school-section-workspace__heading h2, .scag-school-section-workspace__heading p { margin: 2px 0; }
+.scag-school-section-workspace__heading p { color: var(--text-muted, #777); font-size: .875rem; }
+
+/* Refined school workspace: clear context, section-first navigation, responsive cards. */
+.scag-school-workspace { max-width: 1120px; margin: 0 auto; padding: clamp(12px, 2.5vw, 28px) 0 40px; }
+.scag-school-workspace__topbar { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: clamp(16px, 3vw, 30px); padding: 0 0 24px; margin-bottom: 26px; border-bottom: 1px solid var(--border, #e7e2ec); }
+.scag-school-workspace__identity { min-width: 0; }
+.scag-school-workspace__eyebrows { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.scag-school-workspace__year { display: inline-flex; align-items: center; border-radius: 999px; padding: 5px 10px; background: #f1ebfa; color: #65418a; font-size: .75rem; font-weight: 700; pointer-events: none; user-select: none; }
+.scag-school-workspace__identity h1 { margin: 8px 0 4px; font-size: clamp(1.55rem, 3vw, 2.25rem); line-height: 1.15; }
+.scag-school-workspace__identity > p { margin: 0; color: var(--text-muted, #777); }
+.scag-school-workspace__meta { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
+.scag-school-workspace__meta span { border: 1px solid #e7deef; background: #fbf9fd; color: #5d4a70; border-radius: 999px; padding: 5px 9px; font-size: .72rem; font-weight: 600; }
+.scag-school-workspace__section-intro { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.scag-school-workspace__section-intro h2 { margin: 4px 0; font-size: 1.35rem; }
+.scag-school-workspace__section-intro p { margin: 0; color: var(--text-muted, #777); font-size: .88rem; }
+.scag-school-workspace__section-summary { display: flex; align-items: center; gap: 9px; margin-bottom: 18px; padding: 13px 16px; border: 1px solid #e9e2f0; border-radius: 13px; background: linear-gradient(110deg, #faf7fd, #fff); color: #6e6279; font-size: .82rem; }
+.scag-school-workspace__section-summary strong { color: #563477; font-size: 1.1rem; }
+.scag-school-workspace__section-summary i { width: 1px; height: 22px; background: #ddd2e8; margin: 0 10px; }
+.scag-school-workspace__section-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.scag-school-section-card { min-height: 122px; margin: 0; justify-content: flex-start; align-items: flex-start; gap: 13px; padding: 17px; border-color: var(--border, #e8e3ec); box-shadow: 0 2px 8px rgba(40, 20, 60, .035); text-align: left; }
+.scag-school-section-card:hover { transform: translateY(-2px); border-color: #bca5d4; box-shadow: 0 8px 22px rgba(70, 40, 100, .09); }
+.scag-school-section-card__icon { display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; border-radius: 11px; background: #f1eafb; color: #68428e; font-size: 1.1rem; }
+.scag-school-section-card__content { display: grid; gap: 5px; min-width: 0; flex: 1; }
+.scag-school-section-card__content strong { font-size: .98rem; overflow-wrap: anywhere; }
+.scag-school-section-card__content small { font-size: .78rem; }
+.scag-school-section-card__content em { margin-top: 7px; color: #714b99; font-size: .75rem; font-style: normal; font-weight: 700; }
+.scag-school-workspace__empty { display: grid; justify-items: center; gap: 9px; padding: 38px 18px; border: 1px dashed #d8cce4; border-radius: 16px; background: #fcfaff; text-align: center; }
+.scag-school-workspace__empty > span { color: #805aa4; font-size: 1.8rem; }
+.scag-school-workspace__empty p { max-width: 360px; margin: 0 0 8px; color: var(--text-muted, #777); font-size: .86rem; }
+@media (max-width: 640px) { .scag-school-workspace { padding-top: 4px; } .scag-school-workspace__topbar { grid-template-columns: 1fr; gap: 14px; padding-bottom: 18px; margin-bottom: 20px; } .scag-school-workspace__topbar > button { justify-self: start; } .scag-school-workspace__section-intro { align-items: flex-start; flex-direction: column; } .scag-school-workspace__section-intro > button { width: 100%; } .scag-school-workspace__section-grid { grid-template-columns: 1fr; gap: 10px; } .scag-school-section-card { min-height: 104px; } .scag-school-workspace__section-summary { flex-wrap: wrap; } }
+@media (prefers-reduced-motion: reduce) { .scag-school-section-card { transition: none; } }
+
+/* School section lifecycle actions */
+.scag-school-section-card-wrap { min-width: 0; display: grid; gap: 8px; }
+.scag-school-section-card-wrap .scag-school-section-card { margin: 0; }
+.scag-school-section-card__actions { display: flex; justify-content: flex-end; gap: 8px; padding: 0 2px; }
+.scag-school-section-card__actions .ui-button { min-height: 34px; padding: 6px 12px; font-size: .78rem; }
+.scag-school-archived-sections { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border, #e8e3ec); }
+.scag-school-archived-sections h3 { margin: 0 0 10px; font-size: .9rem; }
+.scag-school-archived-section { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; margin-top: 8px; border: 1px dashed var(--border, #d8d0df); border-radius: 12px; background: var(--surface-muted, #faf8fc); }
+.scag-school-archived-section > span { display: grid; gap: 3px; min-width: 0; }
+.scag-school-archived-section small { color: var(--text-muted, #777); font-size: .75rem; }
+@media (max-width: 640px) { .scag-school-section-card__actions { justify-content: stretch; } .scag-school-section-card__actions .ui-button { flex: 1; } }
