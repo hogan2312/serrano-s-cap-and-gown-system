@@ -690,11 +690,21 @@ export default function AcademicYearsSchoolsPage() {
       onConfirm: async () => {
         setBusy(true);
         try {
-          const { data: userData, error: userError } = await client.auth.getUser();
-          if (userError) throw userError;
-          const { error } = await client.from("school_sections").update({ archived_at: restore ? null : new Date().toISOString(), archived_by: restore ? null : (userData.user?.id ?? null) }).eq("id", section.id);
+          if (!workspaceSchool?.id) throw new Error("The selected school context is missing. Reopen the school and try again.");
+          const { data: authData, error: authError } = await client.auth.getUser();
+          if (authError) throw authError;
+          const { data: updatedSection, error } = await client
+            .from("school_sections")
+            .update({
+              archived_at: restore ? null : new Date().toISOString(),
+              archived_by: restore ? null : (authData.user?.id ?? null),
+            })
+            .eq("id", section.id)
+            .select("id,school_year_id,name,archived_at")
+            .maybeSingle();
           if (error) throw error;
-          const { data, error: loadError } = await client.from("school_sections").select("id,school_year_id,name,archived_at").eq("school_year_id", workspaceSchool?.id ?? "").order("name");
+          if (!updatedSection) throw new Error("No section was updated. Check that your account has permission to manage sections and that the section still exists.");
+          const { data, error: loadError } = await client.from("school_sections").select("id,school_year_id,name,archived_at").eq("school_year_id", workspaceSchool.id).order("name");
           if (loadError) throw loadError;
           setWorkspaceSections((data ?? []) as SchoolSection[]);
           notify(`Section ${restore ? "restored" : "archived"}.`);
@@ -772,17 +782,19 @@ export default function AcademicYearsSchoolsPage() {
       onConfirm: async () => {
         setBusy(true);
         try {
-          const { data: userData, error: userError } =
-            await client.auth.getUser();
-          if (userError) throw userError;
-          const { error } = await client
+          const { data: authData, error: authError } = await client.auth.getUser();
+          if (authError) throw authError;
+          const { data: updatedSection, error } = await client
             .from("school_sections")
             .update({
               archived_at: restore ? null : new Date().toISOString(),
-              archived_by: restore ? null : (userData.user?.id ?? null),
+              archived_by: restore ? null : (authData.user?.id ?? null),
             })
-            .eq("id", section.id);
+            .eq("id", section.id)
+            .select("id")
+            .maybeSingle();
           if (error) throw error;
+          if (!updatedSection) throw new Error("No section was updated. Check that your account has permission to manage sections and that the section still exists.");
           if (sectionsModalSchool) await loadSections(sectionsModalSchool.id);
           notify(`Section ${restore ? "restored" : "archived"}.`);
         } catch (error) {

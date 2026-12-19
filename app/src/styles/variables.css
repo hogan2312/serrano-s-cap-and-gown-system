@@ -5,18 +5,18 @@
   color-scheme: light;
 
   /* Brand and semantic colors */
-  --color-primary: #49345f;
-  --color-primary-hover: #5b4770;
-  --color-primary-soft: #eee8f3;
+  --color-primary: #67358c;
+  --color-primary-hover: #512a70;
+  --color-primary-soft: #f1ecf5;
   --color-accent: #c5a45d;
   --color-accent-soft: #fbf5df;
-  --color-background: #f5f2f7;
+  --color-background: #faf9fc;
   --color-surface: #ffffff;
-  --color-surface-muted: #f8f6fa;
+  --color-surface-muted: #f4f1f7;
   --color-text: #332d39;
   --color-muted: #817989;
   --color-border: #e8e2ec;
-  --color-focus: #806a96;
+  --color-focus: #8b68a5;
   --color-success: #15803d;
   --color-success-soft: #dcfce7;
   --color-warning: #a16207;

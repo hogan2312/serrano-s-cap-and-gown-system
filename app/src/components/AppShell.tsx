@@ -48,6 +48,7 @@ import { AppTopBar } from "./layout/AppTopBar";
 import { MobileBottomNav, pageToMobileTab } from "./layout/MobileBottomNav";
 import { MobileMoreMenu } from "./layout/MobileMoreMenu";
 import { ToastProvider } from "./ui/ToastProvider";
+import { PageSkeleton } from "./ui/AsyncState";
 import { usePermissions } from "../hooks/usePermissions";
 import { navigation, type Page } from "../types/navigation";
 
@@ -214,12 +215,10 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
                 are read-only until your connection returns.
               </div>
             )}
-            <div className="workspace-content" key={page}>
+            <div className="workspace-content" key={location.pathname}>
               <Suspense
                 fallback={
-                  <div className="loading-screen" role="status">
-                    Loading page…
-                  </div>
+                  <PageSkeleton variant={page === "calendar" ? "calendar" : page === "schools" || page === "inventory" ? "cards" : "table"} label={`Loading ${page.replace(/-/g, " ")}`} />
                 }
               >
                 {renderPage()}

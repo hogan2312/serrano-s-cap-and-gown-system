@@ -20,24 +20,80 @@ function shortReference(value: string | null) {
   return `#${value.replaceAll("-", "").slice(0, 8).toUpperCase()}`;
 }
 
-function studentChangeSummary(log: ActivityLog) {
-  if (log.entity_type !== "school_students") return "—";
+const HIDDEN_AUDIT_KEYS = /password|token|secret|credential|hash|salt|otp|private.?key/i;
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function displayValue(value: unknown, actorNames: Record<string, string> = {}): string {
+  if (value === null || value === undefined || value === "") return "Empty";
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "string") {
+    if (UUID_PATTERN.test(value)) return actorNames[value] || `Linked record #${value.replaceAll("-", "").slice(0, 8).toUpperCase()}`;
+    // Render audit timestamps in a compact, human-readable local format.
+    if (/^(?:\\d{4}-\\d{2}-\\d{2})T/.test(value)) {
+      const date = new Date(value);
+      if (!Number.isNaN(date.getTime())) return date.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+    }
+    return value;
+  }
+  if (typeof value === "object") {
+    try { return JSON.stringify(value); } catch { return "Updated value"; }
+  }
+  return String(value);
+}
+
+function fieldLabel(key: string) {
+  return readable(key);
+}
+
+function getChanges(log: ActivityLog, actorNames: Record<string, string> = {}) {
   const before = log.before_data ?? {};
   const after = log.after_data ?? {};
-  const beforeName = typeof before.full_name === "string" ? before.full_name : "";
-  const afterName = typeof after.full_name === "string" ? after.full_name : "";
-  const beforeSize = typeof before.gown_size === "string" ? before.gown_size : "";
-  const afterSize = typeof after.gown_size === "string" ? after.gown_size : "";
+  const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])]
+    .filter((key) => !HIDDEN_AUDIT_KEYS.test(key))
+    .sort();
+
   if (log.action === "insert") {
-    return [afterName, afterSize ? `Gown size ${afterSize}` : ""].filter(Boolean).join(" · ") || "Student added";
+    return keys.filter((key) => key in after).map((key) => ({ key, label: fieldLabel(key), from: "Not set", to: displayValue(after[key], actorNames), kind: "added" as const }));
   }
-  if (log.action === "archive") return afterName || beforeName ? `${afterName || beforeName} archived` : "Student archived";
-  if (log.action === "restore") return afterName || beforeName ? `${afterName || beforeName} restored` : "Student restored";
-  const changes: string[] = [];
-  if (beforeSize && afterSize && beforeSize !== afterSize) changes.push(`Gown size ${beforeSize} → ${afterSize}`);
-  if (beforeName && afterName && beforeName !== afterName) changes.push(`Name ${beforeName} → ${afterName}`);
-  return changes.join(" · ") || (afterName || beforeName || "Student record updated");
+  if (log.action === "delete") {
+    return keys.filter((key) => key in before).map((key) => ({ key, label: fieldLabel(key), from: displayValue(before[key], actorNames), to: "Removed", kind: "removed" as const }));
+  }
+  return keys.filter((key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]))
+    .map((key) => ({ key, label: fieldLabel(key), from: displayValue(before[key]), to: displayValue(after[key], actorNames), kind: "changed" as const }));
 }
+
+function activitySummary(log: ActivityLog, actorNames: Record<string, string> = {}) {
+  const changes = getChanges(log, actorNames);
+  if (changes.length) return changes.slice(0, 2).map((change) => `${change.label}: ${change.from} → ${change.to}`).join(" · ");
+  if (log.action === "insert") return "New record created";
+  if (log.action === "delete") return "Record deleted";
+  if (log.action === "archive") return "Record archived";
+  if (log.action === "restore") return "Record restored";
+  return "Action recorded; no field-level details were stored.";
+}
+
+function ChangeDetails({ log, actorNames }: { log: ActivityLog; actorNames: Record<string, string> }) {
+  const changes = getChanges(log, actorNames);
+  const hasSnapshot = Boolean(log.before_data || log.after_data);
+  if (!hasSnapshot || changes.length === 0) {
+    return <p className="activity-no-diff">{activitySummary(log, actorNames)}</p>;
+  }
+  return (
+    <details className="activity-change-details">
+      <summary><span>{changes.length} {changes.length === 1 ? "change" : "changes"}</span><span className="activity-details-hint">View exact changes</span></summary>
+      <div className="activity-change-list">
+        {changes.map((change) => (
+          <div className={`activity-change-row activity-change-row--${change.kind}`} key={change.key}>
+            <strong>{change.label}</strong>
+            <div><span className="activity-change-from">{change.from}</span><span className="activity-change-arrow">→</span><span className="activity-change-to">{change.to}</span></div>
+          </div>
+        ))}
+      </div>
+    </details>
+  );
+}
+
 
 export default function ActivityLogsPage() {
   const activityQuery = useQuery({
@@ -87,7 +143,7 @@ export default function ActivityLogsPage() {
     const actorName = log.actor_id ? actors[log.actor_id] ?? "User" : "System";
     return {
       log,
-      searchable: [actorName, log.action, log.entity_type, log.entity_id ?? "", studentChangeSummary(log)].join(" ").toLocaleLowerCase(),
+      searchable: [actorName, log.action, log.entity_type, log.entity_id ?? "", activitySummary(log, actors)].join(" ").toLocaleLowerCase(),
     };
   }), [logs, actors]);
 
@@ -130,7 +186,7 @@ export default function ActivityLogsPage() {
 
       {errorMessage && <ErrorState message={errorMessage} onRetry={() => void activityQuery.refetch()} retrying={activityQuery.isFetching} />}
 
-      <section className="activity-filter-panel" aria-label="Activity filters">
+      <section className="activity-filter-panel scag-component-pop-in" aria-label="Activity filters">
         <div className="activity-search-wrap">
           <label htmlFor="activity-search">Search activity</label>
           <input id="activity-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name, action, module or reference…" />
@@ -156,10 +212,10 @@ export default function ActivityLogsPage() {
         <button type="button" className="activity-clear" onClick={clearFilters}>Clear filters</button>
       </section>
 
-      <section className="activity-table-card" aria-label="Activity records">
+      <section className="activity-table-card activity-log-card scag-component-pop-in" aria-label="Activity records">
         <div className="activity-table-scroll">
           <table className="activity-table">
-            <thead><tr><th>Date &amp; time</th><th>User</th><th>Activity</th><th>Module</th><th>Details</th><th>Reference</th></tr></thead>
+            <thead><tr><th>Date &amp; time</th><th>User</th><th>Activity</th><th>Module</th><th>Change summary</th><th>Reference</th></tr></thead>
             <tbody>
               {loading ? Array.from({ length: 7 }, (_, row) => <tr key={`activity-skeleton-${row}`} aria-hidden="true">{Array.from({ length: 6 }, (_, col) => <td key={col}><Skeleton width={col === 2 ? "78%" : "55%"} height={13} /></td>)}</tr>) : filteredLogs.length === 0 ? <tr><td colSpan={6} className="activity-empty">No matching activities. Try changing your filters.</td></tr> : paginatedLogs.map((log) => (
                 <tr key={String(log.id)}>
@@ -167,7 +223,7 @@ export default function ActivityLogsPage() {
                   <td><span className="activity-user">{log.actor_id ? actors[log.actor_id] ?? "User" : "System"}</span></td>
                   <td><span className="activity-action">{readable(log.action)}</span></td>
                   <td><span className="activity-module">{log.entity_type === "school_students" ? "Students" : readable(log.entity_type)}</span></td>
-                  <td><span className="activity-details">{studentChangeSummary(log)}</span></td>
+                  <td><ChangeDetails log={log} actorNames={actors} /></td>
                   <td><span className="activity-reference" title={log.entity_id ?? "No linked record"}>{shortReference(log.entity_id)}</span></td>
                 </tr>
               ))}
@@ -180,7 +236,7 @@ export default function ActivityLogsPage() {
               <div className="activity-mobile-card__top"><span className="activity-action">{readable(log.action)}</span><time dateTime={log.occurred_at}>{new Date(log.occurred_at).toLocaleDateString()} · {new Date(log.occurred_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time></div>
               <strong>{log.actor_id ? actors[log.actor_id] ?? "User" : "System"}</strong>
               <span className="activity-mobile-card__module">{log.entity_type === "school_students" ? "Students" : readable(log.entity_type)}</span>
-              {studentChangeSummary(log) !== "—" && <p>{studentChangeSummary(log)}</p>}
+              <ChangeDetails log={log} actorNames={actors} />
               {log.entity_id && <small className="activity-reference">Reference {shortReference(log.entity_id)}</small>}
             </article>
           ))}

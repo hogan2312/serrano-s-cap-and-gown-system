@@ -24,7 +24,15 @@ const SetupScreen = lazy(() =>
 );
 
 function AuthLoading() {
-  return <main className="loading-screen" role="status">Loading…</main>;
+  return (
+    <main className="scag-auth-loading" role="status" aria-label="Loading SCAG">
+      <div className="scag-auth-loading__brand" aria-hidden="true" />
+      <div className="scag-auth-loading__line scag-auth-loading__line--title" />
+      <div className="scag-auth-loading__line" />
+      <div className="scag-auth-loading__line scag-auth-loading__line--short" />
+      <div className="scag-auth-loading__card" />
+    </main>
+  );
 }
 
 
@@ -188,7 +196,7 @@ export default function App() {
   }
 
   if (!hasSupabaseConfiguration) return <Suspense fallback={<AuthLoading />}><SetupScreen /></Suspense>;
-  if (loading) return <main className="loading-screen">Loading Serrano’s Cap and Gown…</main>;
+  if (loading) return <AuthLoading />;
 
   if (authView === "reset-password") {
     return <Suspense fallback={<AuthLoading />}><ResetPasswordPage onComplete={finishPasswordReset} /></Suspense>;

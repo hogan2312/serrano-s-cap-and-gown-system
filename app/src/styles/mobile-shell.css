@@ -440,3 +440,23 @@
 .scag-mobile-school-card__identity { gap:3px; }
 .scag-mobile-school-card__identity strong { font-size:.9rem; }
 .scag-mobile-school-card__identity small { font-size:.73rem; }
+
+/* More page: animate each navigation group and row, not the page shell. */
+.scag-mobile-more-page .scag-pop-item {
+  opacity: 0;
+  animation: scag-more-pop-in 480ms cubic-bezier(.2,.8,.2,1) both;
+  animation-delay: calc(var(--pop-index, 0) * 55ms);
+}
+.scag-mobile-more-page .scag-mobile-more-row:nth-of-type(1) { animation-delay: 90ms; }
+.scag-mobile-more-page .scag-mobile-more-row:nth-of-type(2) { animation-delay: 145ms; }
+.scag-mobile-more-page .scag-mobile-more-row:nth-of-type(3) { animation-delay: 200ms; }
+.scag-mobile-more-page .scag-mobile-more-row:nth-of-type(4) { animation-delay: 255ms; }
+.scag-mobile-more-page .scag-mobile-more-row:nth-of-type(5) { animation-delay: 310ms; }
+@keyframes scag-more-pop-in {
+  from { opacity: 0; transform: translateY(9px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scag-mobile-more-page .scag-pop-item { opacity: 1; animation: none; }
+  .finance-donut--animated { animation: none; }
+}

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { Button } from "../../components/ui/Button";
+import { AnimatedCounter } from "../../components/ui/AnimatedCounter";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { Input } from "../../components/ui/Input";
 import { Modal } from "../../components/ui/Modal";
@@ -196,10 +197,10 @@ export function PayrollPage({ initialTab = "payroll" }: { initialTab?: PayrollTa
     <PageHead title={pageHeading.title} subtitle={pageHeading.subtitle} action={academicYearFilter || pageActions} />
     {(error || dataError) && <div className="finance-error" role="alert">{error || dataError}</div>}
     {activeTab === "payroll" && <div className="finance-summary-grid payroll-summary-grid">
-      <article className="finance-summary-card"><span>Expected Payroll</span><strong>{money(totalGross)}</strong><small>Total gross salary recorded</small></article>
-      <article className="finance-summary-card"><span>Advances Released</span><strong>{money(totalAdvances)}</strong><small>Automatically deducted from salary</small></article>
-      <article className="finance-summary-card"><span>Total Paid</span><strong>{money(totalPaid)}</strong><small>Includes advances and final settlements</small></article>
-      <article className="finance-summary-card"><span>Remaining Payable</span><strong>{money(totalRemaining)}</strong><small>Outstanding employee balances</small></article>
+      <article className="finance-summary-card"><span>Expected Payroll</span><strong><AnimatedCounter value={totalGross} prefix="₱" decimals={2} /></strong><small>Total gross salary recorded</small></article>
+      <article className="finance-summary-card"><span>Advances Released</span><strong><AnimatedCounter value={totalAdvances} prefix="₱" decimals={2} /></strong><small>Automatically deducted from salary</small></article>
+      <article className="finance-summary-card"><span>Total Paid</span><strong><AnimatedCounter value={totalPaid} prefix="₱" decimals={2} /></strong><small>Includes advances and final settlements</small></article>
+      <article className="finance-summary-card"><span>Remaining Payable</span><strong><AnimatedCounter value={totalRemaining} prefix="₱" decimals={2} /></strong><small>Outstanding employee balances</small></article>
     </div>}
 
     {activeTab === "payroll" && <section className="finance-panel payroll-panel"><div className="finance-panel-heading"><div><h2>Payroll settlements</h2><p>Gross salary is settled after graduation. Advances and final payments both count toward the amount already paid.</p></div></div>

@@ -69,15 +69,15 @@ export function MobileMoreMenu({
 
   return (
     <>
-      <section className="scag-mobile-more-page" aria-label="More navigation">
-        <div className="scag-mobile-more-page__intro">
+      <section className="scag-mobile-more-page scag-component-pop-in" aria-label="More navigation">
+        <div className="scag-mobile-more-page__intro scag-pop-item" style={{ "--pop-index": 0 } as React.CSSProperties}>
           <span className="scag-mobile-more-page__eyebrow">SCAG WORKSPACE</span>
           <h2>More</h2>
           <p>Tools, administration and account settings.</p>
           {(userDisplayName || userRoleLabel) && <small>{[userDisplayName, userRoleLabel].filter(Boolean).join(" · ")}</small>}
         </div>
           {canReadOperations && (
-            <section className="scag-mobile-more-group" aria-label="Operations">
+            <section className="scag-mobile-more-group scag-pop-item" aria-label="Operations" style={{ "--pop-index": 1 } as React.CSSProperties}>
               <div style={{ fontSize: "0.72rem", fontWeight: 700, opacity: 0.7, marginBottom: "6px" }}>
                 OPERATIONS
               </div>
@@ -97,7 +97,7 @@ export function MobileMoreMenu({
           )}
 
           {hasAnyAdminItem && (
-            <section className="scag-mobile-more-group" aria-label="Administration">
+            <section className="scag-mobile-more-group scag-pop-item" aria-label="Administration" style={{ "--pop-index": 2 } as React.CSSProperties}>
               <div style={{ fontSize: "0.72rem", fontWeight: 700, opacity: 0.7, marginBottom: "6px" }}>
                 ADMINISTRATION
               </div>
@@ -152,7 +152,7 @@ export function MobileMoreMenu({
             </section>
           )}
 
-          <section className="scag-mobile-more-group" aria-label="Account">
+          <section className="scag-mobile-more-group scag-pop-item" aria-label="Account" style={{ "--pop-index": 3 } as React.CSSProperties}>
             <div style={{ fontSize: "0.72rem", fontWeight: 700, opacity: 0.7, marginBottom: "6px" }}>
               ACCOUNT
             </div>
@@ -215,7 +215,7 @@ function MenuRow({
     <button
       type="button"
       onClick={onClick}
-      className="scag-mobile-more-row"
+      className="scag-mobile-more-row scag-pop-item" style={{ "--pop-index": 4 } as React.CSSProperties}
     >
       <div>
         <div className="scag-mobile-more-row__title">{label}</div>
