@@ -1,9 +1,25 @@
 {
-  "name": "Serrano’s Cap and Gown Management System",
+  "name": "Serrano's Cap & Gown Management",
   "short_name": "SCAG",
+  "description": "Serrano's Cap & Gown Management System",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#f7f5fa",
-  "theme_color": "#292044",
-  "icons": []
+  "theme_color": "#281542",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
