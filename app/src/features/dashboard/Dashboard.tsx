@@ -77,16 +77,12 @@ export function Dashboard() {
   const todayKey = localDateKey(now);
   const todaysEvents = data.events.filter((event) => event.event_date === todayKey);
   const upcomingEvents = data.events.filter((event) => event.event_date > todayKey);
-  const metrics = [
-    { label: "Registered schools", value: canOperate ? number(data.schools) : "Restricted", hint: canOperate ? `${number(data.students)} active students` : "Operations access required", to: "/schools" },
-    { label: "Available inventory", value: canOperate ? number(data.available) : "Restricted", hint: canOperate ? `${number(data.rented)} sets currently rented` : "Operations access required", to: "/inventory" },
-    { label: "School balances due", value: canFinance ? money(data.due) : "Restricted", hint: canFinance ? `${money(data.paid)} collected of ${money(data.billed)}` : "Finance access required", to: "/finance" },
-  ];
+  const canAdminister = hasPermission("system.manage_users") || hasPermission("system.manage_configuration");
   const shortcuts = [
     { label: "Record payment", description: "Log incoming collections", to: "/finance/payments", icon: "₱", allowed: canFinance },
     { label: "Record expense", description: "Track business spending", to: "/finance/expenses", icon: "↗", allowed: canFinance },
     { label: "Open calendar", description: "View today's and upcoming events", to: "/calendar", icon: "▦", allowed: canOperate },
-    { label: "Salary advances", description: "Record released employee advances", to: "/salary-advances", icon: "＋", allowed: canFinance },
+    { label: "Salary advances", description: "Record released employee advances", to: "/salary-advances", icon: "＋", allowed: canAdminister },
   ].filter((item) => item.allowed);
 
   const renderEvents = (events: DashboardData["events"], empty: string) => events.length ? <ul className="dashboard-list">{events.map((event) => <li key={event.id}><span className="dashboard-date">{new Date(`${event.event_date}T12:00:00`).toLocaleDateString("en-PH", { month: "short", day: "numeric" })}</span><div><strong>{event.title}</strong><small>{new Date(`${event.event_date}T12:00:00`).toLocaleDateString("en-PH", { weekday: "long", year: "numeric" })}</small></div></li>)}</ul> : <div className="empty-state">{empty}</div>;
@@ -144,15 +140,6 @@ export function Dashboard() {
         <div className="dashboard-section-heading"><div><span className="eyebrow">QUICK ACTIONS</span><h2>Where would you like to go?</h2></div></div>
         <div className="dashboard-shortcut-grid">{shortcuts.map((item) => <Link className="dashboard-shortcut" to={item.to} key={item.to}><span className="dashboard-shortcut__icon" aria-hidden="true">{item.icon}</span><span className="dashboard-shortcut__text"><strong>{item.label}</strong><small>{item.description}</small></span><span className="dashboard-shortcut__arrow" aria-hidden="true">↗</span></Link>)}</div>
       </section>
-      <section className="dashboard-metrics-section" aria-label="Business metrics">
-        <div className="dashboard-section-heading"><div><span className="eyebrow">AT A GLANCE</span><h2>Business snapshot</h2></div></div>
-        <div className="metric-grid dashboard-metric-grid">{metrics.map((metric, index) => <Link className={`metric-card dashboard-metric dashboard-metric--${index + 1}`} to={metric.to} key={metric.label}><p>{metric.label}</p><strong>{loading ? "—" : metric.value}</strong><span>{metric.hint}</span></Link>)}</div>
-      </section>
-      <section className="dashboard-finance-strip" aria-label="Financial summary">
-        <div><span>Total rental charges</span><strong>{loading ? "—" : canFinance ? money(data.billed) : "Restricted"}</strong></div>
-        <div><span>Payments received</span><strong>{loading ? "—" : canFinance ? money(data.paid) : "Restricted"}</strong></div>
-        <div><span>Still outstanding</span><strong>{loading ? "—" : canFinance ? money(data.due) : "Restricted"}</strong></div>
-      </section>
       <section className="content-grid dashboard-lower-grid dashboard-calendar-grid">
         <article className="panel dashboard-feed-panel"><div className="panel-heading"><div><span className="eyebrow">ON THE CALENDAR</span><h2>Today’s events</h2></div><Link to="/calendar">View calendar ↗</Link></div>
           {loading ? <LoadingState label="Loading today's events…" rows={2} /> : !canOperate ? <div className="empty-state">Operations access is required to view calendar activities.</div> : renderEvents(todaysEvents, "No events scheduled for today.")}
@@ -161,6 +148,21 @@ export function Dashboard() {
           {loading ? <LoadingState label="Loading upcoming activities…" rows={2} /> : !canOperate ? <div className="empty-state">Operations access is required to view calendar activities.</div> : renderEvents(upcomingEvents.slice(0, 6), "No upcoming activities scheduled.")}
         </article>
       </section>
+      {canAudit && (
+        <section className="panel dashboard-feed-panel dashboard-activity-panel" aria-label="Recent activity">
+          <div className="panel-heading"><div><span className="eyebrow">SYSTEM HISTORY</span><h2>Recent activity</h2></div><Link to="/activity">View activity log ↗</Link></div>
+          {loading ? <LoadingState label="Loading recent activity…" rows={2} /> : data.activity.length === 0 ? <div className="empty-state">No recent activity recorded.</div> : (
+            <ul className="dashboard-list">
+              {data.activity.map((item) => (
+                <li key={item.id}>
+                  <span className="dashboard-date">{relativeTime(item.occurred_at)}</span>
+                  <div><strong>{item.action.replaceAll("_", " ")}</strong><small>{item.entity_type.replaceAll("_", " ")}</small></div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
     </div>
     </>
   );

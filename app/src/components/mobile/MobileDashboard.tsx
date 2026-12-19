@@ -100,27 +100,7 @@ export function MobileDashboard({
         )}
       </header>
 
-      <section aria-label="Overview">
-        <div style={{ fontSize: "0.8rem", fontWeight: 700, marginBottom: 8, opacity: 0.8 }}>
-          {canReadFinance ? "BUSINESS OVERVIEW" : "OPERATIONS OVERVIEW"}
-        </div>
 
-        {canReadFinance ? (
-          <div className="scag-mobile-kpi-grid">
-            <KpiCard label="Expected Revenue" value={metrics.expectedRevenue ?? "—"} />
-            <KpiCard label="Collected" value={metrics.collectedPayments ?? "—"} />
-            <KpiCard label="Receivables" value={metrics.outstandingReceivables ?? "—"} />
-            {metrics.expenses !== undefined && <KpiCard label="Expenses" value={metrics.expenses} />}
-          </div>
-        ) : (
-          <div className="scag-mobile-kpi-grid">
-            <KpiCard label="Schools" value={String(metrics.registeredSchools ?? 0)} />
-            <KpiCard label="Students" value={String(metrics.registeredStudents ?? 0)} />
-            <KpiCard label="Upcoming Events" value={String(metrics.upcomingEventsCount ?? 0)} />
-            <KpiCard label="Available Inventory" value={String(metrics.availableInventory ?? 0)} />
-          </div>
-        )}
-      </section>
 
       <section aria-label="Quick actions">
         <div style={{ fontSize: "0.8rem", fontWeight: 700, marginBottom: 8, opacity: 0.8 }}>

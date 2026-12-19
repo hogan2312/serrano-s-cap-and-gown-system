@@ -877,3 +877,23 @@
 @media (max-width: 760px) {
   .app-brand__mark { width: 35px !important; height: 35px !important; flex-basis: 35px !important; }
 }
+
+/* Students: compact action row in the mobile card presentation. */
+@media (max-width: 680px) {
+  .workspace-content .data-table-mobile-field--actions .students-row-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .workspace-content .data-table-mobile-field--actions .students-row-actions-mobile {
+    display: inline-flex;
+  }
+  .workspace-content .data-table-mobile-field--actions .students-row-actions-desktop {
+    display: none;
+  }
+  .workspace-content .data-table-mobile-field--actions .students-row-menu-trigger {
+    min-width: 42px;
+    min-height: 42px;
+  }
+}

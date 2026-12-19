@@ -11,6 +11,7 @@ import { Input } from "../../components/ui/Input";
 import { Modal } from "../../components/ui/Modal";
 import { Select } from "../../components/ui/Select";
 import { TablePagination } from "../../components/ui/TablePagination";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { Skeleton } from "../../components/ui/Skeleton";
 import { queryKeys } from "../../lib/query/queryKeys";
 type ItemType = "gown" | "cap";
@@ -30,6 +31,7 @@ type InventoryItem = {
 type ModalKind = "stock" | "adjust" | "condition" | null;
 type Notice = { kind: "success" | "error"; text: string } | null;
 type CategoryFilter = "all" | "gown" | "cap";
+type PendingConfirmation = "adjust" | "condition" | null;
 
 const itemLabel = (item: InventoryItem) =>
   item.item_type === "cap"
@@ -92,6 +94,7 @@ export default function InventoryPage() {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
   const [modal, setModal] = useState<ModalKind>(null);
+  const [pendingConfirmation, setPendingConfirmation] = useState<PendingConfirmation>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
@@ -102,6 +105,7 @@ export default function InventoryPage() {
     "all",
   );
   const [sizeSearch, setSizeSearch] = useState("");
+  const [itemSearch, setItemSearch] = useState("");
   const [itemType, setItemType] = useState<ItemType>("gown");
   const [gownSize, setGownSize] = useState("");
   const [classification, setClassification] = useState("NEW");
@@ -154,9 +158,17 @@ export default function InventoryPage() {
           if (item.item_type !== "gown") return false;
           if (!String(item.gown_size ?? "").includes(sizeSearch.trim())) return false;
         }
+        if (itemSearch.trim()) {
+          const term = itemSearch.trim().toLocaleLowerCase();
+          const searchable = [itemLabel(item), itemDetails(item), item.item_type, item.gown_color, item.gown_size, item.classification]
+            .filter(Boolean)
+            .join(" ")
+            .toLocaleLowerCase();
+          if (!searchable.includes(term)) return false;
+        }
         return true;
       }),
-    [items, categoryFilter, classificationFilter, colorFilter, sizeSearch, activeTab],
+    [items, categoryFilter, classificationFilter, colorFilter, sizeSearch, itemSearch, activeTab],
   );
   const paginatedItems = visibleItems.slice(
     (page - 1) * pageSize,
@@ -164,7 +176,7 @@ export default function InventoryPage() {
   );
   useEffect(
     () => setPage(1),
-    [categoryFilter, classificationFilter, colorFilter, sizeSearch],
+    [categoryFilter, classificationFilter, colorFilter, sizeSearch, itemSearch, activeTab],
   );
   const selected = items.find((i) => i.id === selectedItem);
   const inventorySummary = useMemo(() => {
@@ -190,6 +202,7 @@ export default function InventoryPage() {
 
   function resetModal() {
     setModal(null);
+    setPendingConfirmation(null);
     setGownSize("");
     setClassification("NEW");
     setGownColor("BLACK");
@@ -261,27 +274,60 @@ export default function InventoryPage() {
     }, "Stock addition recorded.");
   }
 
-  async function saveAdjustment(event: FormEvent<HTMLFormElement>) {
+  function saveAdjustment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    await submit(async () => {
-      const { error } = await client.rpc("inventory_adjust_stock", {
-        p_item_id: selectedItem,
-        p_quantity_delta: Number(delta),
-        p_remarks: remarks,
-      });
-      if (error) throw error;
-    }, "Physical stock adjustment recorded.");
+    const adjustment = Number(delta);
+    if (!selectedItem) {
+      setNotice({ kind: "error", text: "Select an inventory item first." });
+      return;
+    }
+    if (!Number.isInteger(adjustment) || adjustment === 0) {
+      setNotice({ kind: "error", text: "Enter a non-zero whole-number adjustment." });
+      return;
+    }
+    if (!remarks.trim()) {
+      setNotice({ kind: "error", text: "Provide a reason for the stock adjustment." });
+      return;
+    }
+    setPendingConfirmation("adjust");
   }
 
-  async function saveCondition(event: FormEvent<HTMLFormElement>) {
+  function saveCondition(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const requestedQuantity = Number(quantity);
+    if (!selectedItem || !Number.isInteger(requestedQuantity) || requestedQuantity < 1 || requestedQuantity > sourceQuantity) {
+      setNotice({ kind: "error", text: "Enter a valid quantity within the selected condition's available amount." });
+      return;
+    }
+    if (fromCondition === toCondition) {
+      setNotice({ kind: "error", text: "Choose a different destination condition." });
+      return;
+    }
+    setPendingConfirmation("condition");
+  }
+
+  async function confirmInventoryChange() {
+    const confirmation = pendingConfirmation;
+    if (!confirmation) return;
+    setPendingConfirmation(null);
+    if (confirmation === "adjust") {
+      await submit(async () => {
+        const { error } = await client.rpc("inventory_adjust_stock", {
+          p_item_id: selectedItem,
+          p_quantity_delta: Number(delta),
+          p_remarks: remarks.trim(),
+        });
+        if (error) throw error;
+      }, "Physical stock adjustment recorded.");
+      return;
+    }
     await submit(async () => {
       const { error } = await client.rpc("inventory_update_condition", {
         p_item_id: selectedItem,
         p_from_condition: fromCondition,
         p_to_condition: toCondition,
         p_quantity: Number(quantity),
-        p_remarks: remarks || null,
+        p_remarks: remarks.trim() || null,
       });
       if (error) throw error;
     }, "Inventory condition updated.");
@@ -299,7 +345,7 @@ export default function InventoryPage() {
       </tr>
     ));
 
-  const attentionRows = visibleItems.flatMap((item) => [
+  const attentionRows = paginatedItems.flatMap((item) => [
     ...(activeTab !== "damaged" && item.needs_repair_quantity > 0 ? [{ item, condition: "Needs repair", quantity: item.needs_repair_quantity }] : []),
     ...(activeTab !== "repair" && item.damaged_quantity > 0 ? [{ item, condition: "Damaged", quantity: item.damaged_quantity }] : []),
   ]);
@@ -378,8 +424,12 @@ export default function InventoryPage() {
           <span>Search size</span>
           <Input type="search" inputMode="numeric" value={sizeSearch} onChange={(e) => setSizeSearch(e.target.value.replace(/[^0-9]/g, ""))} placeholder="e.g. 30" aria-label="Search gown size" />
         </label>
-        {(categoryFilter !== "all" || classificationFilter !== "all" || colorFilter !== "all" || sizeSearch) && (
-          <Button type="button" variant="outline" onClick={() => { setCategoryFilter("all"); setClassificationFilter("all"); setColorFilter("all"); setSizeSearch(""); }}>Clear filters</Button>
+        <label className="inventory-filter-panel__search">
+          <span>Search inventory</span>
+          <Input type="search" value={itemSearch} onChange={(e) => setItemSearch(e.target.value)} placeholder="Search cap, gown, color, size…" aria-label="Search inventory items" />
+        </label>
+        {(categoryFilter !== "all" || classificationFilter !== "all" || colorFilter !== "all" || sizeSearch || itemSearch) && (
+          <Button type="button" variant="outline" onClick={() => { setCategoryFilter("all"); setClassificationFilter("all"); setColorFilter("all"); setSizeSearch(""); setItemSearch(""); }}>Clear filters</Button>
         )}
       </div>
       {loading ? (
@@ -464,6 +514,7 @@ export default function InventoryPage() {
               </h2>
               <p className="muted">
                 {visibleItems.length.toLocaleString("en-PH")} {visibleItems.length === 1 ? "matching record" : "matching records"}{activeTab === "ready" ? " · Items with available stock only" : activeTab === "repair" ? " · Items marked as needing repair" : " · Damaged inventory only"}.
+                {itemSearch.trim() ? ` Search: “${itemSearch.trim()}”.` : ""}
               </p>
             </div>
             {canManage && <div className="inventory-heading-actions">
@@ -751,6 +802,21 @@ export default function InventoryPage() {
           </div>
         </form>
       </Modal>
+
+      <ConfirmDialog
+        open={pendingConfirmation !== null}
+        title={pendingConfirmation === "adjust" ? "Confirm stock adjustment" : "Confirm condition update"}
+        message={pendingConfirmation === "adjust"
+          ? `You are about to change ${selected ? itemLabel(selected) : "the selected item"} by ${Number(delta) > 0 ? "+" : ""}${delta} units.`
+          : `You are about to move ${quantity || "0"} ${selected ? itemLabel(selected) : "selected item"} units from ${fromCondition.replaceAll("_", " ")} to ${toCondition.replaceAll("_", " ")}.`}
+        impactSummary={pendingConfirmation === "adjust"
+          ? `Reason: ${remarks.trim() || "Not provided"}. This changes the recorded physical stock balance.`
+          : "This changes the quantity assigned to each condition category and affects ready-to-use stock."}
+        confirmLabel={pendingConfirmation === "adjust" ? "Confirm adjustment" : "Confirm condition update"}
+        loading={saving}
+        onConfirm={() => void confirmInventoryChange()}
+        onCancel={() => setPendingConfirmation(null)}
+      />
     </div>
   );
 }

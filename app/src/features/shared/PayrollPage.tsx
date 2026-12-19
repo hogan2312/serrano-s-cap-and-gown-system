@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { Button } from "../../components/ui/Button";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { Input } from "../../components/ui/Input";
 import { Modal } from "../../components/ui/Modal";
 import { Select } from "../../components/ui/Select";
@@ -38,6 +39,12 @@ export function PayrollPage({ initialTab = "payroll" }: { initialTab?: PayrollTa
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [advanceSearch, setAdvanceSearch] = useState("");
+  const [employeeSearch, setEmployeeSearch] = useState("");
+  const [employeeStatus, setEmployeeStatus] = useState("active");
+  const [payrollSearch, setPayrollSearch] = useState("");
+  const [editingEmployee, setEditingEmployee] = useState<Row | null>(null);
+  const [pendingStatusEmployee, setPendingStatusEmployee] = useState<Row | null>(null);
+  const [statusBusy, setStatusBusy] = useState(false);
   const [activeTab] = useState<PayrollTab>(initialTab);
   const currentYear = new Date().getFullYear();
   const currentAcademicYear = academicYears.rows.find((year: Row) => year.is_current && !year.archived_at) || academicYears.rows.find((year: Row) => !year.archived_at);
@@ -74,8 +81,9 @@ export function PayrollPage({ initialTab = "payroll" }: { initialTab?: PayrollTa
 
   function open(kind: Exclude<FormKind, null>, record?: Row) {
     setError("");
+    setEditingEmployee(kind === "employee" && record ? record : null);
     const today = new Date().toISOString().slice(0, 10);
-    setForm(kind === "advance" ? { employee_id: String(record?.employee_id || ""), employee_name: String(record?.employees?.full_name || ""), payroll_period_id: String(record?.payroll_period_id || periodForSelectedAcademicYear?.id || ""), date: today, method: "Cash" } : kind === "payment" ? { payroll_record_id: String(record?.id || ""), date: today, method: "Cash" } : kind === "salary" ? { payroll_period_id: String(periodForSelectedAcademicYear?.id || ""), employee_id: String(employees.rows.find((e: Row) => e.is_active !== false)?.id || ""), gross_salary: "" } : {});
+    setForm(kind === "employee" && record ? { full_name: String(record.full_name || ""), contact_number: String(record.contact_number || "") } : kind === "advance" ? { employee_id: String(record?.employee_id || ""), employee_name: String(record?.employees?.full_name || ""), payroll_period_id: String(record?.payroll_period_id || periodForSelectedAcademicYear?.id || ""), date: today, method: "Cash" } : kind === "payment" ? { payroll_record_id: String(record?.id || ""), date: today, method: "Cash" } : kind === "salary" ? { payroll_period_id: String(periodForSelectedAcademicYear?.id || ""), employee_id: String(employees.rows.find((e: Row) => e.is_active !== false)?.id || ""), gross_salary: "" } : {});
     setFormKind(kind);
   }
   function setField(key: string, value: string) { setForm((current) => ({ ...current, [key]: value })); }
@@ -90,8 +98,11 @@ export function PayrollPage({ initialTab = "payroll" }: { initialTab?: PayrollTa
         if (!form.full_name?.trim()) throw new Error("Enter the employee's full name.");
         const phone = (form.contact_number || "").trim();
         if (phone && !/^\d{4}-\d{3}-\d{4}$/.test(phone)) throw new Error("Contact number must follow 0000-000-0000.");
-        const { error: e } = await client.from("employees").insert({ full_name: form.full_name.trim(), contact_number: phone || null, recorded_by: userId });
-        if (e) throw e;
+        const employeePayload = { full_name: form.full_name.trim(), contact_number: phone || null };
+        const result = editingEmployee
+          ? await client.from("employees").update(employeePayload).eq("id", editingEmployee.id)
+          : await client.from("employees").insert({ ...employeePayload, recorded_by: userId });
+        if (result.error) throw result.error;
       } else if (formKind === "salary") {
         const amount = Number(form.gross_salary);
         if (!form.employee_id || !form.payroll_period_id) throw new Error("Select an employee and academic year.");
@@ -127,13 +138,40 @@ export function PayrollPage({ initialTab = "payroll" }: { initialTab?: PayrollTa
           if (paymentError) throw paymentError;
         }
       }
-      setFormKind(null); setForm({}); await refreshAll();
+      setFormKind(null); setForm({}); setEditingEmployee(null); await refreshAll();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to save payroll record.");
     } finally { setBusy(false); }
   }
 
   const recordOptions = calculated.filter((r) => r.remaining > 0);
+  const visibleYearRecords = yearRecords.filter((record) => {
+    const query = payrollSearch.trim().toLocaleLowerCase();
+    return !query || String(record.employees?.full_name || "").toLocaleLowerCase().includes(query) || String(record.employees?.employee_code || "").toLocaleLowerCase().includes(query);
+  });
+  const visibleEmployees = employees.rows.filter((employee: Row) => {
+    const query = employeeSearch.trim().toLocaleLowerCase();
+    const matchesQuery = !query || String(employee.full_name || "").toLocaleLowerCase().includes(query) || String(employee.employee_code || "").toLocaleLowerCase().includes(query) || String(employee.contact_number || "").toLocaleLowerCase().includes(query);
+    const matchesStatus = employeeStatus === "all" || (employeeStatus === "active" ? employee.is_active !== false : employee.is_active === false);
+    return matchesQuery && matchesStatus;
+  });
+
+  async function updateEmployeeStatus() {
+    if (!pendingStatusEmployee) return;
+    setStatusBusy(true); setError("");
+    try {
+      const { error: updateError } = await db().from("employees").update({ is_active: false }).eq("id", pendingStatusEmployee.id);
+      if (updateError) throw updateError;
+      setPendingStatusEmployee(null); await employees.refresh();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to deactivate employee."); }
+    finally { setStatusBusy(false); }
+  }
+
+  async function activateEmployee(employee: Row) {
+    setError("");
+    const { error: updateError } = await db().from("employees").update({ is_active: true }).eq("id", employee.id);
+    if (updateError) setError(updateError.message); else await employees.refresh();
+  }
   const advanceRows = advances.rows.filter((advance: Row) => {
     const employee = employees.rows.find((item: Row) => item.id === advance.employee_id) || calculated.find((item) => item.id === advance.payroll_record_id)?.employees;
     const name = String(employee?.full_name || "").toLocaleLowerCase();
@@ -165,21 +203,22 @@ export function PayrollPage({ initialTab = "payroll" }: { initialTab?: PayrollTa
     </div>}
 
     {activeTab === "payroll" && <section className="finance-panel payroll-panel"><div className="finance-panel-heading"><div><h2>Payroll settlements</h2><p>Gross salary is settled after graduation. Advances and final payments both count toward the amount already paid.</p></div></div>
-      <div className="ops-table-wrap payroll-desktop-table"><table className="ops-table"><thead><tr><th>Employee</th><th>Year</th><th>Gross Salary</th><th>Advances</th><th>Net Payable</th><th>Paid (incl. advances)</th><th>Remaining</th><th>Actions</th></tr></thead><tbody>{yearRecords.map((r) => <tr key={r.id}><td><strong>{r.employees?.full_name || "Employee"}</strong><small>{r.employees?.employee_code || "—"}</small></td><td>{yearForPeriod(periods.rows.find((period: Row) => period.id === r.payroll_period_id)) || "—"}</td><td>{money(r.gross_salary)}</td><td>{money(r.advanceTotal)}</td><td>{money(r.netPayable)}</td><td>{money(r.advanceTotal + r.paymentTotal)}</td><td><strong>{money(r.remaining)}</strong></td><td><div className="payroll-row-actions"><Button variant="outline" disabled={r.remaining <= 0} onClick={() => open("advance", r)}>Record Advance</Button><Button disabled={r.remaining <= 0} onClick={() => open("payment", r)}>Settle</Button></div></td></tr>)}{!loading && !yearRecords.length && <tr><td colSpan={8} className="ops-no-records">No payroll records for {selectedAcademicYearLabel}. Add salaries using the employee table below.</td></tr>}</tbody></table></div>
-      <div className="finance-mobile-records payroll-mobile-records">{yearRecords.map((r) => <article className="finance-mobile-record" key={r.id}><div className="finance-mobile-record__top"><div><strong>{r.employees?.full_name || "Employee"}</strong><span>{r.payroll_periods?.name || "—"}</span></div><strong className="finance-mobile-amount">{money(r.remaining)}</strong></div><div className="payroll-mobile-metrics"><div><small>Gross salary</small><strong>{money(r.gross_salary)}</strong></div><div><small>Advances</small><strong>{money(r.advanceTotal)}</strong></div><div><small>Net payable</small><strong>{money(r.netPayable)}</strong></div><div><small>Paid</small><strong>{money(r.advanceTotal + r.paymentTotal)}</strong></div></div><div className="payroll-row-actions"><Button variant="outline" disabled={r.remaining <= 0} onClick={() => open("advance", r)}>Record Advance</Button><Button disabled={r.remaining <= 0} onClick={() => open("payment", r)}>Settle</Button></div></article>)}{!loading && !yearRecords.length && <p className="finance-mobile-empty">No payroll records for {selectedAcademicYearLabel}.</p>}</div>
+      <div className="payroll-toolbar"><Input value={payrollSearch} onChange={(event) => setPayrollSearch(event.target.value)} placeholder="Search employee name or ID…" aria-label="Search payroll by employee" /><span>{visibleYearRecords.length} of {yearRecords.length} records</span></div>
+      <div className="ops-table-wrap payroll-desktop-table"><table className="ops-table"><thead><tr><th>Employee</th><th>Year</th><th>Gross Salary</th><th>Advances</th><th>Net Payable</th><th>Paid (incl. advances)</th><th>Remaining</th><th>Actions</th></tr></thead><tbody>{visibleYearRecords.map((r) => <tr key={r.id}><td><strong>{r.employees?.full_name || "Employee"}</strong><small>{r.employees?.employee_code || "—"}</small></td><td>{yearForPeriod(periods.rows.find((period: Row) => period.id === r.payroll_period_id)) || "—"}</td><td>{money(r.gross_salary)}</td><td>{money(r.advanceTotal)}</td><td>{money(r.netPayable)}</td><td>{money(r.advanceTotal + r.paymentTotal)}</td><td><strong>{money(r.remaining)}</strong></td><td><div className="payroll-row-actions"><Button variant="outline" disabled={r.remaining <= 0} onClick={() => open("advance", r)}>Record Advance</Button><Button disabled={r.remaining <= 0} onClick={() => open("payment", r)}>Settle</Button></div></td></tr>)}{!loading && !visibleYearRecords.length && <tr><td colSpan={8} className="ops-no-records">{payrollSearch ? "No matching payroll records." : `No payroll records for ${selectedAcademicYearLabel}. Add salaries using the employee table below.`}</td></tr>}</tbody></table></div>
+      <div className="finance-mobile-records payroll-mobile-records">{visibleYearRecords.map((r) => <article className="finance-mobile-record" key={r.id}><div className="finance-mobile-record__top"><div><strong>{r.employees?.full_name || "Employee"}</strong><span>{r.payroll_periods?.name || "—"}</span></div><strong className="finance-mobile-amount">{money(r.remaining)}</strong></div><div className="payroll-mobile-metrics"><div><small>Gross salary</small><strong>{money(r.gross_salary)}</strong></div><div><small>Advances</small><strong>{money(r.advanceTotal)}</strong></div><div><small>Net payable</small><strong>{money(r.netPayable)}</strong></div><div><small>Paid</small><strong>{money(r.advanceTotal + r.paymentTotal)}</strong></div></div><div className="payroll-row-actions"><Button variant="outline" disabled={r.remaining <= 0} onClick={() => open("advance", r)}>Record Advance</Button><Button disabled={r.remaining <= 0} onClick={() => open("payment", r)}>Settle</Button></div></article>)}{!loading && !visibleYearRecords.length && <p className="finance-mobile-empty">{payrollSearch ? "No matching payroll records." : `No payroll records for ${selectedAcademicYearLabel}.`}</p>}</div>
     </section>}
 
     {activeTab === "salary-setup" && <section className="finance-panel payroll-panel"><div className="finance-panel-heading"><div><h2>Employee salary setup</h2><p>Record the gross salary payable after graduation for {selectedAcademicYearLabel}.</p></div><Button onClick={() => open("salary")} disabled={!periodForSelectedAcademicYear}>＋ Set Salary</Button></div><div className="ops-table-wrap payroll-desktop-table"><table className="ops-table"><thead><tr><th>Employee</th><th>Salary for academic year</th><th>Action</th></tr></thead><tbody>{employees.rows.filter((employee: Row) => employee.is_active !== false).map((employee: Row) => { const existing = yearRecords.find((record: Row) => record.employee_id === employee.id); return <tr key={employee.id}><td><strong>{employee.full_name}</strong><small>{employee.employee_code || "—"}</small></td><td>{existing ? money(existing.gross_salary) : <span className="ops-pill">Not set</span>}</td><td>{existing ? "Salary recorded" : <span className="ops-pill">Not set</span>}</td></tr>; })}{!employees.loading && !employees.rows.length && <tr><td colSpan={3} className="ops-no-records">No employees registered.</td></tr>}</tbody></table></div><div className="finance-mobile-records">{employees.rows.filter((employee: Row) => employee.is_active !== false).map((employee: Row) => { const existing = yearRecords.find((record: Row) => record.employee_id === employee.id); return <article className="finance-mobile-record" key={employee.id}><div className="finance-mobile-record__top"><div><strong>{employee.full_name}</strong><span>{employee.employee_code || "Employee"}</span></div><strong>{existing ? money(existing.gross_salary) : "Not set"}</strong></div>{!existing && <span className="ops-pill">Salary not set</span>}</article>; })}</div></section>}
 
     {activeTab === "advances" && <section className="finance-panel payroll-panel"><div className="finance-panel-heading"><div><h2>Salary advances</h2><p>Every saved advance is recorded as paid immediately and included in the employee's total paid amount.</p></div><Button onClick={() => open("advance")}>＋ Record Advance</Button></div><div className="payroll-advance-search"><Input value={advanceSearch} onChange={(event) => setAdvanceSearch(event.target.value)} placeholder="Search employee name or ID…" aria-label="Search salary advances by employee" /></div><div className="ops-table-wrap payroll-desktop-table"><table className="ops-table"><thead><tr><th>Employee</th><th>Year</th><th>Amount</th><th>Date Released</th><th>Method</th><th>Reference</th><th>Recorded By</th></tr></thead><tbody>{advanceRows.map((a: Row) => { const r = calculated.find((item) => item.id === a.payroll_record_id); const employee = employees.rows.find((item: Row) => item.id === a.employee_id) || r?.employees; const period = periods.rows.find((item: Row) => item.id === a.payroll_period_id) || r?.payroll_periods; return <tr key={a.id}><td>{employee?.full_name || "Employee"}</td><td>{period?.name || "—"}</td><td><strong>{money(a.amount)}</strong></td><td>{dateText(a.released_at)}</td><td>{a.payment_method}</td><td>{a.reference_number || "—"}</td><td>{profileNames[a.recorded_by] || "—"}</td></tr>; })}{!loading && !advanceRows.length && <tr><td colSpan={7} className="ops-no-records">{advanceSearch ? "No matching salary advances." : "No salary advances recorded."}</td></tr>}</tbody></table></div><div className="finance-mobile-records">{advanceRows.map((a: Row) => { const r = calculated.find((item) => item.id === a.payroll_record_id); const employee = employees.rows.find((item: Row) => item.id === a.employee_id) || r?.employees; const period = periods.rows.find((item: Row) => item.id === a.payroll_period_id) || r?.payroll_periods; return <article className="finance-mobile-record" key={a.id}><div className="finance-mobile-record__top"><div><strong>{employee?.full_name || "Employee"}</strong><span>{period?.name || "—"}</span></div><strong className="finance-mobile-amount">{money(a.amount)}</strong></div><div className="finance-mobile-record__meta"><span>{dateText(a.released_at)}</span><span>{a.payment_method}</span><span>Recorded by: {profileNames[a.recorded_by] || "—"}</span></div>{a.reference_number && <small>Reference: {a.reference_number}</small>}</article>; })}{!loading && !advanceRows.length && <p className="finance-mobile-empty">{advanceSearch ? "No matching salary advances." : "No salary advances recorded."}</p>}</div></section>}
 
-    {activeTab === "employees" && <section className="finance-panel payroll-panel"><div className="finance-panel-heading"><div><h2>Employee directory</h2><p>Employees are separate from system user accounts. They do not need a SCAG login.</p></div><Button onClick={() => open("employee")}>＋ Add Employee</Button></div><div className="ops-table-wrap payroll-desktop-table"><table className="ops-table"><thead><tr><th>Employee ID</th><th>Full Name</th><th>Contact</th><th>Status</th><th>Action</th></tr></thead><tbody>{employees.rows.map((e) => <tr key={e.id}><td>{e.employee_code || "—"}</td><td><strong>{e.full_name}</strong></td><td>{e.contact_number || "—"}</td><td>{e.is_active === false ? "Inactive" : "Active"}</td><td><Button variant="outline" onClick={async () => { const { error: updateError } = await db().from("employees").update({ is_active: e.is_active === false }).eq("id", e.id); if (updateError) setError(updateError.message); else await employees.refresh(); }}>{e.is_active === false ? "Activate" : "Deactivate"}</Button></td></tr>)}{!loading && !employees.rows.length && <tr><td colSpan={5} className="ops-no-records">No employees registered.</td></tr>}</tbody></table></div><div className="finance-mobile-records">{employees.rows.map((e) => <article className="finance-mobile-record" key={e.id}><div className="finance-mobile-record__top"><div><strong>{e.full_name}</strong><span>{e.employee_code || "Employee"}</span></div><span className="ops-pill ops-pill--paid">{e.is_active === false ? "Inactive" : "Active"}</span></div><div className="finance-mobile-record__meta"><span>{e.employee_code || "No employee ID"}</span><span>{e.contact_number || "No contact"}</span></div><Button variant="outline" onClick={async () => { const { error: updateError } = await db().from("employees").update({ is_active: e.is_active === false }).eq("id", e.id); if (updateError) setError(updateError.message); else await employees.refresh(); }}>{e.is_active === false ? "Activate" : "Deactivate"}</Button></article>)}{!loading && !employees.rows.length && <p className="finance-mobile-empty">No employees registered.</p>}</div></section>}
+    {activeTab === "employees" && <section className="finance-panel payroll-panel"><div className="finance-panel-heading"><div><h2>Employee directory</h2><p>Employee records are separate from SCAG login accounts.</p></div><Button onClick={() => open("employee")}>＋ Add Employee</Button></div><div className="payroll-toolbar payroll-toolbar--employees"><Input value={employeeSearch} onChange={(event) => setEmployeeSearch(event.target.value)} placeholder="Search name, employee ID, or contact…" aria-label="Search employees" /><Select value={employeeStatus} onChange={(event) => setEmployeeStatus(event.target.value)} aria-label="Filter employee status"><option value="active">Active employees</option><option value="inactive">Inactive employees</option><option value="all">All employees</option></Select><span>{visibleEmployees.length} of {employees.rows.length} employees</span></div><div className="ops-table-wrap payroll-desktop-table"><table className="ops-table"><thead><tr><th>Employee ID</th><th>Full Name</th><th>Contact</th><th>Status</th><th>Actions</th></tr></thead><tbody>{visibleEmployees.map((e) => <tr key={e.id}><td>{e.employee_code || "—"}</td><td><strong>{e.full_name}</strong></td><td>{e.contact_number || "—"}</td><td><span className={`ops-pill ${e.is_active === false ? "" : "ops-pill--paid"}`}>{e.is_active === false ? "Inactive" : "Active"}</span></td><td><div className="payroll-row-actions"><Button variant="outline" onClick={() => open("employee", e)}>Edit</Button>{e.is_active === false ? <Button variant="outline" onClick={() => void activateEmployee(e)}>Activate</Button> : <Button variant="danger" onClick={() => setPendingStatusEmployee(e)}>Deactivate</Button>}</div></td></tr>)}{!loading && !visibleEmployees.length && <tr><td colSpan={5} className="ops-no-records">{employeeSearch || employeeStatus !== "active" ? "No employees match these filters." : "No employees registered."}</td></tr>}</tbody></table></div><div className="finance-mobile-records">{visibleEmployees.map((e) => <article className="finance-mobile-record" key={e.id}><div className="finance-mobile-record__top"><div><strong>{e.full_name}</strong><span>{e.employee_code || "Employee"}</span></div><span className={`ops-pill ${e.is_active === false ? "" : "ops-pill--paid"}`}>{e.is_active === false ? "Inactive" : "Active"}</span></div><div className="finance-mobile-record__meta"><span>{e.employee_code || "No employee ID"}</span><span>{e.contact_number || "No contact"}</span></div><div className="payroll-row-actions"><Button variant="outline" onClick={() => open("employee", e)}>Edit</Button>{e.is_active === false ? <Button variant="outline" onClick={() => void activateEmployee(e)}>Activate</Button> : <Button variant="danger" onClick={() => setPendingStatusEmployee(e)}>Deactivate</Button>}</div></article>)}{!loading && !visibleEmployees.length && <p className="finance-mobile-empty">No employees match these filters.</p>}</div></section>}
 
     <Modal
       open={Boolean(formKind)}
-      title={formKind === "employee" ? "Add employee" : formKind === "salary" ? "Set employee salary" : formKind === "advance" ? "Record salary advance" : "Record final salary payment"}
+      title={formKind === "employee" ? (editingEmployee ? "Edit employee" : "Add employee") : formKind === "salary" ? "Set employee salary" : formKind === "advance" ? "Record salary advance" : "Record final salary payment"}
       description={formKind === "advance" ? "This advance is recorded as paid immediately. It can be entered before the final salary is set after graduation." : undefined}
-      onClose={() => !busy && setFormKind(null)}
+      onClose={() => { if (!busy) { setFormKind(null); setEditingEmployee(null); } }}
     >
       <form className="finance-form" onSubmit={save}>
         {formKind === "employee" && <>
@@ -203,27 +242,18 @@ export function PayrollPage({ initialTab = "payroll" }: { initialTab?: PayrollTa
           <label>Remarks<Input value={form.remarks || ""} onChange={(e) => setField("remarks", e.target.value)} /></label>
         </>}
         {formKind === "advance" && <>
-          <label>Employee name
-            <Select
-              value={form.employee_id || ""}
-              onChange={(event) => setField("employee_id", event.target.value)}
-              searchPlaceholder="Search employee name or ID…"
-              required
-            >
+          <label>Employee
+            <Select value={form.employee_id || ""} onChange={(e) => {
+              const employeeId = e.target.value;
+              const match = employees.rows.find((employee: Row) => String(employee.id) === employeeId);
+              setForm((current) => ({ ...current, employee_id: employeeId, employee_name: String(match?.full_name || "") }));
+            }} placeholder="Select employee" searchPlaceholder="Search employee name or ID…" required>
               <option value="">Select employee</option>
               {employees.rows
                 .filter((employee: Row) => employee.is_active !== false)
-                .slice()
                 .sort((a: Row, b: Row) => String(a.full_name || "").localeCompare(String(b.full_name || "")))
-                .map((employee: Row) => (
-                  <option key={employee.id} value={employee.id}>
-                    {employee.full_name}{employee.employee_code ? ` · ${employee.employee_code}` : ""}
-                  </option>
-                ))}
+                .map((employee: Row) => <option key={employee.id} value={employee.id}>{employee.full_name} · {employee.employee_code || "No ID"}</option>)}
             </Select>
-            {!employees.loading && employees.rows.filter((employee: Row) => employee.is_active !== false).length === 0 && (
-              <small className="payroll-form-note">No active employees found. Add or activate an employee first.</small>
-            )}
           </label>
           <label>Academic year<Select value={form.payroll_period_id || ""} onChange={(e) => setField("payroll_period_id", e.target.value)} required>
             <option value="">Select academic year</option>
@@ -247,10 +277,11 @@ export function PayrollPage({ initialTab = "payroll" }: { initialTab?: PayrollTa
         </>}
         {(error || dataError) && <div className="finance-error" role="alert">{error || dataError}</div>}
         <div className="ui-modal__actions">
-          <Button type="button" variant="outline" onClick={() => setFormKind(null)} disabled={busy}>Cancel</Button>
-          <Button type="submit" loading={busy} disabled={(formKind === "salary" && (!employees.rows.some((employee: Row) => employee.is_active !== false) || !periodForSelectedAcademicYear)) || (formKind === "payment" && !recordOptions.length)}>Save Record</Button>
+          <Button type="button" variant="outline" onClick={() => { setFormKind(null); setEditingEmployee(null); }} disabled={busy}>Cancel</Button>
+          <Button type="submit" loading={busy} loadingText="Saving..." disabled={(formKind === "salary" && (!employees.rows.some((employee: Row) => employee.is_active !== false) || !periodForSelectedAcademicYear)) || (formKind === "payment" && !recordOptions.length)}>{formKind === "employee" ? (editingEmployee ? "Save Changes" : "Add Employee") : "Save Record"}</Button>
         </div>
       </form>
     </Modal>
+    <ConfirmDialog open={Boolean(pendingStatusEmployee)} title="Deactivate employee?" message={`${pendingStatusEmployee?.full_name || "This employee"} will be marked inactive and will no longer appear in active employee pickers. Existing payroll and payment history will be preserved.`} confirmLabel="Deactivate Employee" variant="danger" loading={statusBusy} onCancel={() => !statusBusy && setPendingStatusEmployee(null)} onConfirm={() => void updateEmployeeStatus()} />
   </section>;
 }

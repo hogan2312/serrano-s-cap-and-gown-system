@@ -9,7 +9,7 @@ export default function SchoolManagementPage() {
         <div>
           <p className="eyebrow">REGISTRATION</p>
           <h1>Schools</h1>
-          <p>Manage registered schools and their academic-year participation, then encode sections and students together in the student workflow.</p>
+          <p>Manage registered schools and their academic-year participation. Open the Students workspace to choose a school and academic year, manage its sections, then work with that section’s student roster, labels, and list capture.</p>
         </div>
 
       </header>

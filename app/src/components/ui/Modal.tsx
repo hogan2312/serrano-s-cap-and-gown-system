@@ -113,7 +113,7 @@ export function Modal({
     <div
       className="ui-modal-backdrop"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget && closeOnBackdrop && !preventClose) onClose();
+        if (event.target === event.currentTarget && closeOnBackdrop && !preventClose) onCloseRef.current();
       }}
     >
       <section
@@ -136,6 +136,7 @@ export function Modal({
               className="ui-modal__close"
               aria-label="Close dialog"
               onClick={onClose}
+              disabled={preventClose}
             >
               ×
             </button>

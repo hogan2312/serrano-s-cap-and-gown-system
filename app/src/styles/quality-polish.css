@@ -1,0 +1,135 @@
+/* SCAG Slice 5H — system-wide interaction and state polish.
+   Deliberately presentation-only: no module queries, data contracts, or workflows change. */
+:root {
+  --scag-motion-fast: 120ms;
+  --scag-motion-base: 180ms;
+  --scag-ease-out: cubic-bezier(.2,.75,.25,1);
+  --scag-state-surface: #fbfaff;
+  --scag-state-border: #e7e1f0;
+}
+
+/* Consistent keyboard focus, disabled, and busy feedback. */
+:where(button, a, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+  outline: 3px solid rgb(199 166 74 / 48%);
+  outline-offset: 3px;
+}
+:where(button, input, select, textarea):disabled,
+:where(button, input, select, textarea)[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+:where(button, a, .ui-button, .primary-button) {
+  touch-action: manipulation;
+}
+.workspace-content :where(button:not(:disabled), .ui-button:not(:disabled), .primary-button:not(:disabled)) {
+  transition: transform var(--scag-motion-fast) var(--scag-ease-out),
+    box-shadow var(--scag-motion-base) var(--scag-ease-out),
+    background-color var(--scag-motion-base) ease,
+    border-color var(--scag-motion-base) ease;
+}
+.workspace-content :where(button:not(:disabled), .ui-button:not(:disabled), .primary-button:not(:disabled)):active {
+  transform: scale(.975);
+}
+.workspace-content :where(button:disabled, .ui-button:disabled, .primary-button:disabled) {
+  opacity: .58;
+  box-shadow: none;
+}
+
+/* Loading, empty, and error states share a calm visual language. */
+.ui-state {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: clamp(24px, 4vw, 42px) 18px;
+  border: 1px dashed var(--scag-state-border);
+  border-radius: 13px;
+  background: var(--scag-state-surface);
+  color: var(--scag-text, #27324b);
+  text-align: center;
+}
+.ui-state > strong { color: var(--scag-navy, #202b50); font-size: 14px; font-weight: 750; }
+.ui-state > p { max-width: 480px; margin: 0; color: var(--scag-muted, #758099); font-size: 12px; line-height: 1.6; }
+.ui-state__empty-icon,
+.ui-state__error-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  margin-bottom: 3px;
+  border: 1px solid #e5def0;
+  border-radius: 12px;
+  background: #f3eef9;
+  color: #7650a0;
+  font-size: 19px;
+  font-weight: 750;
+}
+.ui-state--error { border-color: #f0d5d2; background: #fffafa; }
+.ui-state--error .ui-state__error-icon { border-color: #f0d5d2; background: #fff0ee; color: #b42318; }
+.ui-state--error > strong { color: #8f2923; }
+.ui-state--loading { align-items: stretch; text-align: left; }
+.ui-state__skeleton-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 20px; }
+.ui-state__sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.page-skeleton { display: grid; gap: 18px; min-width: 0; }
+.page-skeleton__heading { display: grid; gap: 10px; max-width: 440px; }
+.page-skeleton__toolbar { display: flex; flex-wrap: wrap; gap: 10px; }
+.page-skeleton__table { display: grid; gap: 0; overflow: hidden; padding: 5px 16px; border: 1px solid var(--scag-border); border-radius: 13px; background: #fff; }
+.page-skeleton__table > div { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); align-items: center; gap: 18px; min-height: 48px; border-bottom: 1px solid #eef0f5; }
+.page-skeleton__table > div:last-child { border-bottom: 0; }
+.page-skeleton__cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.page-skeleton__cards > div { display: grid; align-content: start; gap: 12px; min-height: 130px; padding: 18px; border: 1px solid var(--scag-border); border-radius: 13px; background: #fff; }
+.page-skeleton__calendar { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 7px; }
+
+/* Toast notifications: readable, dismissible, and safe-area aware. */
+.app-toast {
+  max-width: min(440px, calc(100vw - 28px));
+  min-width: min(280px, calc(100vw - 28px));
+  overflow: hidden;
+  border: 1px solid rgb(226 230 239 / 90%);
+  background: #fff;
+}
+.app-toast__message { overflow-wrap: anywhere; line-height: 1.5; }
+.app-toast__close { display: grid; width: 36px; height: 36px; min-width: 36px; place-items: center; border-radius: 8px; }
+.app-toast__close:hover { background: #f2f3f7; }
+.app-toast__timer { transform-origin: left center; }
+
+/* Form consistency, including compact inline filters. */
+.workspace-content :where(input, select, textarea):not([type="checkbox"]):not([type="radio"]) { max-width: 100%; }
+.workspace-content :where(input, select, textarea)::placeholder { color: #9aa2b2; opacity: 1; }
+.workspace-content :where(input, select, textarea)[aria-invalid="true"] { border-color: #d66b64; box-shadow: 0 0 0 2px rgb(180 35 24 / 8%); }
+.workspace-content :where(.ui-form-field, .form-field) { min-width: 0; }
+.workspace-content :where(.ui-form-field__error, .form-error, .field-error) { overflow-wrap: anywhere; }
+
+/* Modal action rows remain usable on narrow phones. */
+.ui-modal__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 9px; }
+.ui-modal__actions > :where(button, .ui-button) { min-height: 42px; }
+
+/* Small-screen ergonomics. */
+@media (max-width: 700px) {
+  .workspace-content :where(button, .ui-button, .primary-button, a[role="button"]) { min-height: 42px; }
+  .page-skeleton__cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .page-skeleton__table > div { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .ui-modal__actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .ui-modal__actions > :where(button, .ui-button) { width: 100%; }
+}
+@media (max-width: 420px) {
+  .ui-state { padding: 25px 14px; }
+  .page-skeleton__cards { grid-template-columns: minmax(0,1fr); }
+  .page-skeleton__calendar { gap: 4px; }
+  .ui-modal__actions { grid-template-columns: minmax(0,1fr); }
+}
+
+/* Respect system motion preferences and maintain usable contrast modes. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+@media (forced-colors: active) {
+  :where(button, a, input, select, textarea):focus-visible { outline: 2px solid Highlight; }
+  .ui-state, .page-skeleton__table, .page-skeleton__cards > div { border: 1px solid CanvasText; }
+}

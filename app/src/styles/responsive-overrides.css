@@ -1,11 +1,6 @@
-/* SCAG responsive UX layer
-   Loaded last intentionally: this is the single place for cross-module
-   responsive refinements while legacy feature styles are migrated safely. */
-:root {
-  --scag-content-gutter: clamp(14px, 2.1vw, 32px);
-  --scag-control-height: 42px;
-  --scag-mobile-control-height: 44px;
-}
+/* SCAG responsive UX layer. Loaded last intentionally: this is the
+   cross-module responsive refinement layer while feature styles migrate. */
+:root { --scag-content-gutter: clamp(14px, 2.1vw, 32px); }
 
 html { scroll-padding-top: calc(var(--scag-global-header-height, 76px) + 16px); }
 body { overflow-x: clip; }

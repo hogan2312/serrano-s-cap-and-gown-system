@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { FormEvent } from "react";
 import { Button } from "../../components/ui/Button";
@@ -13,6 +13,8 @@ import { Toast } from "../../components/ui/Toast";
 import { usePermissions } from "../../hooks/usePermissions";
 import { getSupabaseClient } from "../../lib/supabase";
 import { queryKeys } from "../../lib/query/queryKeys";
+
+const StudentsPage = lazy(() => import("../students/StudentsPage"));
 type AcademicYear = {
   id: string;
   year: number;
@@ -123,19 +125,16 @@ export default function AcademicYearsSchoolsPage() {
   const [schoolSearch, setSchoolSearch] = useState("");
   const [expandedSchoolId, setExpandedSchoolId] = useState<string | null>(null);
   const [profileSchool, setProfileSchool] = useState<SchoolYear | null>(null);
-  const [selectedProfileSectionId, setSelectedProfileSectionId] = useState<string | null>(null);
-  const [sectionWorkspaceTab, setSectionWorkspaceTab] = useState<"students" | "labels" | "ocr">("students");
+  const [profileTab, setProfileTab] = useState<"overview" | "sections">("overview");
   const [profileSections, setProfileSections] = useState<SchoolSection[]>([]);
-  const [profileError, setProfileError] = useState<string | null>(null);
-  const [profileStudents, setProfileStudents] = useState<Array<{
-    id: string;
-    school_section_id: string;
-    full_name: string;
-    gown_size: string;
-    archived_at: string | null;
-  }>>([]);
   const [profileLoading, setProfileLoading] = useState(false);
-  const [selectedLabelStudentIds, setSelectedLabelStudentIds] = useState<string[]>([]);
+  const [workspaceSchool, setWorkspaceSchool] = useState<SchoolYear | null>(null);
+  const [workspaceSections, setWorkspaceSections] = useState<SchoolSection[]>([]);
+  const [workspaceSection, setWorkspaceSection] = useState<SchoolSection | null>(null);
+  const [workspaceLoading, setWorkspaceLoading] = useState(false);
+  const [workspaceSectionModalOpen, setWorkspaceSectionModalOpen] = useState(false);
+  const [workspaceSectionName, setWorkspaceSectionName] = useState("");
+  const [workspaceEditingSection, setWorkspaceEditingSection] = useState<SchoolSection | null>(null);
 
   const [yearModalOpen, setYearModalOpen] = useState(false);
   const [yearValue, setYearValue] = useState(String(new Date().getFullYear()));
@@ -636,13 +635,79 @@ export default function AcademicYearsSchoolsPage() {
     });
   }
 
+  async function openSchoolWorkspace(row: SchoolYear) {
+    setWorkspaceSchool(row);
+    setWorkspaceSection(null);
+    setWorkspaceLoading(true);
+    try {
+      const { data, error } = await client
+        .from("school_sections")
+        .select("id,school_year_id,name,archived_at")
+        .eq("school_year_id", row.id)
+        .order("name");
+      if (error) throw error;
+      setWorkspaceSections((data ?? []) as SchoolSection[]);
+    } catch (error) {
+      notify(`Unable to load school sections. ${errorMessage(error)}`, "danger");
+      setWorkspaceSchool(null);
+    } finally {
+      setWorkspaceLoading(false);
+    }
+  }
+
+  function editWorkspaceSection(section?: SchoolSection) {
+    setWorkspaceEditingSection(section ?? null);
+    setWorkspaceSectionName(section?.name ?? "");
+    setWorkspaceSectionModalOpen(true);
+  }
+
+  async function saveWorkspaceSection(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!workspaceSchool || !workspaceSectionName.trim()) return;
+    setBusy(true);
+    try {
+      const result = workspaceEditingSection
+        ? await client.from("school_sections").update({ name: workspaceSectionName.trim() }).eq("id", workspaceEditingSection.id)
+        : await client.from("school_sections").insert({ school_year_id: workspaceSchool.id, name: workspaceSectionName.trim() });
+      if (result.error) throw result.error;
+      const { data, error } = await client.from("school_sections").select("id,school_year_id,name,archived_at").eq("school_year_id", workspaceSchool.id).order("name");
+      if (error) throw error;
+      setWorkspaceSections((data ?? []) as SchoolSection[]);
+      setWorkspaceSectionModalOpen(false);
+      notify(workspaceEditingSection ? "Section updated." : "Section added.");
+    } catch (error) {
+      notify(`Unable to save section. ${errorMessage(error)}`, "danger");
+    } finally { setBusy(false); }
+  }
+
+  function requestWorkspaceSectionArchive(section: SchoolSection) {
+    const restore = Boolean(section.archived_at);
+    setConfirmation({
+      title: `${restore ? "Restore" : "Archive"} section?`,
+      message: `${restore ? "Restore" : "Archive"} ${section.name}?`,
+      confirmLabel: `${restore ? "Restore" : "Archive"} Section`,
+      variant: restore ? "primary" : "danger",
+      onConfirm: async () => {
+        setBusy(true);
+        try {
+          const { data: userData, error: userError } = await client.auth.getUser();
+          if (userError) throw userError;
+          const { error } = await client.from("school_sections").update({ archived_at: restore ? null : new Date().toISOString(), archived_by: restore ? null : (userData.user?.id ?? null) }).eq("id", section.id);
+          if (error) throw error;
+          const { data, error: loadError } = await client.from("school_sections").select("id,school_year_id,name,archived_at").eq("school_year_id", workspaceSchool?.id ?? "").order("name");
+          if (loadError) throw loadError;
+          setWorkspaceSections((data ?? []) as SchoolSection[]);
+          notify(`Section ${restore ? "restored" : "archived"}.`);
+        } catch (error) { notify(`Unable to update section. ${errorMessage(error)}`, "danger"); }
+        finally { setBusy(false); }
+      },
+    });
+  }
+
   async function openSchoolProfile(row: SchoolYear) {
     setProfileSchool(row);
-    setSelectedProfileSectionId(null);
-    setSectionWorkspaceTab("students");
-    setSelectedLabelStudentIds([]);
+    setProfileTab("overview");
     setProfileLoading(true);
-    setProfileError(null);
     try {
       const { data: sectionRows, error: sectionError } = await client
         .from("school_sections")
@@ -650,46 +715,15 @@ export default function AcademicYearsSchoolsPage() {
         .eq("school_year_id", row.id)
         .order("name");
       if (sectionError) throw sectionError;
-      const nextSections = (sectionRows ?? []) as SchoolSection[];
-      setProfileSections(nextSections);
-      const sectionIds = nextSections.map((section) => section.id);
-      if (!sectionIds.length) {
-        setProfileStudents([]);
-      } else {
-        const { data: studentRows, error: studentError } = await client
-          .from("school_students")
-          .select("id,school_section_id,full_name,gown_size,archived_at")
-          .in("school_section_id", sectionIds)
-          .order("full_name");
-        if (studentError) throw studentError;
-        setProfileStudents((studentRows ?? []) as typeof profileStudents);
-      }
+      setProfileSections((sectionRows ?? []) as SchoolSection[]);
     } catch (error) {
-      const message = `Unable to load school profile. ${errorMessage(error)}`;
-      setProfileError(message);
-      notify(message, "danger");
+      notify(`Unable to load school profile. ${errorMessage(error)}`, "danger");
+      setProfileSchool(null);
     } finally {
       setProfileLoading(false);
     }
   }
 
-  function printProfileLabels() {
-    const rows = profileStudents.filter((student) =>
-      selectedLabelStudentIds.includes(student.id),
-    );
-    if (!rows.length) {
-      notify("Select at least one student to prepare labels.", "danger");
-      return;
-    }
-    const popup = window.open("", "scag-school-labels", "width=900,height=700");
-    if (!popup) {
-      notify("Allow pop-ups to print student labels.", "danger");
-      return;
-    }
-    const safe = (value: string) => value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char] ?? char));
-    popup.document.write(`<!doctype html><html><head><title>SCAG Student Labels</title><style>@page{size:A4;margin:12mm}body{font-family:Arial,sans-serif}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8mm}.label{height:38mm;border:1px solid #999;padding:8mm;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;text-align:center}.name{font-size:16pt;font-weight:700}.meta{font-size:10pt;margin-top:5px}</style></head><body><h2>${safe(profileSchool?.school.name ?? "SCAG")}</h2><div class="grid">${rows.map((student) => `<div class="label"><div class="name">${safe(student.full_name)}</div><div class="meta">Gown size: ${safe(student.gown_size)}</div></div>`).join("")}</div><script>window.onload=()=>window.print()<\/script></body></html>`);
-    popup.document.close();
-  }
 
   async function openSections(row: SchoolYear) {
     setSectionsModalSchool(row);
@@ -749,10 +783,6 @@ export default function AcademicYearsSchoolsPage() {
             })
             .eq("id", section.id);
           if (error) throw error;
-          setProfileSections((current) => current.map((item) => item.id === section.id
-            ? { ...item, archived_at: restore ? null : new Date().toISOString() }
-            : item));
-          if (!restore && selectedProfileSectionId === section.id) setSelectedProfileSectionId(null);
           if (sectionsModalSchool) await loadSections(sectionsModalSchool.id);
           notify(`Section ${restore ? "restored" : "archived"}.`);
         } catch (error) {
@@ -789,18 +819,6 @@ export default function AcademicYearsSchoolsPage() {
       ),
     },
     {
-      key: "status",
-      header: "Status",
-      render: (year: AcademicYear) =>
-        year.archived_at ? (
-          <StatusBadge status="inactive">Archived</StatusBadge>
-        ) : year.is_current ? (
-          <StatusBadge status="success">Current</StatusBadge>
-        ) : (
-          <StatusBadge status="info">Active</StatusBadge>
-        ),
-    },
-    {
       key: "actions",
       header: "Actions",
       render: (year: AcademicYear) => (
@@ -834,7 +852,7 @@ export default function AcademicYearsSchoolsPage() {
         <div>
           <strong>{row.school.name}</strong>
           <small className="schools-table-subtext">
-            {row.school.address || "No address provided"}
+            {row.graduation_level === "GRADE_6" ? "Grade 6" : row.graduation_level === "GRADE_12" ? "Grade 12" : "Kinder"} · {row.school.address || "No address provided"}
           </small>
         </div>
       ),
@@ -849,19 +867,6 @@ export default function AcademicYearsSchoolsPage() {
             {row.school.contact_number || "No contact number"}
           </small>
         </div>
-      ),
-    },
-    {
-      key: "graduation",
-      header: "Graduation",
-      render: (row: SchoolYear) => (
-        <StatusBadge status="info">
-          {row.graduation_level === "GRADE_6"
-            ? "GRADE 6 · ELEMENTARY"
-            : row.graduation_level === "GRADE_12"
-              ? "GRADE 12 · SHS"
-              : "KINDER"}
-        </StatusBadge>
       ),
     },
     {
@@ -893,21 +898,11 @@ export default function AcademicYearsSchoolsPage() {
       ),
     },
     {
-      key: "status",
-      header: "Status",
-      render: (row: SchoolYear) =>
-        row.archived_at || row.school.archived_at ? (
-          <StatusBadge status="inactive">Archived</StatusBadge>
-        ) : (
-          <StatusBadge status="success">Active</StatusBadge>
-        ),
-    },
-    {
       key: "actions",
       header: "Actions",
       render: (row: SchoolYear) => (
         <div className="data-table-actions">
-          <Button variant="primary" onClick={() => void openSchoolProfile(row)}>Profile</Button>
+          <Button variant="primary" onClick={() => void openSchoolWorkspace(row)}>Open</Button>
           <Button
             variant="outline"
             disabled={
@@ -934,7 +929,7 @@ export default function AcademicYearsSchoolsPage() {
   ];
 
   return (
-    <div className={`page-container schools-page${profileSchool ? " has-school-workspace" : ""}`}>
+    <div className="page-container schools-page">
       {notice && (
         <Toast
           id={notice.id}
@@ -943,7 +938,53 @@ export default function AcademicYearsSchoolsPage() {
           onDismiss={dismissNotice}
         />
       )}
-      {!profileSchool && <header className="page-heading schools-page-heading">
+      {workspaceSchool ? (
+        <section className="scag-school-workspace motion-enter" aria-label="School workspace">
+          {workspaceSection ? (
+            <div className="scag-section-workspace motion-enter">
+              <Suspense fallback={<div className="loading-screen" role="status">Opening section workspace…</div>}>
+                <StudentsPage
+                  embedded
+                  initialSchoolYearId={workspaceSchool.id}
+                  initialSectionId={workspaceSection.id}
+                  onBack={() => setWorkspaceSection(null)}
+                />
+              </Suspense>
+            </div>
+          ) : (
+            <>
+              <div className="scag-workspace-breadcrumb"><button type="button" onClick={() => setWorkspaceSchool(null)}>← Schools</button><span>/</span><strong>{workspaceSchool.school.name}</strong></div>
+              <header className="scag-school-workspace__heading">
+                <div><p className="eyebrow">{selectedYear?.name ?? "Academic year"} · {workspaceSchool.graduation_level === "GRADE_6" ? "Grade 6" : workspaceSchool.graduation_level === "GRADE_12" ? "Grade 12" : "Kinder"}</p><h2>{workspaceSchool.school.name}</h2><p>Select a section to open its student roster, labels, and OCR tools.</p></div>
+                <div className="scag-school-workspace__actions">
+                  <label className="schools-archive-toggle"><input type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} /> Show archived</label>
+                  <Button disabled={!canManage || busy || Boolean(workspaceSchool.archived_at || workspaceSchool.school.archived_at)} onClick={() => editWorkspaceSection()}>+ Add Section</Button>
+                </div>
+              </header>
+              {workspaceLoading ? <div className="scag-mobile-school-empty" role="status">Loading sections…</div> : (
+                <div className="scag-school-section-grid">
+                  {workspaceSections.filter((section) => showArchived || !section.archived_at).map((section) => (
+                    <div className="scag-school-section-card-wrap" key={section.id}>
+                      <button type="button" className="scag-school-section-card" disabled={Boolean(section.archived_at)} onClick={() => setWorkspaceSection(section)}>
+                        <span className="scag-school-section-card__icon" aria-hidden="true">▤</span><strong>{section.name}</strong><small>{section.archived_at ? "Archived section" : "Open student workspace"}</small><span className="scag-school-section-card__arrow" aria-hidden="true">→</span>
+                      </button>
+                      {canManage && <div className="scag-school-section-actions"><button type="button" disabled={busy || Boolean(section.archived_at)} onClick={() => editWorkspaceSection(section)}>Edit</button><button type="button" disabled={busy} onClick={() => requestWorkspaceSectionArchive(section)}>{section.archived_at ? "Restore" : "Archive"}</button></div>}
+                    </div>
+                  ))}
+                  {!workspaceSections.some((section) => showArchived || !section.archived_at) && <div className="scag-mobile-school-empty">No sections have been added for this school yet.</div>}
+                </div>
+              )}
+              <Modal open={workspaceSectionModalOpen} title={workspaceEditingSection ? "Edit section" : "Add section"} description={`Manage sections for ${workspaceSchool.school.name}.`} onClose={() => setWorkspaceSectionModalOpen(false)}>
+                <form className="schools-form" onSubmit={(event) => void saveWorkspaceSection(event)}>
+                  <FormField label="Section name" htmlFor="workspace-section-name"><Input id="workspace-section-name" value={workspaceSectionName} onChange={(event) => setWorkspaceSectionName(event.target.value)} placeholder="e.g. Grade 6 - St. Matthew" required /></FormField>
+                  <div className="ui-modal__actions"><Button type="button" variant="outline" onClick={() => setWorkspaceSectionModalOpen(false)}>Cancel</Button><Button type="submit" disabled={busy || !workspaceSectionName.trim()}>{busy ? "Saving…" : "Save Section"}</Button></div>
+                </form>
+              </Modal>
+            </>
+          )}
+        </section>
+      ) : <>
+      <header className="page-heading schools-page-heading">
         <div>
           <p className="eyebrow">OPERATIONS SETUP</p>
           <h1>{tab === "schools" ? "School Directory" : "Academic Years"}</h1>
@@ -952,9 +993,9 @@ export default function AcademicYearsSchoolsPage() {
             classifications.
           </p>
         </div>
-      </header>}
+      </header>
 
-      {!profileSchool && <nav className="schools-tabs" aria-label="Academic setup sections">
+      <nav className="schools-tabs" aria-label="Academic setup sections">
         <button
           type="button"
           className={tab === "years" ? "is-active" : ""}
@@ -976,9 +1017,9 @@ export default function AcademicYearsSchoolsPage() {
             }
           </span>
         </button>
-      </nav>}
+      </nav>
 
-      {!profileSchool && (tab === "years" ? (
+      {tab === "years" ? (
         <section className="schools-panel">
           <div className="schools-panel-heading">
             <div>
@@ -1103,17 +1144,13 @@ export default function AcademicYearsSchoolsPage() {
                     onClick={() => setExpandedSchoolId(expanded ? null : row.id)}
                   >
                     <span className="scag-mobile-school-card__identity">
-                      <span className="scag-mobile-school-card__title-row">
-                        <strong>{row.school.name}</strong>
-                        <StatusBadge status="info">{row.graduation_level === "GRADE_6" ? "Grade 6" : row.graduation_level === "GRADE_12" ? "Grade 12 · SHS" : "Kinder"}</StatusBadge>
-                        {archived && <StatusBadge status="inactive">Archived</StatusBadge>}
-                      </span>
+                      <span className="scag-mobile-school-card__title-row"><strong>{row.school.name}</strong><StatusBadge status="info">{row.graduation_level === "GRADE_6" ? "Grade 6" : row.graduation_level === "GRADE_12" ? "Grade 12 · SHS" : "Kinder"}</StatusBadge></span>
                       <small>{row.school.address || "No address provided"}</small>
                     </span>
                     <span className={`scag-mobile-school-card__chevron${expanded ? " is-open" : ""}`} aria-hidden="true">⌄</span>
                   </button>
-                  <div className={`scag-mobile-school-card__expand${expanded ? " is-open" : ""}`} aria-hidden={!expanded} inert={!expanded}>
-                    <div className="scag-mobile-school-card__expand-inner">
+                  {archived && <div className="scag-mobile-school-card__archive"><StatusBadge status="inactive">Archived</StatusBadge></div>}
+                  {expanded && (
                     <div className="scag-mobile-school-card__details">
                       <dl>
                         <div><dt>Contact person</dt><dd>{row.school.contact_person || "Not provided"}</dd></div>
@@ -1122,14 +1159,12 @@ export default function AcademicYearsSchoolsPage() {
                         <div><dt>Rental price</dt><dd>{row.rental_price == null ? "Not set" : `₱${Number(row.rental_price).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}</dd></div>
                       </dl>
                       <div className="scag-mobile-school-card__actions">
-                        <Button type="button" variant="primary" onClick={(event) => { event.stopPropagation(); void openSchoolProfile(row); }}>Open profile</Button>
-                        <Button type="button" variant="outline" disabled={busy || archived} onClick={(event) => { event.stopPropagation(); void openSections(row); }}>Manage sections</Button>
-                        <Button type="button" variant="outline" disabled={!canManage || busy || archived} onClick={(event) => { event.stopPropagation(); openEditSchool(row); }}>Edit school</Button>
-                        <Button type="button" variant={row.school.archived_at ? "outline" : "danger"} disabled={!canManage || busy} onClick={(event) => { event.stopPropagation(); void archiveSchool(row, Boolean(row.school.archived_at)); }}>{row.school.archived_at ? "Restore" : "Archive"}</Button>
+                        <Button variant="primary" onClick={() => void openSchoolWorkspace(row)}>Open</Button>
+                        <Button variant="outline" disabled={!canManage || busy || archived} onClick={() => openEditSchool(row)}>Edit school</Button>
+                        <Button variant={row.school.archived_at ? "outline" : "danger"} disabled={!canManage || busy} onClick={() => void archiveSchool(row, Boolean(row.school.archived_at))}>{row.school.archived_at ? "Restore" : "Archive"}</Button>
                       </div>
                     </div>
-                    </div>
-                  </div>
+                  )}
                 </article>
               );
             })}
@@ -1151,35 +1186,35 @@ export default function AcademicYearsSchoolsPage() {
           />
           </div>
         </section>
-      ))}
+      )}
 
-      {profileSchool && <section className="scag-school-workspace" aria-label={`${profileSchool.school.name} workspace`}>
-        <div className="scag-school-workspace__topbar">
-          <Button type="button" variant="outline" onClick={() => { setProfileSchool(null); setSelectedProfileSectionId(null); }}>← All schools</Button>
-          <div className="scag-school-workspace__identity">
-            <div className="scag-school-workspace__eyebrows"><span className="eyebrow">SCHOOL WORKSPACE</span><span className="scag-school-workspace__year">{selectedYear?.name ?? "Academic year"}</span></div>
-            <h1>{profileSchool.school.name}</h1>
-            <p>{profileSchool.school.address || "No address provided"}</p>
-            <div className="scag-school-workspace__meta"><span>{profileSchool.graduation_level === "GRADE_6" ? "Grade 6 · Elementary" : profileSchool.graduation_level === "GRADE_12" ? "Grade 12 · SHS" : "Kinder"}</span><span>{profileSchool.gown_classification === "ANY" ? "Any gown classification" : `${profileSchool.gown_classification} gown`}</span><span>{profileSchool.gown_color} gown</span></div>
-          </div>
-        </div>
-        {profileLoading ? <div className="scag-mobile-school-empty" role="status">Loading school information…</div> : profileError ? <div className="scag-mobile-school-empty scag-school-profile__error" role="alert">{profileError}<Button type="button" variant="outline" onClick={() => void openSchoolProfile(profileSchool)}>Try again</Button></div> : <>
-          {!selectedProfileSectionId ? <div className="scag-school-profile__list">
-            <div className="scag-school-workspace__section-intro"><div><span className="eyebrow">ORGANIZATION</span><h2>Sections</h2><p>Choose a section to manage its student list, labels, and imports.</p></div><Button type="button" disabled={!canManage || busy || Boolean(profileSchool.archived_at || profileSchool.school.archived_at)} onClick={() => { setEditingSectionId(null); setSectionName(""); void openSections(profileSchool); }}>+ Add section</Button></div>
-            <div className="scag-school-workspace__section-summary"><strong>{profileSections.filter((section) => !section.archived_at).length}</strong><span>Active sections</span><i aria-hidden="true" /><strong>{profileStudents.filter((student) => !student.archived_at).length}</strong><span>Registered students</span></div>
-            {profileSections.filter((section) => !section.archived_at).length ? <div className="scag-school-workspace__section-grid">{profileSections.filter((section) => !section.archived_at).map((section) => { const count = profileStudents.filter((student) => student.school_section_id === section.id && !student.archived_at).length; return <article className="scag-school-section-card-wrap" key={section.id}><button type="button" className="scag-school-section-card" onClick={() => { setSelectedProfileSectionId(section.id); setSectionWorkspaceTab("students"); setSelectedLabelStudentIds([]); }}><span className="scag-school-section-card__icon" aria-hidden="true">▤</span><span className="scag-school-section-card__content"><strong>{section.name}</strong><small>{count} {count === 1 ? "student" : "students"}</small><em>Open section <span aria-hidden="true">→</span></em></span></button><div className="scag-school-section-card__actions"><Button type="button" variant="outline" disabled={!canManage || busy} onClick={() => { setSectionsModalSchool(profileSchool); setEditingSectionId(section.id); setSectionName(section.name); }}>Edit</Button><Button type="button" variant="outline" disabled={!canManage || busy} onClick={() => void archiveSection(section)}>Archive</Button></div></article>; })}</div> : <div className="scag-school-workspace__empty"><span aria-hidden="true">▤</span><strong>No active sections</strong><p>Add a section to start registering students and preparing labels.</p><Button type="button" disabled={!canManage || busy || Boolean(profileSchool.archived_at || profileSchool.school.archived_at)} onClick={() => void openSections(profileSchool)}>+ Add section</Button></div>}
-            {profileSections.some((section) => Boolean(section.archived_at)) && <section className="scag-school-archived-sections"><h3>Archived sections</h3>{profileSections.filter((section) => Boolean(section.archived_at)).map((section) => <div className="scag-school-archived-section" key={section.id}><span><strong>{section.name}</strong><small>Archived</small></span><Button type="button" variant="outline" disabled={!canManage || busy} onClick={() => void archiveSection(section, true)}>Restore</Button></div>)}</section>}
-          </div> : <div className="scag-school-profile__list">
-            {(() => { const activeSection = profileSections.find((section) => section.id === selectedProfileSectionId); const sectionStudents = profileStudents.filter((student) => student.school_section_id === selectedProfileSectionId && !student.archived_at); return <>
-              <div className="scag-school-section-workspace__heading"><Button type="button" variant="outline" onClick={() => setSelectedProfileSectionId(null)}>← Sections</Button><div><h2>{activeSection?.name ?? "Section"}</h2><p>{sectionStudents.length} students · {profileSchool.school.name}</p></div><Button type="button" variant="outline" disabled={!canManage || busy || !activeSection} onClick={() => { if (activeSection) { setSectionsModalSchool(profileSchool); setEditingSectionId(activeSection.id); setSectionName(activeSection.name); } }}>Edit section</Button></div>
-              <nav className="scag-school-workspace__tabs" aria-label="Section workspace">{([ ["students", "Students"], ["labels", "Labels"], ["ocr", "OCR Import"] ] as const).map(([item, label]) => <button key={item} type="button" className={sectionWorkspaceTab === item ? "is-active" : ""} onClick={() => setSectionWorkspaceTab(item)}>{label}</button>)}</nav>
-              {sectionWorkspaceTab === "students" && <><div className="scag-school-profile__list-heading"><strong>Students · {sectionStudents.length}</strong><Button type="button" onClick={() => { window.location.href = `/students?schoolYearId=${encodeURIComponent(profileSchool.id)}&sectionId=${encodeURIComponent(selectedProfileSectionId)}`; }}>Manage students</Button></div>{sectionStudents.length ? sectionStudents.map((student) => <div className="scag-school-profile__row" key={student.id}><strong>{student.full_name}</strong><span>Gown size {student.gown_size}</span></div>) : <p className="scag-mobile-school-empty">No students in this section yet.</p>}</>}
-              {sectionWorkspaceTab === "labels" && <><div className="scag-school-profile__list-heading"><div><strong>Student labels</strong><p>Select students from {activeSection?.name}.</p></div><Button type="button" disabled={!selectedLabelStudentIds.length} onClick={printProfileLabels}>Print selected ({selectedLabelStudentIds.length})</Button></div>{sectionStudents.map((student) => <label className="scag-school-profile__select-row" key={student.id}><input type="checkbox" checked={selectedLabelStudentIds.includes(student.id)} onChange={(event) => setSelectedLabelStudentIds((current) => event.target.checked ? [...current, student.id] : current.filter((id) => id !== student.id))}/><span><strong>{student.full_name}</strong><small>Gown size {student.gown_size}</small></span></label>)}{!sectionStudents.length && <p className="scag-mobile-school-empty">Add students to this section before generating labels.</p>}</>}
-              {sectionWorkspaceTab === "ocr" && <div className="scag-school-workspace__ocr"><h2>Import students into {activeSection?.name}</h2><p>Take a picture with your phone camera or upload a student list. Review extracted names before saving them to this section.</p><Button type="button" variant="primary" onClick={() => { window.location.href = `/students?schoolYearId=${encodeURIComponent(profileSchool.id)}&sectionId=${encodeURIComponent(selectedProfileSectionId)}&mode=ocr`; }}>Open camera & OCR import</Button></div>}
-            </>; })()}
-          </div>}
-        </>}
-      </section>}
+      <Modal
+        open={Boolean(profileSchool)}
+        title={profileSchool?.school.name ?? "School profile"}
+        description={profileSchool ? `${selectedYear?.name ?? "Academic year"} · ${profileSchool.graduation_level === "GRADE_6" ? "Grade 6 · Elementary" : profileSchool.graduation_level === "GRADE_12" ? "Grade 12 · SHS" : "Kinder"}` : undefined}
+        onClose={() => setProfileSchool(null)}
+        size="lg"
+      >
+        {profileSchool && <div className="scag-school-profile">
+          <nav className="scag-school-profile__tabs" aria-label="School profile sections">
+            {(["overview", "sections"] as const).map((item) => <button key={item} type="button" className={profileTab === item ? "is-active" : ""} onClick={() => setProfileTab(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}
+          </nav>
+          {profileLoading ? <div className="scag-mobile-school-empty" role="status">Loading school information…</div> : <>
+            {profileTab === "overview" && <div className="scag-school-profile__overview">
+              <div><span>Address</span><strong>{profileSchool.school.address || "Not provided"}</strong></div>
+              <div><span>Contact person</span><strong>{profileSchool.school.contact_person || "Not provided"}</strong></div>
+              <div><span>Contact number</span><strong>{profileSchool.school.contact_number || "Not provided"}</strong></div>
+              <div><span>Gown classification</span><strong>{profileSchool.gown_classification} · {profileSchool.gown_color}</strong></div>
+              <div><span>Rental price per student</span><strong>{profileSchool.rental_price == null ? "Not set" : `₱${Number(profileSchool.rental_price).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}</strong></div>
+              <div><span>Sections</span><strong>{profileSections.filter((section) => !section.archived_at).length}</strong></div>
+            </div>}
+            {profileTab === "sections" && <div className="scag-school-profile__list">
+              <div className="scag-school-profile__list-heading"><strong>Sections</strong><Button disabled={!canManage || busy || Boolean(profileSchool.archived_at || profileSchool.school.archived_at)} onClick={() => void openSections(profileSchool)}>Manage sections</Button></div>
+              {profileSections.filter((section) => !section.archived_at).length ? profileSections.filter((section) => !section.archived_at).map((section) => <div className="scag-school-profile__row" key={section.id}><strong>{section.name}</strong><span>Student roster, labels, and OCR are managed inside this section in the Students workspace.</span></div>) : <p className="scag-mobile-school-empty">No active sections have been added.</p>}
+            </div>}
+          </>}
+        </div>}
+      </Modal>
 
       {confirmation && (
         <ConfirmDialog
@@ -1195,27 +1230,6 @@ export default function AcademicYearsSchoolsPage() {
           }}
         />
       )}
-
-      <Modal
-        open={Boolean(sectionsModalSchool)}
-        title="Manage sections"
-        description={sectionsModalSchool ? `${sectionsModalSchool.school.name} · ${sectionsModalSchool.graduation_level === "GRADE_6" ? "Grade 6" : sectionsModalSchool.graduation_level === "GRADE_12" ? "Grade 12 · SHS" : "Kinder"}` : undefined}
-        onClose={() => { if (!busy) setSectionsModalSchool(null); }}
-        size="md"
-      >
-        {sectionsModalSchool && <div className="schools-sections-manager">
-          <form className="schools-form" onSubmit={(event) => void saveSection(event)}>
-            <FormField label={editingSectionId ? "Edit section name" : "New section name"} htmlFor="managed-section-name">
-              <Input id="managed-section-name" value={sectionName} onChange={(event) => setSectionName(event.target.value)} placeholder="e.g. St. Matthew" required maxLength={100} />
-            </FormField>
-            <div className="ui-modal__actions">
-              {editingSectionId && <Button type="button" variant="outline" onClick={() => { setEditingSectionId(null); setSectionName(""); }}>Cancel edit</Button>}
-              <Button type="submit" disabled={busy || !canManage || !sectionName.trim()}>{busy ? "Saving…" : editingSectionId ? "Save section" : "Add section"}</Button>
-            </div>
-          </form>
-
-        </div>}
-      </Modal>
 
       <Modal
         open={yearModalOpen}
@@ -1451,6 +1465,7 @@ export default function AcademicYearsSchoolsPage() {
           </div>
         </form>
       </Modal>
+      </>}
     </div>
   );
 }

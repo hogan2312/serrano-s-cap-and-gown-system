@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { useNotifications } from "../../components/ui/ToastProvider";
+import { Select } from "../../components/ui/Select";
 import { getSupabaseClient } from "../../lib/supabase";
 
 import {
@@ -113,7 +114,7 @@ export default function UserPermissions({ userId }: Props) {
                   </td>
 
                   <td className="px-4 py-3">
-                    <select
+                    <Select
                       disabled={saving === permission.code}
                       value={
                         override
@@ -124,20 +125,17 @@ export default function UserPermissions({ userId }: Props) {
                       }
                       onChange={(event) => {
                         const value = event.target.value;
-
                         void setOverride(
                           permission.code,
-                          value === "default"
-                            ? null
-                            : value === "allow"
+                          value === "default" ? null : value === "allow"
                         );
                       }}
-                      className="rounded-md border px-3 py-2"
+                      aria-label={`Override for ${permission.label}`}
                     >
                       <option value="default">Use role default</option>
                       <option value="allow">Allow</option>
                       <option value="deny">Deny</option>
-                    </select>
+                    </Select>
                   </td>
                 </tr>
               );

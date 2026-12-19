@@ -21,7 +21,7 @@ export function Toast({ id, message, type = "success", duration = 4500, onDismis
 
   const icon = type === "danger" ? "!" : type === "info" ? "i" : type === "warning" ? "!" : "✓";
   return (
-    <div className={`app-toast app-toast--${type}`} role={type === "danger" ? "alert" : "status"} aria-live={type === "danger" ? "assertive" : "polite"}>
+    <div className={`app-toast app-toast--${type}`} role={type === "danger" ? "alert" : "status"} aria-live={type === "danger" ? "assertive" : "polite"} aria-atomic="true">
       <span className="app-toast__indicator" aria-hidden="true">{icon}</span>
       <p className="app-toast__message">{message}</p>
       <button className="app-toast__close" type="button" onClick={onDismiss} aria-label="Dismiss notification">×</button>

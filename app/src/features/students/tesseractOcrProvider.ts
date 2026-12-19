@@ -2,10 +2,7 @@ import type { OcrExtractedRow, StudentListOcrProvider } from "./ocrImport";
 
 /** Browser-side OCR adapter. Images are processed locally and are not uploaded. */
 export class TesseractStudentListOcrProvider implements StudentListOcrProvider {
-  async extractRows(
-    images: Blob[],
-    onProgress?: (progress: { currentPage: number; totalPages: number; stage: "starting" | "reading" | "complete" }) => void,
-  ): Promise<{ rows: OcrExtractedRow[]; warnings: string[] }> {
+  async extractRows(images: Blob[]): Promise<{ rows: OcrExtractedRow[]; warnings: string[] }> {
     if (!images.length) throw new Error("Add at least one roster image first.");
     const { createWorker } = await import("tesseract.js");
     const worker = await createWorker("eng");
@@ -14,7 +11,6 @@ export class TesseractStudentListOcrProvider implements StudentListOcrProvider {
 
     try {
       for (let pageIndex = 0; pageIndex < images.length; pageIndex += 1) {
-        onProgress?.({ currentPage: pageIndex + 1, totalPages: images.length, stage: "reading" });
         const image = images[pageIndex];
         if (image.size < 20_000) warnings.push(`Page ${pageIndex + 1} is unusually small; check image clarity.`);
         const result = await worker.recognize(image);
@@ -49,7 +45,6 @@ export class TesseractStudentListOcrProvider implements StudentListOcrProvider {
           pageRows += 1;
         }
         if (!pageRows) warnings.push(`No name-and-size rows were recognized on page ${pageIndex + 1}.`);
-        onProgress?.({ currentPage: pageIndex + 1, totalPages: images.length, stage: "complete" });
       }
     } finally {
       await worker.terminate();

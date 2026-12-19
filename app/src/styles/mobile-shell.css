@@ -386,3 +386,57 @@
 .schools-sections-manager__row > div { justify-content: flex-end; }
 @media (max-width: 480px) { .schools-sections-manager__row { align-items: flex-start; flex-direction: column; } .schools-sections-manager__row > div { width: 100%; } .schools-sections-manager__row > div > * { flex: 1; } }
 @media (prefers-reduced-motion: reduce) { .scag-mobile-school-card__expand, .scag-mobile-school-card__chevron { transition: none !important; } }
+
+
+/* Slice 4 — application shell ergonomics and responsive navigation. */
+.app-topbar {
+  position: fixed;
+  top: 0;
+  left: var(--sidebar-width, 258px);
+  right: 0;
+  z-index: 1000;
+  min-height: 68px;
+  background: color-mix(in srgb, var(--surface-bg, #fff) 92%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.app-sidebar { z-index: 1100; }
+.sidebar-scrim { z-index: 1050; }
+.scag-mobile-bottom-nav {
+  grid-template-columns: repeat(var(--scag-nav-count, 5), minmax(0, 1fr));
+  min-height: calc(64px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.scag-mobile-nav-item { min-width: 0; min-height: 48px; border-radius: 10px; transition: color 140ms ease, background-color 140ms ease, transform 140ms ease; }
+.scag-mobile-nav-item:active { transform: scale(.96); }
+.scag-mobile-nav-item:focus-visible { outline: 2px solid var(--focus-ring, #7650a8); outline-offset: -2px; }
+.scag-mobile-nav-item.is-active { background: color-mix(in srgb, var(--brand-primary, #68449a) 9%, transparent); }
+.scag-mobile-nav-icon { display: block; font-size: 1.2rem; line-height: 1.1; font-weight: 800; }
+.scag-mobile-nav-label { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .68rem; line-height: 1.2; }
+@media (max-width: 1023px) {
+  .app-topbar { left: 0; min-height: 62px; padding-top: max(8px, env(safe-area-inset-top, 0px)); }
+  .workspace { margin-left: 0; padding-top: calc(62px + env(safe-area-inset-top, 0px)); }
+  .app-sidebar, .sidebar-scrim, .mobile-menu-trigger { display: none !important; }
+  .workspace-main.scag-has-mobile-nav { padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important; }
+  .scag-mobile-bottom-nav { display: grid !important; }
+}
+@media (min-width: 1024px) {
+  .scag-mobile-bottom-nav { display: none !important; }
+  .workspace-main.scag-has-mobile-nav { padding-bottom: 0 !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scag-mobile-nav-item { transition: none !important; }
+  .scag-mobile-nav-item:active { transform: none; }
+}
+
+
+/* School directory grade chip sits inline with the school name; no full-width gray badge rail. */
+.scag-mobile-school-card__title-row { min-width:0; display:flex; align-items:center; flex-wrap:wrap; gap:5px 8px; }
+.scag-mobile-school-card__title-row strong { min-width:0; }
+.scag-mobile-school-card__title-row .ui-status-badge { font-size:.68rem; line-height:1.2; padding:3px 7px; border-radius:999px; white-space:nowrap; }
+.scag-mobile-school-card__badges { display:none!important; }
+.scag-mobile-school-card__archive { padding:0 15px 8px; }
+.scag-mobile-school-card__summary { min-height:64px; padding:11px 13px; }
+.scag-mobile-school-card__identity { gap:3px; }
+.scag-mobile-school-card__identity strong { font-size:.9rem; }
+.scag-mobile-school-card__identity small { font-size:.73rem; }

@@ -1,15 +1,6 @@
 /* SCAG Motion Primitives, Anti-AI-Slop Guards & Zero-Horizontal-Scroll Responsive Layer */
 
 :root {
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-press: cubic-bezier(0.2, 0, 0, 1);
-  --duration-instant: 90ms;
-  --duration-fast: 160ms;
-  --duration-base: 260ms;
-  --duration-slow: 420ms;
-  --hit-target-min: 44px;
-  --magnetic-max: 6px;
 }
 
 /* Zero horizontal scroll (global guards without breaking sticky/clip behavior) */
@@ -245,3 +236,186 @@ body,
     animation: none !important;
   }
 }
+
+/* Slice 3 — restrained motion primitives. These are opt-in so dense admin
+   screens remain immediate and predictable. */
+:root {
+  --motion-distance-xs: 4px;
+  --motion-distance-sm: 8px;
+  --motion-scale-press: .975;
+  --motion-scale-emphasis: 1.025;
+  --motion-stagger-step: 35ms;
+}
+
+/* Origin-aware surfaces: set data-motion-origin to the side of the trigger. */
+[data-motion-origin="top"] { transform-origin: center top; }
+[data-motion-origin="bottom"] { transform-origin: center bottom; }
+[data-motion-origin="left"] { transform-origin: left center; }
+[data-motion-origin="right"] { transform-origin: right center; }
+.scag-origin-enter {
+  animation: scag-origin-enter var(--duration-fast) var(--ease-out-expo) both;
+}
+@keyframes scag-origin-enter {
+  from { opacity: 0; transform: translateY(var(--motion-distance-xs)) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Short, bounded stagger for small groups only. Apply to a list container;
+   children receive their delay from --scag-stagger-index (0-based). */
+.scag-stagger > * {
+  animation: scag-stagger-in var(--duration-base) var(--ease-out-expo) both;
+  animation-delay: calc(var(--scag-stagger-index, 0) * var(--motion-stagger-step));
+}
+@keyframes scag-stagger-in {
+  from { opacity: 0; transform: translateY(var(--motion-distance-sm)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* A slightly more perceptible success/selection acknowledgement. */
+.scag-motion-emphasis {
+  animation: scag-motion-emphasis 240ms var(--ease-spring) both;
+}
+@keyframes scag-motion-emphasis {
+  0% { transform: scale(1); }
+  45% { transform: scale(var(--motion-scale-emphasis)); }
+  100% { transform: scale(1); }
+}
+
+/* Used by useRubberBandDrag on an already draggable bounded surface. */
+.scag-rubber-band {
+  touch-action: pan-y;
+  overscroll-behavior-x: contain;
+  will-change: transform;
+}
+.scag-rubber-band.is-rubber-banding {
+  transition: transform 180ms var(--ease-spring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scag-origin-enter,
+  .scag-stagger > *,
+  .scag-motion-emphasis { animation: none !important; }
+  .scag-rubber-band.is-rubber-banding { transition: none !important; }
+}
+
+.ui-button.is-magnetic {
+  transform: translate3d(var(--magnetic-x, 0), var(--magnetic-y, 0), 0);
+}
+@media (prefers-reduced-motion: reduce), (pointer: coarse) {
+  .ui-button.is-magnetic { transform: none !important; }
+}
+
+/* Inventory filter refinements: give the broad text search room without
+   compromising the compact filters on tablet and phone layouts. */
+.inventory-filter-panel {
+  grid-template-columns: repeat(4, minmax(135px, 1fr)) minmax(210px, 1.35fr) auto;
+}
+.inventory-filter-panel__search { min-width: 0; }
+.inventory-filter-panel__search .ui-input { min-width: 0; }
+.inventory-mobile-inventory-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.inventory-mobile-inventory-summary > article {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border-color, #e9e3f0);
+  border-radius: 11px;
+  background: var(--surface, #fff);
+}
+.inventory-mobile-inventory-summary > article span {
+  color: var(--text-secondary, #81788d);
+  font-size: 11px;
+  font-weight: 650;
+}
+.inventory-mobile-inventory-summary > article strong {
+  color: var(--text-primary, #352345);
+  font-size: clamp(18px, 2vw, 24px);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1100px) {
+  .inventory-filter-panel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .inventory-filter-panel__search { grid-column: span 2; }
+}
+@media (max-width: 760px) {
+  .inventory-mobile-inventory-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .inventory-filter-panel { grid-template-columns: minmax(0, 1fr); }
+  .inventory-filter-panel__search { grid-column: auto; }
+}
+
+/* Schools → sections → section workspace transitions */
+@keyframes scag-workspace-enter {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(.992); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes scag-card-enter {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.scag-school-workspace.motion-enter { animation: scag-workspace-enter 260ms cubic-bezier(.2,.75,.25,1) both; }
+.scag-school-workspace__heading { display:flex; align-items:flex-end; justify-content:space-between; gap:18px; margin: 18px 0 22px; }
+.scag-school-workspace__heading h2 { margin: 4px 0 6px; }
+.scag-school-workspace__heading p:last-child { margin:0; color:var(--text-muted, #64748b); }
+.scag-workspace-breadcrumb { display:flex; align-items:center; gap:10px; min-height:42px; color:var(--text-muted, #64748b); font-size:.9rem; }
+.scag-workspace-breadcrumb button { border:0; background:transparent; color:var(--accent, #7652a5); font:inherit; font-weight:700; cursor:pointer; padding:8px 4px; border-radius:8px; }
+.scag-workspace-breadcrumb button:hover { background:var(--surface-hover, rgba(118,82,165,.09)); }
+.scag-workspace-breadcrumb strong { color:var(--text-primary, #252033); }
+.scag-school-section-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr)); gap:14px; }
+.scag-school-section-card { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:9px; min-height:150px; padding:19px; text-align:left; border:1px solid var(--border-subtle, #e5e1eb); border-radius:16px; background:var(--surface, #fff); color:var(--text-primary, #252033); box-shadow:0 2px 8px rgba(30,20,50,.035); cursor:pointer; transition:transform 180ms cubic-bezier(.2,.8,.2,1),box-shadow 180ms ease,border-color 180ms ease; animation:scag-card-enter 280ms both; }
+.scag-school-section-card:hover:not(:disabled) { transform:translateY(-3px); border-color:var(--accent, #7652a5); box-shadow:0 12px 28px rgba(50,30,80,.10); }
+.scag-school-section-card:active:not(:disabled) { transform:translateY(1px) scale(.985); }
+.scag-school-section-card:focus-visible,.scag-workspace-breadcrumb button:focus-visible { outline:3px solid color-mix(in srgb,var(--accent, #7652a5) 42%,transparent); outline-offset:3px; }
+.scag-school-section-card:disabled { opacity:.55; cursor:not-allowed; }
+.scag-school-section-card__icon { display:grid; place-items:center; width:38px; height:38px; border-radius:12px; color:var(--accent, #7652a5); background:color-mix(in srgb,var(--accent, #7652a5) 11%,transparent); font-size:1.15rem; }
+.scag-school-section-card strong { font-size:1rem; }
+.scag-school-section-card small { color:var(--text-muted, #64748b); }
+.scag-school-section-card__arrow { position:absolute; right:18px; bottom:18px; color:var(--accent, #7652a5); font-size:1.2rem; transition:transform 180ms ease; }
+.scag-school-section-card:hover .scag-school-section-card__arrow { transform:translateX(4px); }
+@media (max-width:640px) { .scag-school-workspace__heading { align-items:flex-start; flex-direction:column; } .scag-school-section-grid { grid-template-columns:1fr; } .scag-school-section-card { min-height:118px; } }
+@media (prefers-reduced-motion:reduce) { .scag-school-workspace.motion-enter,.scag-school-section-card { animation:none!important; transition:none!important; } }
+.scag-school-section-actions { display:flex; gap:8px; padding:8px 2px 0; }
+.scag-school-section-actions button { border:0; background:transparent; color:var(--accent, #7652a5); font:inherit; font-size:.8rem; font-weight:700; padding:6px 9px; border-radius:8px; cursor:pointer; }
+.scag-school-section-actions button:last-child { color:var(--danger, #b42318); }
+.scag-school-section-actions button:hover:not(:disabled) { background:var(--surface-hover, rgba(118,82,165,.08)); }
+.scag-school-section-actions button:disabled { opacity:.45; cursor:not-allowed; }
+.scag-school-section-card-wrap { min-width:0; }
+.scag-school-section-actions { display:flex; gap:8px; padding:8px 2px 0; }
+.scag-school-section-actions button { border:0; background:transparent; color:var(--accent, #7652a5); font:inherit; font-size:.8rem; font-weight:700; padding:6px 9px; border-radius:8px; cursor:pointer; }
+.scag-school-section-actions button:last-child { color:var(--danger, #b42318); }
+.scag-school-section-actions button:hover:not(:disabled) { background:var(--surface-hover, rgba(118,82,165,.08)); }
+.scag-school-section-actions button:disabled { opacity:.45; cursor:not-allowed; }
+.scag-section-tool-tabs { display:flex; gap:6px; padding:5px; margin:12px 0 14px; width:max-content; max-width:100%; border:1px solid var(--border-subtle, #e5e1eb); border-radius:13px; background:var(--surface-muted, #f7f5fa); }
+.scag-section-tool-tabs button { border:0; border-radius:9px; padding:10px 16px; background:transparent; color:var(--text-muted, #64748b); font:inherit; font-weight:700; cursor:pointer; transition:background 160ms ease,color 160ms ease,transform 160ms ease; }
+.scag-section-tool-tabs button.is-active { color:var(--accent-contrast, #fff); background:var(--accent, #7652a5); box-shadow:0 3px 10px rgba(70,40,100,.16); }
+.scag-section-tool-tabs button:active { transform:scale(.97); }
+.scag-section-tool-panel { min-height:220px; display:flex; flex-direction:column; justify-content:center; gap:18px; }
+.scag-section-tool-panel h2 { margin:4px 0 8px; }
+.scag-section-tool-panel p:not(.eyebrow) { color:var(--text-muted, #64748b); }
+.scag-section-tool-actions { display:flex; flex-wrap:wrap; gap:10px; }
+@media (max-width:480px) { .scag-section-tool-tabs { width:100%; } .scag-section-tool-tabs button { flex:1; padding:10px 8px; } .scag-section-tool-actions { flex-direction:column; } .scag-section-tool-actions button { width:100%; } }
+.scag-school-section-grid > .scag-school-section-card-wrap:nth-child(1) { animation-delay: 25ms; }
+.scag-school-section-grid > .scag-school-section-card-wrap:nth-child(2) { animation-delay: 55ms; }
+.scag-school-section-grid > .scag-school-section-card-wrap:nth-child(3) { animation-delay: 85ms; }
+.scag-school-section-grid > .scag-school-section-card-wrap:nth-child(4) { animation-delay: 115ms; }
+.scag-school-section-grid > .scag-school-section-card-wrap:nth-child(n+5) { animation-delay: 145ms; }
+.scag-school-workspace__actions { display:flex; align-items:center; gap:12px; }
+@media (max-width:640px) { .scag-school-workspace__actions { width:100%; align-items:stretch; flex-direction:column; } }
+
+
+/* Compact section cards: reduce vertical footprint while keeping generous touch targets. */
+.scag-school-section-grid { gap: 9px; }
+.scag-school-section-card { min-height: 68px; padding: 11px 42px 11px 12px; border-radius: 13px; display: grid; grid-template-columns: 34px minmax(0,1fr); grid-template-rows: auto auto; align-content: center; align-items: center; column-gap: 11px; row-gap: 2px; }
+.scag-school-section-card__icon { grid-column: 1; grid-row: 1 / span 2; width: 32px; height: 32px; border-radius: 10px; }
+.scag-school-section-card strong { grid-column: 2; grid-row: 1; font-size: .92rem; line-height: 1.25; }
+.scag-school-section-card small { grid-column: 2; grid-row: 2; font-size: .73rem; line-height: 1.2; }
+.scag-school-section-card__arrow { right: 13px; top: 50%; bottom: auto; transform: translateY(-50%); }
+.scag-school-section-card:hover .scag-school-section-card__arrow { transform: translate(3px,-50%); }
+.scag-school-section-actions { padding: 3px 1px 0; gap: 4px; }
+.scag-school-section-actions button { padding: 4px 8px; min-height: 30px; }
+@media (max-width:640px) { .scag-school-section-grid { grid-template-columns: 1fr; gap: 8px; } .scag-school-section-card { min-height: 64px; } }
+@media (prefers-reduced-motion:reduce) { .scag-school-section-card { animation:none!important; transition:none!important; } }

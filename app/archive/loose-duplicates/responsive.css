@@ -1,0 +1,97 @@
+/* SCAG responsive foundation — desktop, tablet and mobile */
+:root {
+  --sidebar-width: 260px;
+  --content-gutter: clamp(14px, 2.2vw, 34px);
+}
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { width: 100%; max-width: 100%; overflow-x: hidden; }
+#root, .app-shell, .workspace, .workspace-content { min-width: 0; max-width: 100%; }
+.app-shell { width: 100%; overflow-x: clip; }
+.workspace { width: calc(100% - var(--sidebar-width)); max-width: calc(100% - var(--sidebar-width)); }
+.workspace-content { padding-inline: var(--content-gutter); }
+
+/* Keep navigation usable while removing the visible scrollbar. */
+.app-sidebar { overscroll-behavior: contain; }
+.app-sidebar__nav {
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior-y: contain;
+}
+.app-sidebar__nav::-webkit-scrollbar,
+.app-sidebar::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* Prevent long labels, controls and grid children from forcing page width. */
+.workspace-content * { min-width: 0; }
+.workspace-content :is(img, video, canvas, svg) { max-width: 100%; }
+.workspace-content :is(input, select, textarea) { max-width: 100%; }
+.workspace-content :is(button, a) { overflow-wrap: anywhere; }
+.workspace-content :is(.page-heading, .ui-page-header, .inventory-heading, .ops-toolbar, .users-toolbar, .students-toolbar) { flex-wrap: wrap; }
+.workspace-content :is(.metric-grid, .inventory-metrics, .content-grid, .reports-control-grid) > * { min-width: 0; }
+.workspace-content :is(.table-wrap, .table-responsive, .data-table-wrap, .inventory-table-wrap, .students-table-wrap, .reports-table-wrap) {
+  width: 100%; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.workspace-content table { max-width: 100%; }
+.workspace-content :is(.modal, .modal-content, .dialog, .confirm-dialog, [role="dialog"]) { max-width: min( min( calc(100vw - 28px), 760px), 100%); }
+
+@media (max-width: 1024px) {
+  .workspace { width: 100%; max-width: 100%; margin-left: 0; }
+  .app-sidebar { width: min(320px, 88vw); max-width: 88vw; }
+  .app-topbar { padding-inline: 18px; }
+  .workspace-content { padding-top: 22px; }
+}
+
+@media (max-width: 760px) {
+  :root { --content-gutter: 14px; }
+  .app-topbar { min-height: 60px; gap: 10px; padding: 9px 12px; }
+  .app-topbar__page { min-width: 0; flex: 1 1 auto; }
+  .app-topbar__eyebrow { display: none; }
+  .app-topbar__current { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+  .app-topbar__right { flex: 0 0 auto; gap: 6px; }
+  .workspace-content { padding: 18px var(--content-gutter) 28px; }
+  .network-banner { margin-inline: var(--content-gutter); overflow-wrap: anywhere; }
+  .workspace-content :is(.page-heading, .ui-page-header, .inventory-heading, .students-heading) { align-items: stretch; flex-direction: column; gap: 12px; }
+  .workspace-content :is(.ui-page-header__actions, .inventory-heading-actions, .page-actions) { width: 100%; justify-content: flex-start; flex-wrap: wrap; }
+  .workspace-content :is(.ui-page-header__actions, .inventory-heading-actions, .page-actions) > button { flex: 1 1 auto; }
+  .workspace-content :is(.metric-grid, .inventory-metrics) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .workspace-content :is(.content-grid, .reports-control-grid) { grid-template-columns: minmax(0, 1fr); }
+  .workspace-content :is(.panel, .card, .ui-card, .inventory-table-card) { max-width: 100%; }
+  .workspace-content :is(.form-grid, .form-row, .filter-grid) { grid-template-columns: minmax(0, 1fr) !important; }
+  .workspace-content :is(.form-actions, .toolbar-actions) { flex-wrap: wrap; }
+  .workspace-content :is(.form-actions, .toolbar-actions) > * { flex: 1 1 auto; }
+  .workspace-content :is(.modal-overlay, .dialog-overlay) { padding: 12px; align-items: center; }
+  .workspace-content :is(.modal, .modal-content, .dialog) { width: 100%; max-height: calc(100dvh - 24px); overflow-y: auto; }
+}
+
+@media (max-width: 480px) {
+  :root { --content-gutter: 12px; }
+  .app-topbar { padding-inline: 10px; }
+  .app-topbar__current { font-size: 14px; }
+  .workspace-content { padding: 15px var(--content-gutter) 24px; }
+  .workspace-content :is(.metric-grid, .inventory-metrics) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .workspace-content :is(.metric-card, .inventory-metric) { padding: 12px; }
+  .workspace-content :is(.metric-card strong, .inventory-metric strong) { font-size: clamp(19px, 6vw, 24px); }
+  .workspace-content :is(.panel, .card, .ui-card) { padding: 13px; }
+  .workspace-content :is(button, .primary-button, .btn-primary, .ui-button) { min-height: 40px; }
+  .app-sidebar { padding: max(16px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 350px) {
+  .workspace-content :is(.metric-grid, .inventory-metrics) { grid-template-columns: minmax(0, 1fr); }
+  .app-topbar__right { gap: 3px; }
+}
+
+/* iOS safe areas and touch ergonomics. */
+@supports (padding: max(0px)) {
+  .app-topbar { padding-top: max(9px, env(safe-area-inset-top)); }
+  .workspace-content { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+  .sidebar-scrim { touch-action: manipulation; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

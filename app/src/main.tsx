@@ -8,8 +8,6 @@ import { queryClient } from "./lib/query/queryClient";
 import App from "./app/App.tsx";
 import PWAUpdatePrompt from "./components/PWAUpdatePrompt";
 import PWAInstallPrompt from "./components/PWAInstallPrompt";
-import "./styles/labels.css";
-import "./styles/mobile-shell.css";
 
 window.addEventListener("error", (event) => {
   console.error(

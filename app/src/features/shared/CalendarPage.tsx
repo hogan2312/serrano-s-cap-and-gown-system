@@ -15,6 +15,8 @@ export function CalendarPage() {
   const types = useRows("calendar_event_types");
   const [years, setYears] = useState<Row[]>([]);
   const [tab, setTab] = useState("events");
+  const [schoolFilter, setSchoolFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState("all");
   const [modal, setModal] = useState<"day" | "event" | "type" | "week" | "">("");
   const [selectedDate, setSelectedDate] = useState(dateKey(new Date()));
   const [month, setMonth] = useState(() => startOfMonth(new Date()));
@@ -37,28 +39,29 @@ export function CalendarPage() {
   }, [modal, busy]);
 
   const refresh = () => Promise.all([events.refresh(), types.refresh()]);
+  const currentYearSchools = useMemo(() => years.filter((row) =>
+    row.academic_years?.is_current === true && !row.academic_years?.archived_at
+  ), [years]);
+  const currentSchoolIds = useMemo(() => new Set(currentYearSchools.map((row) => String(row.id))), [currentYearSchools]);
+  const visibleEvents = useMemo(() => events.rows.filter((event) =>
+    currentSchoolIds.has(String(event.school_academic_year_id)) &&
+    (schoolFilter === "all" || String(event.school_academic_year_id) === schoolFilter) &&
+    (typeFilter === "all" || String(event.event_type_id) === typeFilter)
+  ), [events.rows, currentSchoolIds, schoolFilter, typeFilter]);
   const eventsByDay = useMemo(() => {
     const grouped: Record<string, Row[]> = {};
-    events.rows.forEach((event) => { if (event.event_date) (grouped[event.event_date] ||= []).push(event); });
+    visibleEvents.forEach((event) => { if (event.event_date) (grouped[event.event_date] ||= []).push(event); });
     Object.values(grouped).forEach((list) => list.sort((a, b) => String(a.title).localeCompare(String(b.title))));
     return grouped;
-  }, [events.rows]);
+  }, [visibleEvents]);
   const selectedEvents = eventsByDay[selectedDate] || [];
   const todayKey = dateKey(new Date());
   const weekEndKey = dateKey(new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() + 7));
-  const incomingWeek = useMemo(() => events.rows
+  const incomingWeek = useMemo(() => visibleEvents
     .filter((ev) => ev.event_date > todayKey && ev.event_date <= weekEndKey)
     .sort((a, b) => String(a.event_date).localeCompare(String(b.event_date)) || String(a.title).localeCompare(String(b.title))),
-    [events.rows, todayKey, weekEndKey]);
+    [visibleEvents, todayKey, weekEndKey]);
   const monthLabel = month.toLocaleDateString(undefined, { month: "long", year: "numeric" });
-  const monthEvents = useMemo(() => events.rows
-    .filter((event) => {
-      if (!event.event_date) return false;
-      const eventDate = String(event.event_date);
-      return eventDate.startsWith(`${month.getFullYear()}-${pad(month.getMonth() + 1)}-`);
-    })
-    .sort((a, b) => String(a.event_date).localeCompare(String(b.event_date)) || String(a.title).localeCompare(String(b.title))),
-    [events.rows, month]);
   const days = useMemo(() => {
     const first = startOfMonth(month); const offset = (first.getDay() + 6) % 7;
     const from = new Date(first.getFullYear(), first.getMonth(), 1 - offset);
@@ -67,9 +70,6 @@ export function CalendarPage() {
   const schoolFor = (id: string) => years.find((y) => String(y.id) === String(id))?.schools?.name || "School";
   const typeFor = (id: string) => types.rows.find((t) => String(t.id) === String(id))?.name || "Event";
   const openDay = (date: Date) => { setSelectedDate(dateKey(date)); setModal("day"); setError(""); };
-  const currentYearSchools = useMemo(() => years.filter((row) =>
-    row.academic_years?.is_current === true && !row.academic_years?.archived_at
-  ), [years]);
   const openEvent = () => { setEditingEventId(null); setF({ event_date: selectedDate, school_academic_year_id: "", event_type_id: "", remarks: "" }); setError(""); setModal("event"); };
   const openEditEvent = (event: Row) => {
     const assignment = years.find((row) => String(row.id) === String(event.school_academic_year_id));
@@ -113,7 +113,13 @@ export function CalendarPage() {
   return <section className="page-container ops-page calendar-page">
     {referenceError && <Notice>{`Reference data: ${referenceError}`}</Notice>}
     <PageHead title="Calendar" subtitle="Plan graduations and important school activities." />
-    <div className="ops-tabs"><button className={tab === "events" ? "active" : ""} onClick={() => setTab("events")}>Calendar</button><button className={tab === "table" ? "active" : ""} onClick={() => setTab("table")}>Agenda</button><button className={tab === "types" ? "active" : ""} onClick={() => setTab("types")}>Event types</button></div>
+    <div className="ops-tabs"><button className={tab === "events" ? "active" : ""} onClick={() => setTab("events")}>Calendar</button><button className={tab === "table" ? "active" : ""} onClick={() => setTab("table")}>Events table</button><button className={tab === "types" ? "active" : ""} onClick={() => setTab("types")}>Event types</button></div>
+    {(tab === "events" || tab === "table") && <div className="calendar-filter-bar" aria-label="Filter calendar events">
+      <label><span>School</span><SelectInput value={schoolFilter} onChange={(e) => setSchoolFilter(e.target.value)}><option value="all">All current-year schools</option>{currentYearSchools.map((school) => <option key={school.id} value={school.id}>{school.schools?.name || "School"}</option>)}</SelectInput></label>
+      <label><span>Event type</span><SelectInput value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}><option value="all">All event types</option>{types.rows.map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}</SelectInput></label>
+      {(schoolFilter !== "all" || typeFilter !== "all") && <Button type="button" variant="outline" onClick={() => { setSchoolFilter("all"); setTypeFilter("all"); }}>Clear filters</Button>}
+      <span className="calendar-filter-count">Showing {visibleEvents.length} of {events.rows.length} events</span>
+    </div>}
     {error && <Notice>{error}</Notice>}
     {tab === "events" && <section className="calendar-overview-grid">
       <div className="calendar-overview-card"><div className="calendar-overview-heading"><h3>Events today</h3><span>{(eventsByDay[dateKey(new Date())] || []).length}</span></div>
@@ -131,7 +137,7 @@ export function CalendarPage() {
         </button>; })}
       </div>
     </div>}
-    {tab === "table" && <section className="calendar-agenda-page" aria-label="Calendar agenda"><div className="calendar-type-toolbar"><div><h3>{monthLabel} agenda</h3><p>Events shown for the month currently displayed on the calendar.</p></div><span>{monthEvents.length} {monthEvents.length === 1 ? "event" : "events"}</span></div>{monthEvents.length ? <div className="calendar-agenda-list">{monthEvents.map((event) => <button type="button" className="calendar-mobile-agenda__item" key={event.id} onClick={() => { setSelectedDate(event.event_date); openEditEvent(event); }}><span className="calendar-mobile-agenda__date"><strong>{new Date(`${event.event_date}T12:00:00`).getDate()}</strong><small>{new Date(`${event.event_date}T12:00:00`).toLocaleDateString(undefined, { month: "short" })}</small></span><span className="calendar-mobile-agenda__copy"><strong>{event.title}</strong><small>{schoolFor(event.school_academic_year_id)} · {typeFor(event.event_type_id)}</small>{event.remarks && <small>{event.remarks}</small>}</span><span className="calendar-mobile-agenda__arrow" aria-hidden="true">›</span></button>)}</div> : <p className="calendar-overview-empty">No events scheduled this month.</p>}</section>}
+    {tab === "table" && <><div className="calendar-type-toolbar"><h3>Events</h3><span>{visibleEvents.length} shown</span></div><Table headers={["Date", "Event", "School", "Event type", "Remarks", "Action"]}>{[...visibleEvents].sort((a,b) => String(b.event_date).localeCompare(String(a.event_date))).map((ev) => <tr key={ev.id}><td>{displayDate(ev.event_date)}</td><td><strong>{ev.title}</strong></td><td>{schoolFor(ev.school_academic_year_id)}</td><td>{typeFor(ev.event_type_id)}</td><td>{ev.remarks || "—"}</td><td><Button className="calendar-small-action" variant="outline" onClick={() => { setSelectedDate(ev.event_date); openEditEvent(ev); }}>Edit</Button></td></tr>)}</Table></>}
 
     {tab === "types" && <><div className="calendar-type-toolbar"><h3>Manage event types</h3><Button onClick={() => { setEditingTypeId(null); setF({ name: "" }); setModal("type"); }}>＋ Add event type</Button></div><Table headers={["Event type", "Action"]}>{types.rows.map((t) => <tr key={t.id}><td>{t.name}</td><td><Button className="calendar-small-action" variant="outline" onClick={() => { setEditingTypeId(String(t.id)); setF({ name: t.name }); setError(""); setModal("type"); }}>Edit</Button></td></tr>)}</Table></>}
 
@@ -161,4 +167,3 @@ export function CalendarPage() {
     </div>, document.body)}
   </section>;
 }
-

@@ -34,7 +34,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="app-toast-region" aria-label="Notifications" aria-relevant="additions" aria-atomic="false">
+      <div className="app-toast-region" role="region" aria-label="Notifications" aria-relevant="additions" aria-atomic="false">
         {items.map((item) => (
           <Toast key={item.id} id={item.id} message={item.message} type={item.type} duration={item.duration} onDismiss={() => dismiss(item.id)} />
         ))}

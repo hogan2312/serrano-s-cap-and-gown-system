@@ -646,3 +646,63 @@
   .workspace-content .users-page .users-role-permissions-link { align-items: stretch; gap: 12px; padding: 16px; }
   .workspace-content .users-page .users-role-permissions-link .ui-button { width: 100%; min-height: 44px; justify-content: center; }
 }
+
+/* Slice 2: consistent, tactile and accessible shared primitives. */
+.ui-button {
+  position: relative;
+  isolation: isolate;
+  min-height: 42px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease,
+    box-shadow .16s ease, transform .12s cubic-bezier(.2,.8,.2,1);
+}
+.ui-button:active:not(:disabled) { transform: translateY(1px) scale(.975); }
+.ui-button:focus-visible,
+.scag-select__trigger:focus-visible,
+.scag-select__option:focus-visible,
+.scag-select__search:focus-visible,
+.ui-modal__close:focus-visible,
+.app-toast__close:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-primary, #68449a) 35%, transparent);
+  outline-offset: 2px;
+}
+.ui-button__spinner {
+  width: 14px; height: 14px; flex: 0 0 14px;
+  border: 2px solid currentColor; border-right-color: transparent;
+  border-radius: 50%; animation: scag-spin .7s linear infinite;
+}
+@keyframes scag-spin { to { transform: rotate(360deg); } }
+.scag-select { position: relative; min-width: 0; }
+.scag-select__trigger { display:flex; align-items:center; justify-content:space-between; gap:12px; text-align:left; cursor:pointer; }
+.scag-select__trigger:disabled { cursor:not-allowed; opacity:.58; }
+.scag-select__trigger > span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.scag-select__chevron { flex:0 0 auto; color:var(--color-muted,#746b80); }
+.scag-select__popover {
+  position:absolute; z-index:var(--z-dropdown, 1100); top:calc(100% + 6px); left:0;
+  width:100%; min-width:min(240px, calc(100vw - 32px)); max-height:min(340px, 55dvh);
+  display:grid; grid-template-rows:auto minmax(0,1fr); overflow:hidden;
+  border:1px solid var(--color-border,#e4ddeb); border-radius:12px; background:var(--color-surface,#fff);
+  box-shadow:0 16px 38px rgb(30 18 45 / 16%);
+  transform-origin:top center; animation:scag-pop-in .13s cubic-bezier(.2,.8,.2,1) both;
+}
+.scag-select__search-wrap { display:flex; align-items:center; gap:6px; padding:8px; border-bottom:1px solid var(--color-border,#eee8f3); }
+.scag-select__search { width:100%; min-width:0; min-height:36px; padding:7px 9px; border:1px solid var(--color-border,#e4ddeb); border-radius:7px; color:var(--color-text,#2c2434); background:var(--color-surface,#fff); font:inherit; font-size:13px; }
+.scag-select__clear { width:34px; height:34px; flex:0 0 34px; border:0; border-radius:7px; background:transparent; color:var(--color-muted,#746b80); font-size:20px; cursor:pointer; }
+.scag-select__list { min-height:0; overflow:auto; overscroll-behavior:contain; padding:5px; }
+.scag-select__option { display:block; width:100%; min-height:38px; padding:9px 10px; border:0; border-radius:7px; background:transparent; color:var(--color-text,#30283a); text-align:left; font:inherit; font-size:13px; cursor:pointer; }
+.scag-select__option:hover,.scag-select__option--active { background:var(--color-accent-soft,#f2ecf8); }
+.scag-select__option--selected { color:var(--color-primary,#68449a); font-weight:750; }
+.scag-select__option:disabled { opacity:.45; cursor:not-allowed; }
+.scag-select__empty { padding:16px 10px; color:var(--color-muted,#746b80); text-align:center; font-size:12px; }
+.ui-modal-backdrop { animation:scag-backdrop-in .14s ease-out both; }
+.ui-modal { transform-origin:center; animation:scag-modal-in .18s cubic-bezier(.2,.8,.2,1) both; }
+.ui-modal__close { display:grid; place-items:center; min-width:40px; min-height:40px; border:1px solid transparent; border-radius:9px; background:transparent; color:var(--color-muted,#746b80); font-size:23px; cursor:pointer; }
+.ui-modal__close:disabled { opacity:.4; cursor:not-allowed; }
+.app-toast__close { display:grid; place-items:center; min-width:36px; min-height:36px; border-radius:8px; }
+@keyframes scag-pop-in { from { opacity:0; transform:translateY(-4px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes scag-backdrop-in { from { opacity:0; } to { opacity:1; } }
+@keyframes scag-modal-in { from { opacity:0; transform:translateY(7px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-button,.scag-select__popover,.ui-modal-backdrop,.ui-modal { animation:none !important; transition:none !important; }
+}

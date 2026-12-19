@@ -1,6 +1,6 @@
-import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
-import { TablePagination } from "./TablePagination";
-import { Skeleton } from "./Skeleton";
+import { useEffect, useId, useMemo, useState, type ReactNode, type SetStateAction } from "react";
+import { TablePagination } from "./ui/TablePagination";
+import { Skeleton } from "./ui/Skeleton";
 
 export type DataTableColumn<T> = {
   key: string;
@@ -151,7 +151,11 @@ export function DataTable<T>({
         total={total}
         page={activePage}
         pageSize={activePageSize}
-        onPageChange={serverPagination ? (next) => serverPagination.onPageChange(typeof next === "function" ? next(activePage) : next) : setPage}
+        onPageChange={(next: SetStateAction<number>) => {
+          const resolvedPage = typeof next === "function" ? next(activePage) : next;
+          if (serverPagination) serverPagination.onPageChange(resolvedPage);
+          else setPage(resolvedPage);
+        }}
         onPageSizeChange={serverPagination ? serverPagination.onPageSizeChange : changePageSize}
         pageSizeOptions={pageSizeOptions}
         loading={loading}

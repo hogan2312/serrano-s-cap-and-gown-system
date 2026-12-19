@@ -13,10 +13,10 @@ export interface OcrExtractedRow {
 }
 
 export interface StudentListOcrProvider {
-  extractRows(
-    images: Blob[],
-    onProgress?: (progress: { currentPage: number; totalPages: number; stage: "starting" | "reading" | "complete" }) => void,
-  ): Promise<{ rows: OcrExtractedRow[]; warnings: string[] }>;
+  extractRows(images: Blob[]): Promise<{
+    rows: OcrExtractedRow[];
+    warnings: string[];
+  }>;
 }
 
 export type ReviewRowStatus = "ready" | "warning" | "error";

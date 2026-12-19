@@ -74,6 +74,36 @@ async function hasManageUsersPermission(
   return !!permission;
 }
 
+
+async function getTargetRole(admin: any, userId: string): Promise<string | null> {
+  const { data, error } = await admin
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data?.role ?? null;
+}
+
+async function canManageTarget(
+  admin: any,
+  callerId: string,
+  targetUserId: string
+): Promise<boolean> {
+  if (callerId === targetUserId) return true;
+  const targetRole = await getTargetRole(admin, targetUserId);
+  if (!targetRole) return false;
+
+  // Only a Super Admin may inspect or modify another Super Admin account.
+  if (targetRole === "super_admin") {
+    const callerRole = await getTargetRole(admin, callerId);
+    return callerRole === "super_admin";
+  }
+
+  return true;
+}
+
 async function writeAuditLog(
   admin: any,
   entry: {
@@ -104,6 +134,10 @@ export default {
     { auth: "user" },
     async (req, ctx) => {
       try {
+        if (req.method !== "POST") {
+          return jsonResponse({ error: "Method not allowed." }, 405);
+        }
+
         const callerId = ctx.userClaims?.id;
 
         if (!callerId) {
@@ -138,6 +172,9 @@ export default {
           if (!userId) {
             return jsonResponse({ error: "User ID is required." }, 400);
           }
+          if (!(await canManageTarget(admin, callerId, userId))) {
+            return jsonResponse({ error: "Only a Super Admin can access another Super Admin account." }, 403);
+          }
 
           const { data: target, error: targetError } =
             await admin.auth.admin.getUserById(userId);
@@ -164,6 +201,9 @@ export default {
 
           if (!userId) {
             return jsonResponse({ error: "User ID is required." }, 400);
+          }
+          if (!(await canManageTarget(admin, callerId, userId))) {
+            return jsonResponse({ error: "Only a Super Admin can modify another Super Admin account." }, 403);
           }
 
           if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -255,6 +295,14 @@ export default {
             );
           }
 
+          const callerRole = await getTargetRole(admin, callerId);
+          if (role === "admin" && callerRole !== "super_admin") {
+            return jsonResponse(
+              { error: "Only a Super Admin can create an Admin account." },
+              403
+            );
+          }
+
           if (password.length < 8) {
             return jsonResponse(
               { error: "Password must contain at least 8 characters." },
@@ -286,22 +334,24 @@ export default {
           // The database trigger already creates the profile
           // and assigns the default staff role.
           // Update that role to the requested role.
-          const { error: roleUpdateError } = await admin
+          const { data: assignedRole, error: roleUpdateError } = await admin
             .from("user_roles")
             .update({
               role,
               assigned_by: callerId,
               assigned_at: new Date().toISOString(),
             })
-            .eq("user_id", newUserId);
+            .eq("user_id", newUserId)
+            .select("role")
+            .maybeSingle();
 
-          if (roleUpdateError) {
+          if (roleUpdateError || !assignedRole || assignedRole.role !== role) {
             // Roll back Auth account if role assignment fails.
             await admin.auth.admin.deleteUser(newUserId);
 
             return jsonResponse(
               {
-                error: `Account created, but role assignment failed: ${roleUpdateError.message}`,
+                error: `Account created, but role assignment could not be verified: ${roleUpdateError?.message ?? "No matching role record was updated."}`,
               },
               500
             );
@@ -356,6 +406,9 @@ export default {
           if (targetProfileError) throw targetProfileError;
           if (!targetProfile) {
             return jsonResponse({ error: "User profile not found." }, 404);
+          }
+          if (!(await canManageTarget(admin, callerId, userId))) {
+            return jsonResponse({ error: "Only a Super Admin can modify another Super Admin account." }, 403);
           }
 
           const { data: targetRole, error: targetRoleError } = await admin
@@ -438,6 +491,9 @@ export default {
           if (currentProfileError) throw currentProfileError;
           if (!currentProfile) {
             return jsonResponse({ error: "User profile not found." }, 404);
+          }
+          if (!(await canManageTarget(admin, callerId, userId))) {
+            return jsonResponse({ error: "Only a Super Admin can modify another Super Admin account." }, 403);
           }
 
           if (currentProfile.is_active === isActive) {

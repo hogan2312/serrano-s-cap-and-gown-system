@@ -84,7 +84,14 @@ function escapeHtml(value: string) {
   );
 }
 
-export default function StudentsPage() {
+type StudentsPageProps = {
+  initialSchoolYearId?: string;
+  initialSectionId?: string;
+  embedded?: boolean;
+  onBack?: () => void;
+};
+
+export default function StudentsPage({ initialSchoolYearId, initialSectionId, embedded = false, onBack }: StudentsPageProps = {}) {
   const db = getSupabaseClient();
   const queryClient = useQueryClient();
   const { hasPermission, loading: permissionLoading } = usePermissions();
@@ -147,6 +154,7 @@ export default function StudentsPage() {
       { id: 3, full_name: "", gown_size: "" },
     ]);
   const [blankLabelCount] = useState(8);
+  const [embeddedTab, setEmbeddedTab] = useState<"students" | "labels" | "ocr">("students");
   const [mobileOcrStep, setMobileOcrStep] = useState<"capture" | "review" | null>(null);
   const [mobileOcrRows, setMobileOcrRows] = useState<OcrExtractedRow[]>([]);
   const [mobileOcrWarnings, setMobileOcrWarnings] = useState<string[]>([]);
@@ -288,9 +296,29 @@ export default function StudentsPage() {
         },
       });
       setSections(data);
+      return data;
     },
     [db, queryClient],
   );
+  // When opened from the Schools workspace, hydrate the exact school/section
+  // context without showing the standalone school and section directories.
+  useEffect(() => {
+    if (!embedded || !initialSchoolYearId || !initialSectionId || loading || !schoolYears.length) return;
+    const schoolYear = schoolYears.find((row) => row.id === initialSchoolYearId);
+    if (!schoolYear) return;
+    let cancelled = false;
+    setSelectedYearId(schoolYear.academic_year_id);
+    setSelectedSchoolYear(schoolYear);
+    void loadSections(schoolYear.id).then((rows) => {
+      if (cancelled) return;
+      const section = rows.find((row) => row.id === initialSectionId);
+      if (section) setSelectedSection(section);
+    }).catch((error) => {
+      if (!cancelled) notify(`Unable to open section. ${messageOf(error)}`, "danger");
+    });
+    return () => { cancelled = true; };
+  }, [embedded, initialSchoolYearId, initialSectionId, loading, schoolYears, loadSections]);
+
   const loadStudents = useCallback(
     async (sectionId: string, requestedPage = studentPage) => {
       setStudentLoading(true);
@@ -1216,7 +1244,7 @@ export default function StudentsPage() {
           onDismiss={() => setNotice(null)}
         />
       )}
-      <header className="page-heading students-heading">
+      {!embedded && <header className="page-heading students-heading">
         <div>
           <p className="eyebrow">REGISTRATION</p>
           <h1>Students and Labels</h1>
@@ -1225,12 +1253,14 @@ export default function StudentsPage() {
             sections, student records, and printable labels.
           </p>
         </div>
-      </header>
+      </header>}
       {loading || permissionLoading ? (
         <PageSkeleton
           variant="cards"
           label="Loading schools and student directory"
         />
+      ) : embedded && initialSectionId && !selectedSection ? (
+        <PageSkeleton variant="cards" label="Opening selected section" />
       ) : !selectedSchoolYear ? (
         <>
           <div className="students-year-bar">
@@ -1296,16 +1326,16 @@ export default function StudentsPage() {
         <>
           <div className="students-breadcrumb">
             <button
-              type="button"
               onClick={() => {
-                window.location.href = "/schools";
+                setSelectedSchoolYear(null);
+                setSections([]);
               }}
             >
-              ← Schools
+              ← Academic year
             </button>
             <span>/</span>
-            <strong aria-current="page">{selectedSchoolYear.school.name}</strong>
-            <span className="students-context" aria-label="Academic year">{selectedYear?.name}</span>
+            <strong>{selectedSchoolYear.school.name}</strong>
+            <span className="students-context">{selectedYear?.name}</span>
           </div>
           <div className="students-school-summary">
             <div>
@@ -1382,16 +1412,22 @@ export default function StudentsPage() {
           <div className="students-breadcrumb">
             <button
               onClick={() => {
+                if (embedded && onBack) { onBack(); return; }
                 setSelectedSection(null);
                 setStudents([]);
               }}
             >
-              ← {selectedSchoolYear.school.name}
+              ← {embedded ? "Sections" : selectedSchoolYear.school.name}
             </button>
             <span>/</span>
             <strong>{selectedSection.name}</strong>
           </div>
-          <section className="students-panel">
+          {embedded && <nav className="scag-section-tool-tabs" aria-label="Section workspace tools">
+            <button type="button" className={embeddedTab === "students" ? "is-active" : ""} onClick={() => setEmbeddedTab("students")}>Students</button>
+            <button type="button" className={embeddedTab === "labels" ? "is-active" : ""} onClick={() => setEmbeddedTab("labels")}>Labels</button>
+            <button type="button" className={embeddedTab === "ocr" ? "is-active" : ""} onClick={() => setEmbeddedTab("ocr")}>OCR</button>
+          </nav>}
+          {(!embedded || embeddedTab === "students") ? <section className="students-panel">
             <div className="students-panel-heading">
               <div>
                 <p className="eyebrow">
@@ -1399,9 +1435,9 @@ export default function StudentsPage() {
                   {graduationLabel(selectedSchoolYear.graduation_level)}
                 </p>
                 <h2>{selectedSection.name}</h2>
-                <p>
-                  {selectedSchoolYear.school.name} · {visibleStudents.length}{" "}
-                  displayed students
+                <p aria-live="polite">
+                  {selectedSchoolYear.school.name} · {studentTotal} matching{" "}
+                  {studentTotal === 1 ? "student" : "students"}
                 </p>
               </div>
               <div className="students-actions">
@@ -1415,20 +1451,30 @@ export default function StudentsPage() {
                   </Button>
                   {labelsMenuOpen && (
                     <div className="students-label-menu" role="menu">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setLabelsMenuOpen(false);
+                          setImportSource("EXCEL");
+                          setPreviewRows([]);
+                          setImportOpen(true);
+                        }}
+                      >
+                        Import Lists
+                      </button>
                       {canManage && (
                         <button
                           type="button"
                           role="menuitem"
                           onClick={() => {
                             setLabelsMenuOpen(false);
-                            setPreviewRows([]);
-                            setImportFileName("");
                             setMobileOcrRows([]);
                             setMobileOcrWarnings([]);
                             setMobileOcrStep("capture");
                           }}
                         >
-                          Import Students (Camera / Image / Excel / CSV)
+                          Scan Student List (Camera / Image)
                         </button>
                       )}
                       <div className="students-menu-divider" />
@@ -1497,8 +1543,8 @@ export default function StudentsPage() {
                 onChange={(event) => setSearch(event.target.value)}
               />
               <Input
-                aria-label="Search gown size"
-                placeholder="Search gown size..."
+                aria-label="Filter students by gown size"
+                placeholder="Filter by gown size..."
                 inputMode="numeric"
                 value={sizeFilter === "ALL" ? "" : sizeFilter}
                 onChange={(event) =>
@@ -1531,6 +1577,8 @@ export default function StudentsPage() {
               rowKey={(student) => student.id}
               data={visibleStudents}
               loading={studentLoading || permissionLoading}
+              mobilePresentation="cards"
+              mobileSummaryKeys={["name", "size", "actions"]}
               serverPagination={{
                 page: studentPage,
                 pageSize: studentPageSize,
@@ -1541,12 +1589,23 @@ export default function StudentsPage() {
                   setStudentPage(1);
                 },
               }}
-              emptyMessage="No students registered in this section yet."
+              emptyMessage={
+                normalizedStudentSearch || sizeFilter !== "ALL"
+                  ? "No students match the current search or gown-size filter. Clear a filter or try another value."
+                  : showArchived
+                    ? "No students found in this section, including archived records."
+                    : "No students registered in this section yet."
+              }
               initialPageSize={10}
-              mobilePresentation="table"
               columns={studentColumns}
             />
-          </section>
+          </section> : embeddedTab === "labels" ? <section className="students-panel scag-section-tool-panel">
+            <div><p className="eyebrow">PRINT & EXPORT</p><h2>Student Labels</h2><p>Generate labels for the active students in {selectedSection.name}.</p></div>
+            <div className="scag-section-tool-actions"><Button onClick={() => void downloadLabelsPdf()}>Download Labels (PDF)</Button><Button variant="outline" onClick={() => void downloadLabelsWord()}>Download Labels (Word)</Button><Button variant="outline" onClick={downloadBlankLabelsPdf}>Blank Labels (PDF)</Button><Button variant="outline" onClick={downloadBlankLabelsWord}>Blank Labels (Word)</Button></div>
+          </section> : <section className="students-panel scag-section-tool-panel">
+            <div><p className="eyebrow">LIST CAPTURE</p><h2>OCR Student List</h2><p>Take a picture with your device camera or upload a student list. Review the extracted names and gown sizes before saving.</p></div>
+            <div className="scag-section-tool-actions"><Button disabled={!canManage} onClick={() => { setMobileOcrRows([]); setMobileOcrWarnings([]); setMobileOcrStep("capture"); }}>Open Camera / Upload List</Button></div>
+          </section>}
         </>
       )}
 
@@ -1953,12 +2012,6 @@ export default function StudentsPage() {
           <MobileStudentImageCapture
             provider={mobileOcrProvider}
             onCancel={() => setMobileOcrStep(null)}
-            onUploadSpreadsheet={() => {
-              setMobileOcrStep(null);
-              setImportSource("EXCEL");
-              setPreviewRows([]);
-              setImportOpen(true);
-            }}
             onRowsReady={async (rows, warnings) => {
               if (!selectedSection) return;
               try {

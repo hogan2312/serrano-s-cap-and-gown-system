@@ -30,6 +30,7 @@ export function Button({
       className={`ui-button ui-button--${variant} ${className}`.trim()}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
+      data-loading={loading ? "true" : undefined}
       onPointerMove={(e) => {
         mag.onPointerMove(e);
         onPointerMove?.(e);
