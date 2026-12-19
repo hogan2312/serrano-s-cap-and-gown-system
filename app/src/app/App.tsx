@@ -30,16 +30,36 @@ function AuthLoading() {
 
 type AuthView = "sign-in" | "forgot-password" | "reset-password";
 
-function hasRecoveryRedirect() {
+const AUTH_PATHS: Record<AuthView, string> = {
+  "sign-in": "/login",
+  "forgot-password": "/forgot-password",
+  "reset-password": "/reset-password",
+};
+
+function authViewFromLocation(): AuthView {
   const query = new URLSearchParams(window.location.search);
   const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-  return query.get("auth") === "reset-password" || hash.get("type") === "recovery";
+  if (query.get("auth") === "reset-password" || hash.get("type") === "recovery") {
+    return "reset-password";
+  }
+  const cleanPath = window.location.pathname.replace(/\/+$/, "") || "/";
+  if (cleanPath === "/forgot-password") return "forgot-password";
+  if (cleanPath === "/reset-password") return "reset-password";
+  return "sign-in";
+}
+
+function syncAuthUrl(view: AuthView) {
+  const target = AUTH_PATHS[view];
+  const current = window.location.pathname.replace(/\/+$/, "") || "/";
+  if (current !== target) {
+    window.history.replaceState({}, document.title, target + window.location.search + window.location.hash);
+  }
 }
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
-  const [authView, setAuthView] = useState<AuthView>(() => hasRecoveryRedirect() ? "reset-password" : "sign-in");
+  const [authView, setAuthView] = useState<AuthView>(() => authViewFromLocation());
   const isOnline = useNetworkStatus();
 
   useEffect(() => {
@@ -49,7 +69,7 @@ export default function App() {
       .then(({ data, error }) => {
         if (error) reportError("Restoring session failed", error);
         setSession(data.session);
-        if (hasRecoveryRedirect()) setAuthView("reset-password");
+        if (authViewFromLocation() === "reset-password") setAuthView("reset-password");
         setLoading(false);
       })
       .catch((error: unknown) => {
@@ -63,6 +83,7 @@ export default function App() {
       if (event === "SIGNED_OUT") {
         queryClient.clear();
         setAuthView("sign-in");
+        syncAuthUrl("sign-in");
       }
     });
 
@@ -70,6 +91,12 @@ export default function App() {
   }, []);
 
   // Keep all mounted screens synchronized with Supabase changes from other users/devices.
+  useEffect(() => {
+    if (!loading && !session) {
+      syncAuthUrl(authView);
+    }
+  }, [loading, session, authView]);
+
   useEffect(() => {
     if (!session || !supabase) return;
     const tables = [
@@ -178,6 +205,10 @@ export default function App() {
     <ErrorBoundary>
       <Suspense fallback={<AuthLoading />}>
         <AppShell session={session} isOnline={isOnline} onSignOut={() => {
+          setSession(null);
+          queryClient.clear();
+          setAuthView("sign-in");
+          syncAuthUrl("sign-in");
           supabase?.auth.signOut().catch((error: unknown) => reportError("Sign-out failed", error));
         }} />
       </Suspense>

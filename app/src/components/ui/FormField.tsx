@@ -1,4 +1,4 @@
-import { cloneElement, isValidElement, useId, type ReactNode } from "react";
+import { cloneElement, isValidElement, useEffect, useId, useState, type ReactNode } from "react";
 
 type ControlProps = {
   id?: string;
@@ -20,6 +20,14 @@ export function FormField({ label, htmlFor, hint, error, required = false, child
   const hintId = hint ? `${generatedId}-hint` : undefined;
   const errorId = error ? `${generatedId}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
+  const [shaking, setShaking] = useState(false);
+
+  useEffect(() => {
+    if (!error) return;
+    setShaking(true);
+    const t = window.setTimeout(() => setShaking(false), 450);
+    return () => window.clearTimeout(t);
+  }, [error]);
 
   const control = isValidElement<ControlProps>(children)
     ? cloneElement(children, {
@@ -30,8 +38,11 @@ export function FormField({ label, htmlFor, hint, error, required = false, child
     : children;
 
   return (
-    <div className={`ui-form-field${error ? " ui-form-field--error" : ""}`}>
-      <label htmlFor={htmlFor}>{label}{required ? <span className="ui-form-field__required" aria-hidden="true"> *</span> : null}</label>
+    <div className={`ui-form-field${error ? " ui-form-field--error" : ""}${shaking ? " scag-shake" : ""}`}>
+      <label htmlFor={htmlFor}>
+        {label}
+        {required ? <span className="ui-form-field__required" aria-hidden="true"> *</span> : null}
+      </label>
       {control}
       {error ? <p id={errorId} className="ui-form-field__error" role="alert">{error}</p> : null}
       {!error && hint ? <p id={hintId} className="ui-form-field__hint">{hint}</p> : null}

@@ -1,80 +1,184 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { reportError, type DisplayError } from "../../lib/errors";
 import { supabase } from "../../lib/supabase";
+import emblem from "../../assets/serranos-emblem.webp";
+import "../../styles/login.css";
 
-type Props = { onSignIn: (session: Session) => void; onForgotPassword: () => void };
+export interface SignInScreenProps {
+  onSignIn: (session: Session) => void;
+  onForgotPassword: () => void;
+  logoSrc?: string;
+}
 
-export function SignInScreen({ onSignIn, onForgotPassword }: Props) {
+export function SignInScreen({
+  onSignIn,
+  onForgotPassword,
+  logoSrc = emblem,
+}: SignInScreenProps) {
+  const emailId = useId();
+  const passwordId = useId();
+  const errorId = useId();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<DisplayError | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!supabase) return;
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!email.trim() || !password) {
+      setError("Enter both your account email and password.");
+      return;
+    }
+    if (!supabase) {
+      setError("Supabase is not configured. Check your environment variables.");
+      return;
+    }
+
     setSubmitting(true);
     setError(null);
-    try {
-      const { data, error: signInError } =
-        await supabase.auth.signInWithPassword({ email, password });
-      if (signInError) throw signInError;
-      if (!data.session)
-        throw new Error("Supabase returned no session after sign-in.");
-      onSignIn(data.session);
-    } catch (caughtError) {
-      setError(reportError("Sign-in failed", caughtError));
-    } finally {
-      setSubmitting(false);
+
+    const { data, error: authError } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+
+    setSubmitting(false);
+
+    if (authError || !data.session) {
+      setError(authError?.message || "Unable to sign in. Check your credentials.");
+      return;
     }
+
+    onSignIn(data.session);
   }
+
   return (
-    <main className="sign-in-screen">
-      <form className="sign-in-card" onSubmit={submit}>
-        <div className="brand-mark">S</div>
-        <p className="eyebrow">Serrano’s Cap and Gown</p>
-        <h1>Welcome back</h1>
-        <p className="muted">
-          Sign in to manage the current graduation season.
-        </p>
-        <label>
-          Account email
-          <input
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            type="email"
-            autoComplete="email"
-            required
-          />
-        </label>
-        <label>
-          Password
-          <input
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            type="password"
-            autoComplete="current-password"
-            required
-          />
-        </label>
-        {error && (
-          <p className="form-error" role="alert">
-            {error.message}
-            {error.code && <small>Error code: {error.code}</small>}
+    <main className="scg-auth" aria-labelledby="scg-auth-title">
+      <div className="scg-auth__frame">
+        <aside className="scg-auth__rail" aria-label="Serrano's Cap and Gown">
+          <div className="scg-auth__brand">
+            <img
+              src={logoSrc}
+              alt="Serrano's Cap and Gown"
+              className="scg-auth__logo"
+              width={40}
+              height={40}
+            />
+            <span className="scg-auth__brand-name">Serrano&apos;s Cap and Gown</span>
+          </div>
+
+          <div className="scg-auth__statement">
+            <h2 className="scg-auth__headline">
+              Graduation season operations, kept in order.
+            </h2>
+            <p className="scg-auth__lead">
+              Inventory, rentals, fittings, returns, and salary advances in a single workspace.
+            </p>
+          </div>
+
+          <p className="scg-auth__rail-meta">
+            Management System &middot; Internal Access
           </p>
-        )}
-        <button className="primary-button" disabled={submitting}>
-          {submitting ? "Signing in…" : "Sign in"}
-        </button>
-        <button type="button" className="auth-link-button" onClick={onForgotPassword}>
-          Forgot your password?
-        </button>
-        <p className="tiny-note">
-          The initial app uses email-based sign-in from Supabase. A
-          username-to-account sign-in flow will be added after the profile setup
-          endpoint is implemented.
-        </p>
-      </form>
+        </aside>
+
+        <section className="scg-auth__pane">
+          <div className="scg-auth__form-wrap">
+            <header className="scg-auth__header">
+              <div className="scg-auth__mobile-brand">
+                <img
+                  src={logoSrc}
+                  alt="Serrano's Cap and Gown"
+                  className="scg-auth__logo scg-auth__logo--mobile"
+                  width={36}
+                  height={36}
+                />
+                <span>Serrano&apos;s Cap and Gown</span>
+              </div>
+              <h1 id="scg-auth-title">Sign in</h1>
+              <p>Use your account email and password to continue.</p>
+            </header>
+
+            <form
+              className="scg-auth__form"
+              onSubmit={handleSubmit}
+              noValidate
+              aria-describedby={error ? errorId : undefined}
+            >
+              {error && (
+                <div id={errorId} role="alert" className="scg-auth__error">
+                  {error}
+                </div>
+              )}
+
+              <div className="scg-auth__field">
+                <label htmlFor={emailId}>Email</label>
+                <input
+                  id={emailId}
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  inputMode="email"
+                  placeholder="name@domain.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  disabled={submitting}
+                  required
+                />
+              </div>
+
+              <div className="scg-auth__field">
+                <div className="scg-auth__label-row">
+                  <label htmlFor={passwordId}>Password</label>
+                  <button
+                    type="button"
+                    className="scg-auth__link-btn"
+                    onClick={onForgotPassword}
+                    disabled={submitting}
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+                <div className="scg-auth__password-wrap">
+                  <input
+                    id={passwordId}
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    placeholder="Enter password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    disabled={submitting}
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="scg-auth__toggle"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-pressed={showPassword}
+                  >
+                    {showPassword ? "Hide" : "Show"}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="scg-auth__submit"
+                disabled={submitting}
+              >
+                {submitting ? "Signing in…" : "Sign in"}
+              </button>
+            </form>
+
+            <p className="scg-auth__footnote">
+              Email-based sign-in via Supabase. Contact your administrator if you need access.
+            </p>
+          </div>
+        </section>
+      </div>
     </main>
   );
 }
