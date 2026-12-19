@@ -7,6 +7,8 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/query/queryClient";
 import App from "./app/App.tsx";
 import PWAUpdatePrompt from "./components/PWAUpdatePrompt";
+import PWAInstallPrompt from "./components/PWAInstallPrompt";
+import "./styles/labels.css";
 
 window.addEventListener("error", (event) => {
   console.error(
@@ -24,6 +26,7 @@ createRoot(document.getElementById("root")!).render(
       <BrowserRouter>
         <App />
         <PWAUpdatePrompt />
+        <PWAInstallPrompt />
       </BrowserRouter>
     </QueryClientProvider>
   </StrictMode>,
