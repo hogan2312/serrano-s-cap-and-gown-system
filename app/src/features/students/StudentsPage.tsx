@@ -1898,6 +1898,7 @@ export default function StudentsPage({ initialSchoolYearId, initialSectionId, em
                         <td>{row.row_number}</td>
                         <td>
                           <input
+                            aria-label={`Student name for imported row ${row.row_number}`}
                             value={row.full_name}
                             onChange={(event) =>
                               setPreviewRows((current) =>
@@ -1918,6 +1919,8 @@ export default function StudentsPage({ initialSchoolYearId, initialSectionId, em
                         </td>
                         <td>
                           <input
+                            aria-label={`Gown size for imported row ${row.row_number}`}
+                            inputMode="numeric"
                             value={row.gown_size}
                             onChange={(event) =>
                               setPreviewRows((current) =>

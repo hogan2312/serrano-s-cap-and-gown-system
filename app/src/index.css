@@ -27,3 +27,4 @@
 /* 4. App-shell and feature support styles (previously imported in main.tsx). */
 @import "./styles/labels.css";
 @import "./styles/mobile-shell.css";
+@import "./styles/dashboard-spacing.css";

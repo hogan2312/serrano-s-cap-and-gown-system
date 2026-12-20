@@ -59,10 +59,19 @@ export function Table({headers,children,pageSize: initialPageSize=10}:{headers:s
       {rows.length ? visibleRows.map((row, index) => {
         const cells = isValidElement(row) ? Children.toArray((row.props as { children?: ReactNode }).children) : [];
         return <article className="ops-table-mobile-card" key={isValidElement(row) ? String(row.key ?? index) : index}>
-          {headers.map((header, cellIndex) => <div className={`ops-table-mobile-field${cellIndex === headers.length - 1 ? " ops-table-mobile-field--actions" : ""}`} key={`${header}-${cellIndex}`}>
-            <span className="ops-table-mobile-label">{header}</span>
-            <div className="ops-table-mobile-value">{cells[cellIndex] ?? "—"}</div>
-          </div>)}
+          {headers.map((header, cellIndex) => {
+            const cell = cells[cellIndex];
+            // Table rows are supplied as <tr><td>...</td></tr>. The mobile card
+            // must render the cell's contents, not the <td> element itself,
+            // because a table cell cannot legally be nested inside a <div>.
+            const content = isValidElement(cell) && cell.type === "td"
+              ? (cell.props as { children?: ReactNode }).children
+              : cell;
+            return <div className={`ops-table-mobile-field${cellIndex === headers.length - 1 ? " ops-table-mobile-field--actions" : ""}`} key={`${header}-${cellIndex}`}>
+              <span className="ops-table-mobile-label">{header}</span>
+              <div className="ops-table-mobile-value">{content ?? "—"}</div>
+            </div>;
+          })}
         </article>;
       }) : <div className="ops-table-mobile-empty">No records found.</div>}
     </div>

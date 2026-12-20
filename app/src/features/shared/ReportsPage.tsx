@@ -198,7 +198,15 @@ export function ReportsPage() {
   return <div className="page-container reports-page">
     <header className="page-heading"><div><p className="eyebrow">Business intelligence</p><h1>Reports</h1><p className="muted">Generate operational and financial reports from your current SCAG records.</p></div></header>
     <section className="panel reports-controls">
-      <div className="reports-control-grid"><label>Report type<Select value={kind} onChange={(event) => setKind(event.target.value as ReportKind)}>{reportOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</Select></label><label>From date<input type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></label><label>To date<input type="date" value={to} onChange={(event) => setTo(event.target.value)} /></label>{(kind === "rentals" || kind === "students") && <><label>School<Select value={schoolId} onChange={(event) => setSchoolId(event.target.value)}><option value="">All schools</option>{schoolOptions.map((school) => <option key={school.id} value={school.id}>{school.name}</option>)}</Select></label><label>Academic year<Select value={academicYearId} onChange={(event) => setAcademicYearId(event.target.value)}><option value="">All academic years</option>{yearOptions.map((year) => <option key={year.id} value={year.id}>{year.name}</option>)}</Select></label></>}</div>
+      <div className="reports-control-grid">
+        <label htmlFor="reports-kind">Report type<Select id="reports-kind" value={kind} onChange={(event) => setKind(event.target.value as ReportKind)}>{reportOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</Select></label>
+        <label htmlFor="reports-from-date">From date<input id="reports-from-date" type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></label>
+        <label htmlFor="reports-to-date">To date<input id="reports-to-date" type="date" value={to} onChange={(event) => setTo(event.target.value)} /></label>
+        {(kind === "rentals" || kind === "students") && <>
+          <label htmlFor="reports-school">School<Select id="reports-school" value={schoolId} onChange={(event) => setSchoolId(event.target.value)}><option value="">All schools</option>{schoolOptions.map((school) => <option key={school.id} value={school.id}>{school.name}</option>)}</Select></label>
+          <label htmlFor="reports-academic-year">Academic year<Select id="reports-academic-year" value={academicYearId} onChange={(event) => setAcademicYearId(event.target.value)}><option value="">All academic years</option>{yearOptions.map((year) => <option key={year.id} value={year.id}>{year.name}</option>)}</Select></label>
+        </>}
+      </div>
       <p className="reports-description">{description}</p>
       <div className="reports-actions"><button className="primary-button" type="button" onClick={() => void generate()} disabled={loading}>{loading ? "Generating…" : "Generate report"}</button><button className="secondary-button" type="button" onClick={exportCsv} disabled={!generated || rows.length === 0}>Export CSV</button><button className="text-button" type="button" onClick={() => { setFrom(""); setTo(""); setSchoolId(""); setAcademicYearId(""); setRows([]); setGenerated(false); setError(""); }}>Clear filters</button></div>
     </section>

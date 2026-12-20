@@ -1,15 +1,12 @@
 import { useState } from "react";
 import type { Page } from "../../types/navigation";
 import type { PermissionCode } from "../../types/permissions";
-import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { useNotifications } from "../ui/ToastProvider";
 
 interface MobileMoreMenuProps {
   open: boolean;
   onClose: () => void;
   onNavigate: (page: Page) => void;
-  onOpenNotifications?: () => void;
-  onSignOut: () => void | Promise<void>;
   hasPermission: (permission: PermissionCode) => boolean;
   isAdmin: boolean;
   userDisplayName?: string;
@@ -20,16 +17,12 @@ export function MobileMoreMenu({
   open,
   onClose,
   onNavigate,
-  onOpenNotifications,
-  onSignOut,
   hasPermission,
   isAdmin,
   userDisplayName,
   userRoleLabel,
 }: MobileMoreMenuProps) {
   const { notify } = useNotifications();
-  const [confirmLogout, setConfirmLogout] = useState(false);
-  const [signingOut, setSigningOut] = useState(false);
 
   if (!open) return null;
 
@@ -55,17 +48,7 @@ export function MobileMoreMenu({
     }
   };
 
-  const handleConfirmLogout = async () => {
-    setSigningOut(true);
-    try {
-      await onSignOut();
-      setConfirmLogout(false);
-      onClose();
-      notify("Signed out successfully.", { type: "success" });
-    } finally {
-      setSigningOut(false);
-    }
-  };
+
 
   return (
     <>
@@ -73,7 +56,7 @@ export function MobileMoreMenu({
         <div className="scag-mobile-more-page__intro scag-pop-item" style={{ "--pop-index": 0 } as React.CSSProperties}>
           <span className="scag-mobile-more-page__eyebrow">SCAG WORKSPACE</span>
           <h2>More</h2>
-          <p>Tools, administration and account settings.</p>
+          <p>Tools and administration.</p>
           {(userDisplayName || userRoleLabel) && <small>{[userDisplayName, userRoleLabel].filter(Boolean).join(" · ")}</small>}
         </div>
           {canReadOperations && (
@@ -152,52 +135,8 @@ export function MobileMoreMenu({
             </section>
           )}
 
-          <section className="scag-mobile-more-group scag-pop-item" aria-label="Account" style={{ "--pop-index": 3 } as React.CSSProperties}>
-            <div style={{ fontSize: "0.72rem", fontWeight: 700, opacity: 0.7, marginBottom: "6px" }}>
-              ACCOUNT
-            </div>
-            {onOpenNotifications && (
-              <MenuRow
-                label="Notification Preferences"
-                subtitle="Alerts & delivery settings"
-                onClick={() => {
-                  onClose();
-                  onOpenNotifications();
-                }}
-              />
-            )}
-            <button
-              type="button"
-              onClick={() => setConfirmLogout(true)}
-              style={{
-                width: "100%",
-                minHeight: "48px",
-                marginTop: "6px",
-                borderRadius: "10px",
-                border: "1px solid #fecaca",
-                backgroundColor: "#fef2f2",
-                color: "#b91c1c",
-                fontWeight: 600,
-                cursor: "pointer",
-              }}
-            >
-              Log Out
-            </button>
-          </section>
       </section>
 
-      <ConfirmDialog
-        open={confirmLogout}
-        title="Log out of SCAG?"
-        message="You will need to sign in again to access your session."
-        confirmLabel={signingOut ? "Signing out..." : "Log Out"}
-        variant="danger"
-        loading={signingOut}
-        onCancel={() => setConfirmLogout(false)}
-        onConfirm={() => {
-          void handleConfirmLogout();
-        }}
-      />
     </>
   );
 }

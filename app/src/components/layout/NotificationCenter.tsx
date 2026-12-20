@@ -25,7 +25,25 @@ export function NotificationCenter() {
     } finally { setLoading(false); }
   }, []);
 
-  useEffect(() => { void loadNotifications(); }, [loadNotifications]);
+  useEffect(() => {
+    void loadNotifications();
+    let channel: ReturnType<ReturnType<typeof getSupabaseClient>["channel"]> | null = null;
+    let cancelled = false;
+    void getSupabaseClient().auth.getUser().then(({ data }) => {
+      if (cancelled || !data.user) return;
+      const client = getSupabaseClient();
+      channel = client.channel(`scag-notifications-${data.user.id}`)
+        .on("postgres_changes", {
+          event: "*", schema: "public", table: "notifications",
+          filter: `user_id=eq.${data.user.id}`,
+        }, () => { void loadNotifications(); })
+        .subscribe();
+    });
+    return () => {
+      cancelled = true;
+      if (channel) void getSupabaseClient().removeChannel(channel);
+    };
+  }, [loadNotifications]);
   useEffect(() => {
     const openFromMobileMenu = () => {
       setOpen(true);

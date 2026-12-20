@@ -886,3 +886,51 @@ body > .app-topbar {
   }
   .app-topbar { min-height: 62px; }
 }
+
+
+/* SCAG header controls: quiet, integrated actions on the branded header. */
+.app-topbar .notification-center { margin-left: 0 !important; }
+.app-topbar .notification-trigger {
+  width: 40px !important; height: 40px !important;
+  border: 0 !important; border-radius: 50% !important;
+  background: transparent !important; color: #fff !important;
+  box-shadow: none !important;
+  transition: background-color 160ms ease, transform 160ms ease !important;
+}
+.app-topbar .notification-trigger:hover,
+.app-topbar .notification-trigger[aria-expanded="true"] {
+  background: rgb(255 255 255 / 13%) !important;
+}
+.app-topbar .notification-trigger:active { transform: scale(.94); }
+.app-topbar .notification-trigger svg { width: 22px; height: 22px; }
+.app-topbar .notification-count {
+  top: 5px !important; right: 5px !important;
+  width: 8px !important; min-width: 8px !important; height: 8px !important;
+  padding: 0 !important; border: 1.5px solid #4b2864 !important;
+  border-radius: 50% !important; background: #e8ca78 !important;
+}
+.app-topbar .app-profile {
+  display: grid !important; place-items: center !important;
+  width: 38px !important; height: 38px !important;
+  min-width: 38px !important; padding: 2px !important;
+  border: 1px solid rgb(255 255 255 / 48%) !important;
+  border-radius: 50% !important; background: rgb(255 255 255 / 10%) !important;
+  transition: background-color 160ms ease, border-color 160ms ease !important;
+}
+.app-topbar .app-profile:hover,
+.app-topbar .app-profile-menu[open] .app-profile {
+  background: rgb(255 255 255 / 18%) !important;
+  border-color: rgb(255 255 255 / 78%) !important;
+}
+.app-topbar .app-profile__avatar {
+  width: 30px !important; height: 30px !important; flex: 0 0 30px !important;
+  border: 0 !important; border-radius: 50% !important;
+  background: #f4f0f8 !important; color: #38204e !important;
+  font-size: 11px !important; font-weight: 800 !important;
+}
+.app-topbar .app-topbar__right { gap: 10px !important; }
+@media (max-width: 760px) {
+  .app-topbar .notification-trigger { width: 36px !important; height: 36px !important; }
+  .app-topbar .app-profile { width: 36px !important; height: 36px !important; min-width: 36px !important; }
+  .app-topbar .app-profile__avatar { width: 28px !important; height: 28px !important; flex-basis: 28px !important; }
+}

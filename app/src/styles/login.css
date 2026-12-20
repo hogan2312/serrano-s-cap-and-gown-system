@@ -215,7 +215,7 @@
   }
 
   .scg-auth__field input::placeholder {
-    color: #a1a1aa;
+    color: var(--color-text-placeholder);
   }
 
   .scg-auth__field input:focus {

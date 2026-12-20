@@ -44,6 +44,7 @@
 .notification-item__content { flex:1; overflow:hidden; }
 .notification-item__content strong { line-height:1.4; overflow-wrap:anywhere; }
 .notification-item__content > span { display:block; white-space:normal; }
+.notification-item__content time { color:var(--color-text-muted-on-light); }
 @media(max-width:760px) {
  .notification-panel { width:min(420px,calc(100vw - 24px)); max-height:calc(100dvh - 88px); }
  .notification-list { max-height:calc(100dvh - 170px); }

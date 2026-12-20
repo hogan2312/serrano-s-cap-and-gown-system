@@ -401,8 +401,8 @@ html, body, #root { overflow-x: clip; }
   transform-origin: center;
   transition: transform var(--scag-motion-fast) var(--scag-motion-spring), box-shadow var(--scag-motion-fast) ease, filter var(--scag-motion-fast) ease;
 }
-.workspace-content :is(button, .ui-button, .primary-button, .btn-primary):not(:disabled):hover { transform: translateY(-2px) scale(1.025); filter: saturate(1.08); }
-.workspace-content :is(button, .ui-button, .primary-button, .btn-primary):not(:disabled):active { transform: translateY(1px) scale(.96, .93); }
+.workspace-content :is(button, .ui-button, .primary-button, .btn-primary):not(:disabled):hover { transform: translateY(-1px) scale(1.01); filter: saturate(1.04); }
+.workspace-content :is(button, .ui-button, .primary-button, .btn-primary):not(:disabled):active { transform: translateY(1px) scale(var(--motion-scale-press, .975)); }
 .workspace-content :is(.finance-panel, .finance-summary-card, .ui-card, .data-table-card, .inventory-mobile-item, .finance-mobile-record) {
   animation: scag-enter 420ms var(--scag-motion-spring) both;
   transform-origin: var(--scag-origin, center top);

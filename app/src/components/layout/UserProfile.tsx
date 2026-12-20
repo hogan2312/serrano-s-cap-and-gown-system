@@ -34,13 +34,8 @@ export function UserProfile({ userId, email, onSignOut, placement = "header" }: 
 
   return (
     <details className={`app-profile-menu${placement === "sidebar" ? " app-profile-menu--sidebar" : ""}`} ref={rootRef}>
-      <summary className="app-profile" aria-label={`Account menu for ${label}`}>
+      <summary className="app-profile app-profile--icon-only" aria-label={`Open account menu for ${label}`} title="Account menu">
         <span className="app-profile__avatar">{initials || "U"}</span>
-        <span className="app-profile__text">
-          <strong>{label}</strong>
-          <small>{profile?.username ? `@${profile.username}` : email}</small>
-        </span>
-        <svg className="app-profile__chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </summary>
       <div className="app-profile-menu__panel">
         <div className="app-profile-menu__identity"><strong>{label}</strong><span>{email}</span></div>

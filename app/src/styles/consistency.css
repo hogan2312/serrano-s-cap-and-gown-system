@@ -57,6 +57,6 @@
 .sign-in-card .auth-link-button:hover{color:#9a7b32; text-decoration:underline;}
 .sign-in-card .form-error{margin:0; padding:11px 12px; border:1px solid #f2c9c5; border-radius:9px; background:#fff6f5; color:#a12b24; font-size:12px; line-height:1.5; overflow-wrap:anywhere;}
 .sign-in-card .form-error small{display:block; margin-top:4px;}
-.sign-in-footnote{margin:25px 0 0; padding-top:16px; border-top:1px solid #edf0f5; color:#a0a7b5; font-size:10px; line-height:1.5; text-align:center;}
+.sign-in-footnote{margin:25px 0 0; padding-top:16px; border-top:1px solid #edf0f5; color:var(--color-text-muted-on-light); font-size:10px; line-height:1.5; text-align:center;}
 @media(max-width:560px){.sign-in-screen{padding:18px 14px;}.sign-in-card{padding:27px 22px; border-radius:16px;}.sign-in-brand{margin-bottom:26px;}}
 @media(max-width:620px){.workspace-content :is(.data-table-footer,.activity-table-footer){align-items:flex-start; flex-direction:column;}.workspace-content .data-table-controls{width:100%; justify-content:space-between;}.workspace-content .data-table-pagination{width:100%; justify-content:flex-end;}}

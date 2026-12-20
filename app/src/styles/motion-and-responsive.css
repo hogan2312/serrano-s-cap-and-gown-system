@@ -35,7 +35,14 @@ body,
   .scag-select__trigger,
   .mobile-menu-trigger,
   .notification-trigger,
-  .pagination-btn {
+  .pagination-btn,
+  .data-table-pagination button,
+  .data-table-mobile-more,
+  .ui-modal__close,
+  .scag-select__clear,
+  .notification-panel__actions button,
+  .confirm-dialog__actions button {
+    min-width: var(--hit-target-min);
     min-height: var(--hit-target-min);
   }
 }
@@ -52,7 +59,7 @@ body,
 }
 
 .ui-button:active:not(:disabled) {
-  transform: scale(0.965);
+  transform: scale(var(--motion-scale-press, .975));
 }
 
 /* Squash and stretch (subtle, volume-aware) */

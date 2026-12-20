@@ -1,6 +1,5 @@
 import type { Page } from "../../types/navigation";
 import type { PermissionCode } from "../../types/permissions";
-import { useNotifications } from "../ui/ToastProvider";
 
 export interface DashboardEventItem {
   id: string;
@@ -14,12 +13,6 @@ export interface DashboardAlertItem {
   label: string;
   targetPage: Page;
   severity: "warning" | "info";
-}
-
-export interface DashboardActivityItem {
-  id: string;
-  summary: string;
-  timeAgo: string;
 }
 
 export interface MobileDashboardMetrics {
@@ -43,9 +36,7 @@ interface MobileDashboardProps {
   metrics: MobileDashboardMetrics;
   upcomingEvents: DashboardEventItem[];
   alerts: DashboardAlertItem[];
-  recentActivity: DashboardActivityItem[];
   onNavigate: (page: Page) => void;
-  onRefresh?: () => Promise<void> | void;
 }
 
 export function MobileDashboard({
@@ -55,12 +46,8 @@ export function MobileDashboard({
   metrics,
   upcomingEvents,
   alerts,
-  recentActivity,
   onNavigate,
-  onRefresh,
 }: MobileDashboardProps) {
-  const { notify } = useNotifications();
-
   const canManageOps = hasPermission("operations.manage");
   const canManageCalendar = hasPermission("calendar.manage");
 
@@ -69,12 +56,6 @@ export function MobileDashboard({
     month: "short",
     day: "numeric",
   }).format(new Date());
-
-  const handleRefresh = async () => {
-    if (!onRefresh) return;
-    await onRefresh();
-    notify("Dashboard synced with latest records.", { type: "success" });
-  };
 
   return (
     <div className="scag-mobile-dashboard">
@@ -87,17 +68,6 @@ export function MobileDashboard({
             {todayLabel} · {metrics.academicYearLabel}
           </div>
         </div>
-        {onRefresh && (
-          <button
-            type="button"
-            className="scag-mobile-chip-btn"
-            onClick={() => {
-              void handleRefresh();
-            }}
-          >
-            Sync
-          </button>
-        )}
       </header>
 
 
@@ -212,22 +182,6 @@ export function MobileDashboard({
               </button>
             ))}
           </div>
-        )}
-      </section>}
-
-      {recentActivity.length > 0 && <section className="scag-mobile-card" aria-label="Recent activity">
-        <strong style={{ display: "block", marginBottom: 8 }}>Recent Activity</strong>
-        {recentActivity.length === 0 ? (
-          <div style={{ fontSize: "0.85rem", opacity: 0.7 }}>No recent activity to display.</div>
-        ) : (
-          <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 6 }}>
-            {recentActivity.slice(0, 5).map((item) => (
-              <li key={item.id} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: "0.85rem" }}>
-                <span>{item.summary}</span>
-                <span style={{ whiteSpace: "nowrap", opacity: 0.65 }}>{item.timeAgo}</span>
-              </li>
-            ))}
-          </ul>
         )}
       </section>}
     </div>

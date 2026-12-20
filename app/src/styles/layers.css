@@ -109,6 +109,20 @@
     margin-top: 0.75rem;
   }
 
+  @media (max-width: 760px) {
+    .confirm-dialog {
+      width: min(calc(100vw - 24px), 28rem);
+      max-height: calc(100dvh - max(24px, env(safe-area-inset-top) + env(safe-area-inset-bottom) + 16px));
+      margin: auto;
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+
+    .confirm-dialog__actions > button {
+      min-height: var(--hit-target-min, 44px);
+    }
+  }
+
   :is(a, button, input, select, textarea, [tabindex]):focus-visible {
     outline: 2px solid var(--focus-ring, #2563eb);
     outline-offset: 2px;

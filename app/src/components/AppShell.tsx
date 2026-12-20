@@ -161,11 +161,9 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
             open
             onClose={() => {}}
             onNavigate={(nextPage) => navigate(pagePath(nextPage))}
-            onSignOut={onSignOut}
             hasPermission={hasPermission}
             isAdmin={isAdmin}
             userDisplayName={email}
-            onOpenNotifications={() => window.dispatchEvent(new CustomEvent("scag:open-notifications"))}
           />
         );
       case "schools":
@@ -225,12 +223,9 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
         <Sidebar
           page={page}
           isOnline={isOnline}
-          email={email}
-          userId={session.user.id}
           mobileOpen={mobileMenuOpen}
           onNavigate={(nextPage) => navigate(pagePath(nextPage))}
           onClose={closeMobileMenu}
-          onSignOut={onSignOut}
         />
         <div className={`workspace${mobileMenuOpen ? " is-pushed" : ""}`}>
           <AppTopBar
@@ -244,6 +239,9 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
             onMenuClick={() => setMobileMenuOpen((open) => !open)}
             menuOpen={mobileMenuOpen}
             pushed={mobileMenuOpen}
+            userId={session.user.id}
+            email={email}
+            onSignOut={onSignOut}
           />
           <main
             className="workspace-main scag-has-mobile-nav"

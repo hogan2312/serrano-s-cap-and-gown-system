@@ -5,16 +5,23 @@
   color-scheme: light;
 
   /* Brand and semantic colors */
-  --color-primary: #67358c;
-  --color-primary-hover: #512a70;
-  --color-primary-soft: #f1ecf5;
+  --color-primary: #49345f;
+  --color-primary-hover: #5b4770;
+  --color-primary-soft: #eae3f0;
   --color-accent: #c5a45d;
-  --color-accent-soft: #fbf5df;
-  --color-background: #faf9fc;
+  --color-accent-soft: #f4eedf;
+  --color-background: #f5f2f7;
   --color-surface: #ffffff;
-  --color-surface-muted: #f4f1f7;
-  --color-text: #332d39;
-  --color-muted: #817989;
+  --color-surface-muted: #f3eef9;
+  /* Semantic text roles. Keep light and dark surfaces distinct so a
+     light-surface contrast improvement never weakens the dark SCAG shell. */
+  --color-text-primary: #332d39;
+  --color-text-muted-on-light: #6f6877;
+  --color-text-muted-on-dark: #e7dcef;
+  --color-text-placeholder: #746d7c;
+  --color-text-disabled: #6f6877;
+  --color-text: var(--color-text-primary);
+  --color-muted: var(--color-text-muted-on-light);
   --color-border: #e8e2ec;
   --color-focus: #8b68a5;
   --color-success: #15803d;
@@ -30,12 +37,12 @@
   --scag-navy: var(--color-primary);
   --scag-navy-2: var(--color-primary-hover);
   --scag-gold: var(--color-accent);
-  --scag-gold-soft: #f4eedf;
+  --scag-gold-soft: var(--color-accent-soft);
   --scag-page: var(--color-background);
   --scag-card: var(--color-surface);
   --scag-border: var(--color-border);
-  --scag-text: var(--color-text);
-  --scag-muted: var(--color-muted);
+  --scag-text: var(--color-text-primary);
+  --scag-muted: var(--color-text-muted-on-light);
 
   /* Typography */
   --font-sans: "DM Sans", Arial, sans-serif;

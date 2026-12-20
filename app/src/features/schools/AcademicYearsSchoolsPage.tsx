@@ -144,6 +144,7 @@ export default function AcademicYearsSchoolsPage() {
   const [copyFromYearId, setCopyFromYearId] = useState("");
 
   const [schoolModalOpen, setSchoolModalOpen] = useState(false);
+  const [schoolFormStep, setSchoolFormStep] = useState<1 | 2 | 3>(1);
   const [schoolForm, setSchoolForm] = useState<SchoolForm>(emptySchoolForm);
   const [editingSchoolYear, setEditingSchoolYear] = useState<SchoolYear | null>(
     null,
@@ -469,6 +470,7 @@ export default function AcademicYearsSchoolsPage() {
       return;
     }
     setEditingSchoolYear(null);
+    setSchoolFormStep(1);
     setSchoolForm(emptySchoolForm);
     // Each graduation-level entry is its own school record so its address and
     // contact details can differ even when the school name is identical.
@@ -477,6 +479,7 @@ export default function AcademicYearsSchoolsPage() {
 
   function openEditSchool(row: SchoolYear) {
     setEditingSchoolYear(row);
+    setSchoolFormStep(1);
     setSchoolForm({
       name: row.school.name,
       address: row.school.address ?? "",
@@ -1358,154 +1361,158 @@ export default function AcademicYearsSchoolsPage() {
           className="schools-form"
           onSubmit={(event) => void saveSchool(event)}
         >
-          <FormField label="School name" htmlFor="school-name">
-            <Input
-              id="school-name"
-              value={schoolForm.name}
-              onChange={(event) =>
-                setSchoolForm((current) => ({
-                  ...current,
-                  name: event.target.value,
-                  school_id: "",
-                }))
-              }
-              required
-              maxLength={160}
-            />
-          </FormField>
-          <FormField label="School address" htmlFor="school-address">
-            <Input
-              id="school-address"
-              value={schoolForm.address}
-              onChange={(event) =>
-                setSchoolForm((current) => ({
-                  ...current,
-                  address: event.target.value,
-                }))
-              }
-              placeholder="Complete school address"
-            />
-          </FormField>
-          <div className="schools-form-grid">
-            <FormField label="Contact person" htmlFor="school-contact-person">
-              <Input
-                id="school-contact-person"
-                value={schoolForm.contact_person}
-                onChange={(event) =>
-                  setSchoolForm((current) => ({
-                    ...current,
-                    contact_person: event.target.value,
-                  }))
-                }
-              />
-            </FormField>
-            <FormField label="Contact number" htmlFor="school-contact-number">
-              <Input
-                id="school-contact-number"
-                type="tel"
-                value={schoolForm.contact_number}
-                onChange={(event) =>
-                  setSchoolForm((current) => ({
-                    ...current,
-                    contact_number: event.target.value,
-                  }))
-                }
-              />
-            </FormField>
+          <div className="schools-form-progress" aria-label={`Step ${schoolFormStep} of 3`}>
+            {([
+              { step: 1 as const, label: "School information" },
+              { step: 2 as const, label: "Contact details" },
+              { step: 3 as const, label: "Gown and pricing" },
+            ]).map(({ step, label }) => {
+              const stateClass = schoolFormStep === step ? " is-active" : schoolFormStep > step ? " is-complete" : "";
+              return editingSchoolYear ? (
+                <button
+                  key={step}
+                  type="button"
+                  className={`schools-form-progress__step${stateClass}`}
+                  aria-current={schoolFormStep === step ? "step" : undefined}
+                  onClick={() => setSchoolFormStep(step)}
+                >
+                  <span>{step}</span>{label}
+                </button>
+              ) : (
+                <div key={step} className={`schools-form-progress__step${stateClass}`} aria-current={schoolFormStep === step ? "step" : undefined}>
+                  <span>{step}</span>{label}
+                </div>
+              );
+            })}
           </div>
-          <div className="schools-form-grid">
-            <FormField label="Graduation level" htmlFor="graduation-level">
-              <Select
-                id="graduation-level"
-                value={schoolForm.graduation_level}
-                onChange={(event) =>
-                  setSchoolForm((current) => ({
-                    ...current,
-                    graduation_level: event.target
-                      .value as SchoolForm["graduation_level"],
-                  }))
-                }
-              >
-                <option value="KINDER">Kinder</option>
-                <option value="GRADE_6">Grade 6 – Elementary</option>
-                <option value="GRADE_12">Grade 12 – SHS</option>
-              </Select>
-            </FormField>
-            <FormField
-              label="Gown classification for this year"
-              htmlFor="gown-classification"
-            >
-              <Select
-                id="gown-classification"
-                value={schoolForm.gown_classification}
-                onChange={(event) =>
-                  setSchoolForm((current) => ({
-                    ...current,
-                    gown_classification: event.target
-                      .value as SchoolForm["gown_classification"],
-                  }))
-                }
-              >
-                <option value="OLD">Old</option>
-                <option value="NEW">New</option>
-                <option value="ANY">Any</option>
-              </Select>
-            </FormField>
-            <FormField
-              label="Gown color"
-              htmlFor="school-gown-color"
-              hint="The selected color determines which gown inventory and size series apply to this school for the academic year."
-            >
-              <Select
-                id="school-gown-color"
-                value={schoolForm.gown_color}
-                onChange={(event) =>
-                  setSchoolForm((current) => ({
-                    ...current,
-                    gown_color: event.target.value as SchoolForm["gown_color"],
-                  }))
-                }
-              >
-                <option value="BLACK">Black gown</option>
-                <option value="WHITE">White gown</option>
-              </Select>
-            </FormField>
-          </div>
-          <FormField
-            label="Rental price per student (₱)"
-            htmlFor="school-rental-price"
-            hint="One price for this school across Kinder, Grade 6, and Grade 12 for the selected academic year."
-          >
-            <Input
-              id="school-rental-price"
-              type="number"
-              min="0"
-              step="0.01"
-              value={schoolForm.rental_price}
-              onChange={(event) =>
-                setSchoolForm((current) => ({
-                  ...current,
-                  rental_price: event.target.value,
-                }))
-              }
-              placeholder="Enter rental price"
-            />
-          </FormField>
-          <div className="ui-modal__actions">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setSchoolModalOpen(false)}
-            >
+
+          {schoolFormStep === 1 && (
+            <div className="schools-form-step">
+              <FormField label="School name" htmlFor="school-name">
+                <Input
+                  id="school-name"
+                  value={schoolForm.name}
+                  onChange={(event) => setSchoolForm((current) => ({ ...current, name: event.target.value, school_id: "" }))}
+                  required
+                  maxLength={160}
+                />
+              </FormField>
+              <FormField label="School address" htmlFor="school-address">
+                <Input
+                  id="school-address"
+                  value={schoolForm.address}
+                  onChange={(event) => setSchoolForm((current) => ({ ...current, address: event.target.value }))}
+                  placeholder="Complete school address"
+                  required
+                />
+              </FormField>
+              <FormField label="Graduation level" htmlFor="graduation-level">
+                <Select
+                  id="graduation-level"
+                  value={schoolForm.graduation_level}
+                  onChange={(event) => setSchoolForm((current) => ({ ...current, graduation_level: event.target.value as SchoolForm["graduation_level"] }))}
+                  required
+                >
+                  <option value="KINDER">Kinder</option>
+                  <option value="GRADE_6">Grade 6 – Elementary</option>
+                  <option value="GRADE_12">Grade 12 – SHS</option>
+                </Select>
+              </FormField>
+            </div>
+          )}
+
+          {schoolFormStep === 2 && (
+            <div className="schools-form-step">
+              <FormField label="Contact person" htmlFor="school-contact-person">
+                <Input
+                  id="school-contact-person"
+                  value={schoolForm.contact_person}
+                  onChange={(event) => setSchoolForm((current) => ({ ...current, contact_person: event.target.value }))}
+                  required
+                />
+              </FormField>
+              <FormField label="Contact number" htmlFor="school-contact-number">
+                <Input
+                  id="school-contact-number"
+                  type="tel"
+                  value={schoolForm.contact_number}
+                  onChange={(event) => setSchoolForm((current) => ({ ...current, contact_number: event.target.value }))}
+                  required
+                />
+              </FormField>
+            </div>
+          )}
+
+          {schoolFormStep === 3 && (
+            <div className="schools-form-step">
+              <FormField label="Gown classification" htmlFor="gown-classification">
+                <Select
+                  id="gown-classification"
+                  value={schoolForm.gown_classification}
+                  onChange={(event) => setSchoolForm((current) => ({ ...current, gown_classification: event.target.value as SchoolForm["gown_classification"] }))}
+                  required
+                >
+                  <option value="OLD">Old</option>
+                  <option value="NEW">New</option>
+                  <option value="ANY">Any</option>
+                </Select>
+              </FormField>
+              <FormField label="Gown color" htmlFor="school-gown-color">
+                <Select
+                  id="school-gown-color"
+                  value={schoolForm.gown_color}
+                  onChange={(event) => setSchoolForm((current) => ({ ...current, gown_color: event.target.value as SchoolForm["gown_color"] }))}
+                  required
+                >
+                  <option value="BLACK">Black gown</option>
+                  <option value="WHITE">White gown</option>
+                </Select>
+              </FormField>
+              <FormField label="Rental price per student (₱)" htmlFor="school-rental-price">
+                <Input
+                  id="school-rental-price"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={schoolForm.rental_price}
+                  onChange={(event) => setSchoolForm((current) => ({ ...current, rental_price: event.target.value }))}
+                  placeholder="Enter rental price"
+                  required
+                />
+              </FormField>
+            </div>
+          )}
+
+          <div className="ui-modal__actions schools-form-actions">
+            <Button type="button" variant="outline" onClick={() => setSchoolModalOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={busy}>
-              {busy
-                ? "Saving..."
-                : editingSchoolYear
-                  ? "Save Changes"
-                  : "Add School"}
-            </Button>
+            {schoolFormStep > 1 && (
+              <Button type="button" variant="outline" onClick={() => setSchoolFormStep((step) => (step - 1) as 1 | 2 | 3)}>
+                Back
+              </Button>
+            )}
+            {schoolFormStep < 3 ? (
+              <Button
+                type="button"
+                onClick={() => {
+                  const valid = schoolFormStep === 1
+                    ? Boolean(schoolForm.name.trim() && schoolForm.address.trim() && schoolForm.graduation_level)
+                    : Boolean(schoolForm.contact_person.trim() && schoolForm.contact_number.trim());
+                  if (!valid) {
+                    notify(schoolFormStep === 1 ? "Complete the school name, address, and graduation level." : "Complete the contact person and contact number.", "danger");
+                    return;
+                  }
+                  setSchoolFormStep((step) => (step + 1) as 1 | 2 | 3);
+                }}
+              >
+                Continue
+              </Button>
+            ) : (
+              <Button type="submit" disabled={busy}>
+                {busy ? "Saving..." : editingSchoolYear ? "Save Changes" : "Add School"}
+              </Button>
+            )}
           </div>
         </form>
       </Modal>

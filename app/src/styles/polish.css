@@ -55,7 +55,7 @@
   box-shadow: var(--scag-focus-ring);
 }
 .workspace-content :is(input, select, textarea):disabled {
-  color: #8992a4;
+  color: var(--color-text-disabled);
   background: #f5f6f9;
   cursor: not-allowed;
 }

@@ -5,18 +5,16 @@ import { Link, useNavigate } from "react-router-dom";
 import { getSupabaseClient } from "../../lib/supabase";
 import { usePermissions } from "../../hooks/usePermissions";
 import { queryKeys } from "../../lib/query/queryKeys";
-import { MobileDashboard, type DashboardActivityItem, type DashboardAlertItem, type DashboardEventItem } from "../../components/mobile/MobileDashboard";
+import { MobileDashboard, type DashboardAlertItem, type DashboardEventItem } from "../../components/mobile/MobileDashboard";
 
 type DashboardData = {
   schools: number; students: number; available: number; rented: number;
   billed: number; paid: number; due: number;
   events: Array<{ id: string; title: string; event_date: string }>;
   academicYearLabel: string;
-  activity: Array<{ id: string; action: string; entity_type: string; occurred_at: string }>;
 };
-const emptyData: DashboardData = { schools: 0, students: 0, available: 0, rented: 0, billed: 0, paid: 0, due: 0, events: [], academicYearLabel: "Academic year not set", activity: [] };
+const emptyData: DashboardData = { schools: 0, students: 0, available: 0, rented: 0, billed: 0, paid: 0, due: 0, events: [], academicYearLabel: "Academic year not set" };
 const money = (value: number) => new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", maximumFractionDigits: 2 }).format(value);
-const number = (value: number) => new Intl.NumberFormat("en-PH").format(value);
 const localDateKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
 export function Dashboard() {
@@ -24,7 +22,6 @@ export function Dashboard() {
   const { hasPermission, loading: permissionsLoading } = usePermissions();
   const canOperate = hasPermission("operations.read") || hasPermission("operations.manage") || hasPermission("system.manage_configuration");
   const canFinance = hasPermission("finance.read") || hasPermission("finance.manage");
-  const canAudit = hasPermission("audit.read");
   const canManageCalendar = hasPermission("calendar.manage");
   const [userName, setUserName] = useState("there");
   const [now, setNow] = useState(() => new Date());
@@ -46,20 +43,18 @@ export function Dashboard() {
   }, []);
 
   const { data = emptyData, isPending: loading, error, refetch, isFetching } = useSupabaseQuery<DashboardData>(
-    queryKeys.dashboard.forAccess(canOperate, canFinance, canAudit),
+    queryKeys.dashboard.forAccess(canOperate, canFinance, false),
     async (): Promise<DashboardData> => {
       const db = getSupabaseClient();
       const today = localDateKey(new Date());
-      const [aggregateResult, events, academicYear, activity] = await Promise.all([
+      const [aggregateResult, events, academicYear] = await Promise.all([
         db.rpc("scag_dashboard_aggregates", { p_include_operations: canOperate, p_include_finance: canFinance }),
         canOperate ? db.from("calendar_events").select("id,title,event_date").gte("event_date", today).order("event_date", { ascending: true }).limit(20) : Promise.resolve({ data: null, error: null }),
         canOperate ? db.from("academic_years").select("name,year").eq("is_current", true).is("archived_at", null).maybeSingle() : Promise.resolve({ data: null, error: null }),
-        canAudit ? db.from("activity_logs").select("id,action,entity_type,occurred_at").order("occurred_at", { ascending: false }).limit(5) : Promise.resolve({ data: null, error: null }),
       ]);
       if (aggregateResult.error) throw aggregateResult.error;
       if (events.error) throw events.error;
       if (academicYear.error) throw academicYear.error;
-      if (activity.error) throw activity.error;
       const aggregate = (aggregateResult.data ?? {}) as Record<string, number>;
       return {
         schools: Number(aggregate.schools ?? 0), students: Number(aggregate.students ?? 0),
@@ -67,10 +62,18 @@ export function Dashboard() {
         billed: Number(aggregate.billed ?? 0), paid: Number(aggregate.paid ?? 0), due: Number(aggregate.due ?? 0),
         events: events.data ?? [],
         academicYearLabel: academicYear.data?.name || (academicYear.data?.year ? String(academicYear.data.year) : "Academic year not set"),
-        activity: activity.data ?? [],
       };
     },
-    { enabled: !permissionsLoading, staleTime: 30_000 },
+    {
+      enabled: !permissionsLoading,
+      // App-level Supabase Realtime invalidates the dashboard query immediately.
+      // Polling is a fallback for tables not enabled in the Realtime publication.
+      staleTime: 0,
+      refetchInterval: 30_000,
+      refetchIntervalInBackground: false,
+      refetchOnWindowFocus: true,
+      refetchOnReconnect: true,
+    },
   );
 
   const greeting = useMemo(() => now.getHours() < 12 ? "Good morning" : now.getHours() < 18 ? "Good afternoon" : "Good evening", [now]);
@@ -91,11 +94,6 @@ export function Dashboard() {
     const days = Math.round((eventDate.getTime() - new Date(`${todayKey}T12:00:00`).getTime()) / 86_400_000);
     return { id: event.id, title: event.title, dateLabel: eventDate.toLocaleDateString("en-PH", { month: "short", day: "numeric" }), statusLabel: days === 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days` };
   });
-  const mobileActivity: DashboardActivityItem[] = data.activity.map((item) => ({
-    id: String(item.id),
-    summary: `${item.action.replaceAll("_", " ")} · ${item.entity_type.replaceAll("_", " ")}`,
-    timeAgo: relativeTime(item.occurred_at),
-  }));
   const mobileAlerts: DashboardAlertItem[] = [];
 
   return (
@@ -117,9 +115,7 @@ export function Dashboard() {
         }}
         upcomingEvents={mobileEvents}
         alerts={mobileAlerts}
-        recentActivity={mobileActivity}
         onNavigate={(nextPage) => navigate(nextPage === "dashboard" ? "/dashboard" : `/${nextPage}`)}
-        onRefresh={async () => { await refetch(); }}
       />
       {error && <ErrorState title="Some dashboard data could not be loaded" message={error instanceof Error ? error.message : "Check your access and connection."} onRetry={() => void refetch()} retrying={isFetching} />}
     </div>
@@ -132,7 +128,6 @@ export function Dashboard() {
         </div>
         <div className="dashboard-hero__actions">
           <span className="dashboard-today">{now.toLocaleDateString("en-PH", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</span>
-          <button className="secondary-button" type="button" onClick={() => void refetch()} disabled={loading}>{loading ? "Refreshing…" : "↻ Refresh"}</button>
         </div>
       </header>
       {error && <ErrorState title="Some dashboard data could not be loaded" message={error instanceof Error ? error.message : "Check your access and connection."} onRetry={() => void refetch()} retrying={isFetching} className="dashboard-load-error" />}
@@ -148,32 +143,8 @@ export function Dashboard() {
           {loading ? <LoadingState label="Loading upcoming activities…" rows={2} /> : !canOperate ? <div className="empty-state">Operations access is required to view calendar activities.</div> : renderEvents(upcomingEvents.slice(0, 6), "No upcoming activities scheduled.")}
         </article>
       </section>
-      {canAudit && (
-        <section className="panel dashboard-feed-panel dashboard-activity-panel" aria-label="Recent activity">
-          <div className="panel-heading"><div><span className="eyebrow">SYSTEM HISTORY</span><h2>Recent activity</h2></div><Link to="/activity">View activity log ↗</Link></div>
-          {loading ? <LoadingState label="Loading recent activity…" rows={2} /> : data.activity.length === 0 ? <div className="empty-state">No recent activity recorded.</div> : (
-            <ul className="dashboard-list">
-              {data.activity.map((item) => (
-                <li key={item.id}>
-                  <span className="dashboard-date">{relativeTime(item.occurred_at)}</span>
-                  <div><strong>{item.action.replaceAll("_", " ")}</strong><small>{item.entity_type.replaceAll("_", " ")}</small></div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
     </div>
     </>
   );
 }
 
-function relativeTime(value: string) {
-  const seconds = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 1000));
-  if (seconds < 60) return "Just now";
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  return `${Math.floor(hours / 24)}d ago`;
-}

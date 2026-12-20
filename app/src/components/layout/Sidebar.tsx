@@ -3,18 +3,14 @@ import type { Page } from "../../types/navigation";
 import { navigation } from "../../types/navigation";
 import type { PermissionCode } from "../../types/permissions";
 import { usePermissions } from "../../hooks/usePermissions";
-import { UserProfile } from "./UserProfile";
 import { BrandMark } from "./BrandMark";
 
 type Props = {
   page: Page;
   isOnline: boolean;
-  email: string;
-  userId: string;
   mobileOpen: boolean;
   onNavigate: (page: Page) => void;
   onClose: () => void;
-  onSignOut: () => void;
 };
 
 // Keep navigation visibility aligned with the permissions already enforced by
@@ -41,7 +37,7 @@ const pagePermission: Partial<Record<Page, PermissionCode>> = {
   activity: "audit.read",
 };
 
-export function Sidebar({ page, isOnline, email, userId, mobileOpen, onNavigate, onClose, onSignOut }: Props) {
+export function Sidebar({ page, isOnline, mobileOpen, onNavigate, onClose }: Props) {
   const { hasPermission, loading: permissionsLoading } = usePermissions();
   const [search, setSearch] = useState("");
 
@@ -150,7 +146,6 @@ export function Sidebar({ page, isOnline, email, userId, mobileOpen, onNavigate,
 
       <div className="app-sidebar__footer">
         <span className={`connection-status ${isOnline ? "online" : "offline"}`}>{isOnline ? "● Online" : "● Offline"}</span>
-        <UserProfile userId={userId} email={email} onSignOut={onSignOut} placement="sidebar" />
       </div>
     </aside>
   );
