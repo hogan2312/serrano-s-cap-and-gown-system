@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { FormEvent } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "../../components/ui/Button";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { DataTable, type DataTableColumn } from "../../components/ui/DataTable";
@@ -98,6 +99,8 @@ function errorMessage(error: unknown) {
 }
 
 export default function AcademicYearsSchoolsPage() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const client = getSupabaseClient();
   const queryClient = useQueryClient();
   const { hasPermission, loading: permissionLoading } = usePermissions();
@@ -299,6 +302,34 @@ export default function AcademicYearsSchoolsPage() {
     },
     [client, queryClient],
   );
+
+  // Restore school and section workspaces from their URL so direct links,
+  // refreshes, and browser Back/Forward all reopen the correct context.
+  useEffect(() => {
+    const match = location.pathname.match(/^\/schools\/([^/]+)(?:\/sections\/([^/]+))?\/?$/);
+    if (!match || loading || schoolYears.length === 0) return;
+    const [, schoolYearId, sectionId] = match;
+    const row = schoolYears.find((item) => item.id === schoolYearId);
+    if (!row) return;
+    if (workspaceSchool?.id !== row.id) {
+      setWorkspaceSchool(row);
+      setWorkspaceSection(null);
+      setWorkspaceLoading(true);
+      void client.from("school_sections").select("id,school_year_id,name,archived_at")
+        .eq("school_year_id", row.id).order("name")
+        .then(({ data, error }) => {
+          if (error) { notify(`Unable to load school sections. ${errorMessage(error)}`, "danger"); return; }
+          setWorkspaceSections((data ?? []) as SchoolSection[]);
+        }).finally(() => setWorkspaceLoading(false));
+      return;
+    }
+    if (sectionId && workspaceSections.length) {
+      const section = workspaceSections.find((item) => item.id === sectionId);
+      if (section && workspaceSection?.id !== section.id) setWorkspaceSection(section);
+    } else if (!sectionId && workspaceSection) {
+      setWorkspaceSection(null);
+    }
+  }, [location.pathname, loading, schoolYears, workspaceSchool?.id, workspaceSections, workspaceSection?.id, client]);
 
   function openCreateYear() {
     const latestExistingYear = Math.max(
@@ -636,6 +667,7 @@ export default function AcademicYearsSchoolsPage() {
   }
 
   async function openSchoolWorkspace(row: SchoolYear) {
+    navigate(`/schools/${encodeURIComponent(row.id)}`);
     setWorkspaceSchool(row);
     setWorkspaceSection(null);
     setWorkspaceLoading(true);
@@ -959,13 +991,13 @@ export default function AcademicYearsSchoolsPage() {
                   embedded
                   initialSchoolYearId={workspaceSchool.id}
                   initialSectionId={workspaceSection.id}
-                  onBack={() => setWorkspaceSection(null)}
+                  onBack={() => { setWorkspaceSection(null); if (workspaceSchool) navigate(`/schools/${encodeURIComponent(workspaceSchool.id)}`); }}
                 />
               </Suspense>
             </div>
           ) : (
             <>
-              <div className="scag-workspace-breadcrumb"><button type="button" onClick={() => setWorkspaceSchool(null)}>← Schools</button><span>/</span><strong>{workspaceSchool.school.name}</strong></div>
+              <div className="scag-workspace-breadcrumb"><button type="button" onClick={() => { setWorkspaceSchool(null); setWorkspaceSection(null); navigate("/schools"); }}>← Schools</button><span>/</span><strong>{workspaceSchool.school.name}</strong></div>
               <header className="scag-school-workspace__heading">
                 <div><p className="eyebrow">{selectedYear?.name ?? "Academic year"} · {workspaceSchool.graduation_level === "GRADE_6" ? "Grade 6" : workspaceSchool.graduation_level === "GRADE_12" ? "Grade 12" : "Kinder"}</p><h2>{workspaceSchool.school.name}</h2><p>Select a section to open its student roster, labels, and OCR tools.</p></div>
                 <div className="scag-school-workspace__actions">
@@ -977,7 +1009,7 @@ export default function AcademicYearsSchoolsPage() {
                 <div className="scag-school-section-grid">
                   {workspaceSections.filter((section) => showArchived || !section.archived_at).map((section) => (
                     <div className="scag-school-section-card-wrap" key={section.id}>
-                      <button type="button" className="scag-school-section-card" disabled={Boolean(section.archived_at)} onClick={() => setWorkspaceSection(section)}>
+                      <button type="button" className="scag-school-section-card" disabled={Boolean(section.archived_at)} onClick={() => { setWorkspaceSection(section); navigate(`/schools/${encodeURIComponent(workspaceSchool.id)}/sections/${encodeURIComponent(section.id)}`); }}>
                         <span className="scag-school-section-card__icon" aria-hidden="true">▤</span><strong>{section.name}</strong><small>{section.archived_at ? "Archived section" : "Open student workspace"}</small><span className="scag-school-section-card__arrow" aria-hidden="true">→</span>
                       </button>
                       {canManage && <div className="scag-school-section-actions"><button type="button" disabled={busy || Boolean(section.archived_at)} onClick={() => editWorkspaceSection(section)}>Edit</button><button type="button" disabled={busy} onClick={() => requestWorkspaceSectionArchive(section)}>{section.archived_at ? "Restore" : "Archive"}</button></div>}

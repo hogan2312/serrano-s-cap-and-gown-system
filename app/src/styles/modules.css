@@ -858,3 +858,9 @@
 .finance-donut-progress { stroke: #67358c; stroke-linecap: round; stroke-dasharray: 282.743; stroke-dashoffset: 282.743; animation: scag-collection-fill 1250ms cubic-bezier(.2,.75,.25,1) 120ms forwards; }
 @keyframes scag-collection-fill { from { stroke-dashoffset: 282.743; } to { stroke-dashoffset: var(--target-offset, 282.743); } }
 @media (prefers-reduced-motion: reduce) { .finance-donut-progress { animation: none; stroke-dashoffset: var(--target-offset, 282.743); } }
+
+/* Native file pickers remain real, tappable controls for mobile Safari/PWA. */
+.students-image-import-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.students-native-picker{position:relative;overflow:hidden;isolation:isolate;min-height:92px;text-align:center}
+.students-native-picker__input{position:absolute;inset:0;width:100%;height:100%;margin:0!important;opacity:0;cursor:pointer;z-index:2}
+@media(max-width:520px){.students-image-import-actions{grid-template-columns:1fr}}

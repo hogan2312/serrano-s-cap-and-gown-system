@@ -49,8 +49,10 @@ import { MobileBottomNav, pageToMobileTab } from "./layout/MobileBottomNav";
 import { MobileMoreMenu } from "./layout/MobileMoreMenu";
 import { ToastProvider } from "./ui/ToastProvider";
 import { PageSkeleton } from "./ui/AsyncState";
+import { PageNotFound } from "./PageNotFound";
 import { usePermissions } from "../hooks/usePermissions";
 import { navigation, type Page } from "../types/navigation";
+import type { PermissionCode } from "../types/permissions";
 
 type Props = { session: Session; isOnline: boolean; onSignOut: () => void };
 
@@ -58,21 +60,46 @@ const pagePath = (page: Page) => `/${page}`;
 
 function pageFromPath(pathname: string): Page | null {
   const cleanPath = pathname.replace(/\/+$/, "") || "/";
-  if (cleanPath === "/") return "dashboard";
-  if (cleanPath === "/more") return "more";
-  if (cleanPath === "/role-permissions") return "users";
-  if (
-    ["/inventory", "/inventory-ready", "/inventory-attention"].includes(
-      cleanPath,
-    )
-  )
-    return "inventory";
-  if (
-    ["/finance", "/finance/payments", "/finance/expenses"].includes(cleanPath)
-  )
-    return "finance";
-  const match = navigation.find((item) => pagePath(item.id) === cleanPath);
-  return match?.id ?? null;
+  const exactRoutes: Record<string, Page> = {
+    "/": "dashboard",
+    "/dashboard": "dashboard",
+    "/more": "more",
+    "/role-permissions": "users",
+    "/users": "users",
+    "/user-management": "users",
+    "/activity": "activity",
+    "/activity-logs": "activity",
+    "/inventory": "inventory",
+    "/finance": "finance",
+    "/finance/payments": "finance",
+    "/finance/expenses": "finance",
+    "/schools": "schools",
+    "/students": "students",
+    "/calendar": "calendar",
+    "/reports": "reports",
+    "/employees": "employees",
+    "/salary-setup": "salary-setup",
+    "/payroll": "payroll",
+    "/salary-advances": "salary-advances",
+  };
+  if (exactRoutes[cleanPath]) return exactRoutes[cleanPath];
+
+  // School records can be opened from nested school/section/student links.
+  // Accept only known resource-shaped paths, not arbitrary misspellings.
+  if (/^\/schools\/[^/]+(?:\/(?:sections|students|years|academic-years)(?:\/[^/]+)*)?$/.test(cleanPath)) {
+    return "schools";
+  }
+  if (/^\/students\/(?:[^/]+|import|labels|ocr)$/.test(cleanPath)) return "students";
+  if (/^\/inventory\/(?:stock|movements|transfers|adjustments|requests)$/.test(cleanPath)) return "inventory";
+  if (/^\/finance\/(?:payments|expenses)\/[^/]+$/.test(cleanPath)) return "finance";
+  if (/^\/calendar\/(?:events|event-types)(?:\/[^/]+)?$/.test(cleanPath)) return "calendar";
+  if (/^\/reports\/(?:students|finance|inventory|payroll)$/.test(cleanPath)) return "reports";
+  if (/^\/(?:employees|salary-setup|payroll|salary-advances)\/[^/]+$/.test(cleanPath)) {
+    return cleanPath.startsWith("/employees/") ? "employees"
+      : cleanPath.startsWith("/salary-setup/") ? "salary-setup"
+        : cleanPath.startsWith("/salary-advances/") ? "salary-advances" : "payroll";
+  }
+  return null;
 }
 
 export function AppShell({ session, isOnline, onSignOut }: Props) {
@@ -83,7 +110,8 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
   const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), []);
 
   const email = session.user.email ?? "Signed-in user";
-  const page = pageFromPath(location.pathname) ?? "dashboard";
+  const resolvedPage = pageFromPath(location.pathname);
+  const page = resolvedPage ?? "dashboard";
 
   const { hasPermission, loading: permissionsLoading } = usePermissions(
     session.user.id,
@@ -97,20 +125,33 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
   useEffect(() => {
     if (location.pathname === "/") {
       navigate("/dashboard", { replace: true });
-      return;
-    }
-    if (!pageFromPath(location.pathname)) {
-      navigate("/dashboard", { replace: true });
     }
   }, [location.pathname, navigate]);
 
   useEffect(() => {
-    if (!permissionsLoading && page === "finance" && !canReadFinance) {
-      navigate("/dashboard", { replace: true });
+    if (permissionsLoading || !resolvedPage) return;
+    const requiredPermission: Partial<Record<Page, PermissionCode>> = {
+      schools: "operations.read",
+      students: "operations.read",
+      inventory: "operations.read",
+      calendar: "calendar.manage",
+      reports: "reports.read",
+      finance: "finance.read",
+      employees: "finance.read",
+      "salary-setup": "finance.read",
+      payroll: "finance.read",
+      "salary-advances": "finance.read",
+      users: "system.manage_users",
+      activity: "audit.read",
+    };
+    const required = requiredPermission[resolvedPage];
+    if (required && !hasPermission(required)) {
+      navigate("/dashboard", { replace: true, state: { accessDenied: true } });
     }
-  }, [permissionsLoading, page, canReadFinance, navigate]);
+  }, [permissionsLoading, resolvedPage, hasPermission, navigate]);
 
   function renderPage() {
+    if (!resolvedPage) return <PageNotFound />;
     switch (page) {
       case "dashboard":
         return <Dashboard />;
@@ -194,9 +235,11 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
         <div className={`workspace${mobileMenuOpen ? " is-pushed" : ""}`}>
           <AppTopBar
             pageLabel={
-              (location.pathname.replace(/\/+$/, "") === "/role-permissions"
-                ? "Roles & Permissions"
-                : page === "more" ? "More" : navigation.find((item) => item.id === page)?.label) ?? "SCAG"
+              !resolvedPage
+                ? "Page Not Found"
+                : (location.pathname.replace(/\/+$/, "") === "/role-permissions"
+                    ? "Roles & Permissions"
+                    : page === "more" ? "More" : navigation.find((item) => item.id === page)?.label ?? "SCAG")
             }
             onMenuClick={() => setMobileMenuOpen((open) => !open)}
             menuOpen={mobileMenuOpen}

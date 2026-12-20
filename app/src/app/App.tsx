@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
+import { useNavigate } from "react-router-dom";
 
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
@@ -56,17 +57,29 @@ function authViewFromLocation(): AuthView {
   return "sign-in";
 }
 
-function syncAuthUrl(view: AuthView) {
+function getPostAuthPath(): string {
+  const params = new URLSearchParams(window.location.search);
+  const redirect = params.get("redirect");
+  if (redirect?.startsWith("/") && !redirect.startsWith("//")) return redirect;
+  const path = window.location.pathname;
+  if (["/", "/login", "/forgot-password", "/reset-password"].includes(path)) return "/dashboard";
+  return `${path}${window.location.search}${window.location.hash}`;
+}
+
+function syncAuthUrl(view: AuthView, returnTo = "/dashboard") {
   const target = AUTH_PATHS[view];
   const current = window.location.pathname.replace(/\/+$/, "") || "/";
-  if (current !== target) {
-    window.history.replaceState({}, document.title, target + window.location.search + window.location.hash);
+  const query = view === "sign-in" ? `?redirect=${encodeURIComponent(returnTo)}` : "";
+  if (current !== target || (view === "sign-in" && !new URLSearchParams(window.location.search).has("redirect"))) {
+    window.history.replaceState({}, document.title, target + query);
   }
 }
 
 export default function App() {
+  const navigate = useNavigate();
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const [returnTo] = useState<string>(() => getPostAuthPath());
   const [authView, setAuthView] = useState<AuthView>(() => authViewFromLocation());
   const isOnline = useNetworkStatus();
 
@@ -91,7 +104,7 @@ export default function App() {
       if (event === "SIGNED_OUT") {
         queryClient.clear();
         setAuthView("sign-in");
-        syncAuthUrl("sign-in");
+        syncAuthUrl("sign-in", "/dashboard");
       }
     });
 
@@ -101,9 +114,15 @@ export default function App() {
   // Keep all mounted screens synchronized with Supabase changes from other users/devices.
   useEffect(() => {
     if (!loading && !session) {
-      syncAuthUrl(authView);
+      syncAuthUrl(authView, returnTo);
     }
-  }, [loading, session, authView]);
+  }, [loading, session, authView, returnTo]);
+
+  useEffect(() => {
+    if (!loading && session && authView !== "reset-password" && ["/", "/login", "/forgot-password", "/reset-password"].includes(window.location.pathname)) {
+      navigate(returnTo, { replace: true });
+    }
+  }, [loading, session, authView, navigate, returnTo]);
 
   useEffect(() => {
     if (!session || !supabase) return;
@@ -206,7 +225,7 @@ export default function App() {
     if (authView === "forgot-password") {
       return <Suspense fallback={<AuthLoading />}><ForgotPasswordPage onBackToSignIn={() => setAuthView("sign-in")} /></Suspense>;
     }
-    return <Suspense fallback={<AuthLoading />}><SignInScreen onSignIn={(nextSession) => { setSession(nextSession); setAuthView("sign-in"); }} onForgotPassword={() => setAuthView("forgot-password")} /></Suspense>;
+    return <Suspense fallback={<AuthLoading />}><SignInScreen onSignIn={(nextSession) => { setSession(nextSession); setAuthView("sign-in"); navigate(returnTo, { replace: true }); }} onForgotPassword={() => setAuthView("forgot-password")} /></Suspense>;
   }
 
   return (

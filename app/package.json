@@ -27,5 +27,8 @@
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
     "vite-plugin-pwa": "^2.0.0"
+  },
+  "allowScripts": {
+    "tesseract.js@7.0.0": true
   }
 }

@@ -1,3 +1,4 @@
+import { parseRosterWords, preprocessRosterImage, type RosterOcrWord } from "./rosterImageOcr";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ChangeEvent, FormEvent } from "react";
@@ -14,10 +15,7 @@ import { PageSkeleton } from "../../components/ui/AsyncState";
 import { getSupabaseClient } from "../../lib/supabase";
 import { queryKeys } from "../../lib/query/queryKeys";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
-import { MobileStudentImageCapture } from "./MobileStudentImageCapture";
-import { MobileOcrReviewScreen } from "./MobileOcrReviewScreen";
-import { TesseractStudentListOcrProvider } from "./tesseractOcrProvider";
-import type { OcrExtractedRow } from "./ocrImport";
+import { RosterCameraDialog } from "./RosterCameraDialog";
 type AcademicYear = {
   id: string;
   name: string;
@@ -144,6 +142,7 @@ export default function StudentsPage({ initialSchoolYearId, initialSectionId, em
     [studentName, setStudentName] = useState(""),
     [gownSize, setGownSize] = useState("");
   const [importOpen, setImportOpen] = useState(false),
+    [cameraOpen, setCameraOpen] = useState(false),
     [importSource, setImportSource] = useState<"EXCEL" | "IMAGE">("EXCEL"),
     [previewRows, setPreviewRows] = useState<ImportRow[]>([]),
     [importFileName, setImportFileName] = useState("");
@@ -154,12 +153,6 @@ export default function StudentsPage({ initialSchoolYearId, initialSectionId, em
       { id: 3, full_name: "", gown_size: "" },
     ]);
   const [blankLabelCount] = useState(8);
-  const [embeddedTab, setEmbeddedTab] = useState<"students" | "labels" | "ocr">("students");
-  const [mobileOcrStep, setMobileOcrStep] = useState<"capture" | "review" | null>(null);
-  const [mobileOcrRows, setMobileOcrRows] = useState<OcrExtractedRow[]>([]);
-  const [mobileOcrWarnings, setMobileOcrWarnings] = useState<string[]>([]);
-  const [mobileOcrExistingStudents, setMobileOcrExistingStudents] = useState<Array<{ id: string; full_name: string }>>([]);
-  const mobileOcrProvider = useMemo(() => new TesseractStudentListOcrProvider(), []);
   const notify = (text: string, type: "success" | "danger" = "success") =>
     setNotice({ id: Date.now() + Math.random(), text, type });
   const debouncedSearch = useDebouncedValue(search);
@@ -688,42 +681,55 @@ export default function StudentsPage({ initialSchoolYearId, initialSectionId, em
   async function handleImage(file: File) {
     setBusy(true);
     try {
-      const { createWorker } = await import("tesseract.js"),
-        worker = await createWorker("eng");
+      const { createWorker } = await import("tesseract.js");
+      const worker = await createWorker("eng");
       try {
-        const result = await worker.recognize(file);
-        const lines: string[] = result.data.text
-          .split(/\r?\n/)
-          .map((line: string) => line.trim())
-          .filter(Boolean);
-        const parsed: ImportRow[] = [];
-        lines.forEach((line: string, index: number) => {
-          // Treat the final 1–3 digit number on a line as the gown size.
-          // The preview lets the user correct OCR mistakes before saving.
-          const size = line.match(/(?:^|\s)(\d+)\s*$/);
-          if (!size) return;
-          const name = line
-            .slice(0, size.index)
-            .replace(/^\s*\d+[.)-]?\s*/, "")
-            .replace(/[|,:;\t]+/g, " ")
-            .replace(/\s{2,}/g, " ")
-            .trim();
-          parsed.push({
-            full_name: name,
-            gown_size: size[1],
-            row_number: index + 1,
-            errors: [],
-          });
-        });
-        if (!parsed.length)
-          throw new Error(
-            "No name-and-size rows were recognized. Try a clearer, straight-on image or use Excel import.",
-          );
-        const currentNames = selectedSection
-          ? await fetchExistingStudentNames(selectedSection.id)
-          : new Set<string>();
+        // Run OCR against both the original and an enhanced image. Use whichever
+        // version produces the most complete coordinate-separated student rows.
+        const enhanced = await preprocessRosterImage(file);
+        const candidates = [file, enhanced];
+        let bestRows: ImportRow[] = [];
+        let bestConfidence = 0;
+        let bestRawText = "";
+
+        for (const candidate of candidates) {
+          const result = await worker.recognize(candidate);
+          type TesseractWord = {
+            text: string;
+            confidence?: number;
+            bbox: { x0: number; y0: number; x1: number; y1: number };
+          };
+          const words: RosterOcrWord[] = ((result.data as unknown as { words?: TesseractWord[] }).words ?? [])
+            .filter((word) => word.text?.trim() && word.bbox)
+            .map((word) => ({ text: word.text, confidence: word.confidence, ...word.bbox }));
+          const extracted = parseRosterWords(words);
+          const confidence = extracted.reduce((sum, row) => sum + (row.full_name ? 1 : 0), 0);
+          if (extracted.length > bestRows.length || (extracted.length === bestRows.length && confidence > bestConfidence)) {
+            bestRows = extracted.map((row) => ({
+              full_name: row.full_name,
+              gown_size: row.gown_size,
+              row_number: row.row_number,
+              errors: [],
+            }));
+            bestConfidence = confidence;
+            bestRawText = result.data.text;
+          }
+        }
+
+        if (!bestRows.length) {
+          // A final conservative text fallback for older/simple roster layouts.
+          const lines = bestRawText.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+          for (const line of lines) {
+            const match = line.match(/^\s*(\d{1,3})[.)-]?\s+(.+?)\s+([2-5]\d|60)\s*$/);
+            if (match) bestRows.push({ full_name: match[2].trim(), gown_size: match[3], row_number: Number(match[1]), errors: [] });
+          }
+        }
+        if (!bestRows.length) {
+          throw new Error("No complete student rows were detected. Use a clear, straight-on image with visible No., Full Name and Size columns.");
+        }
+        const currentNames = selectedSection ? await fetchExistingStudentNames(selectedSection.id) : new Set<string>();
         setExistingStudentNames(currentNames);
-        setPreviewRows(validateRows(parsed, currentNames));
+        setPreviewRows(validateRows(bestRows, currentNames));
         setImportFileName(file.name);
         setImportSource("IMAGE");
       } finally {
@@ -1422,12 +1428,7 @@ export default function StudentsPage({ initialSchoolYearId, initialSectionId, em
             <span>/</span>
             <strong>{selectedSection.name}</strong>
           </div>
-          {embedded && <nav className="scag-section-tool-tabs" aria-label="Section workspace tools">
-            <button type="button" className={embeddedTab === "students" ? "is-active" : ""} onClick={() => setEmbeddedTab("students")}>Students</button>
-            <button type="button" className={embeddedTab === "labels" ? "is-active" : ""} onClick={() => setEmbeddedTab("labels")}>Labels</button>
-            <button type="button" className={embeddedTab === "ocr" ? "is-active" : ""} onClick={() => setEmbeddedTab("ocr")}>OCR</button>
-          </nav>}
-          {(!embedded || embeddedTab === "students") ? <section className="students-panel">
+          <section className="students-panel">
             <div className="students-panel-heading">
               <div>
                 <p className="eyebrow">
@@ -1463,20 +1464,6 @@ export default function StudentsPage({ initialSchoolYearId, initialSectionId, em
                       >
                         Import Lists
                       </button>
-                      {canManage && (
-                        <button
-                          type="button"
-                          role="menuitem"
-                          onClick={() => {
-                            setLabelsMenuOpen(false);
-                            setMobileOcrRows([]);
-                            setMobileOcrWarnings([]);
-                            setMobileOcrStep("capture");
-                          }}
-                        >
-                          Scan Student List (Camera / Image)
-                        </button>
-                      )}
                       <div className="students-menu-divider" />
                       <button
                         type="button"
@@ -1599,13 +1586,7 @@ export default function StudentsPage({ initialSchoolYearId, initialSectionId, em
               initialPageSize={10}
               columns={studentColumns}
             />
-          </section> : embeddedTab === "labels" ? <section className="students-panel scag-section-tool-panel">
-            <div><p className="eyebrow">PRINT & EXPORT</p><h2>Student Labels</h2><p>Generate labels for the active students in {selectedSection.name}.</p></div>
-            <div className="scag-section-tool-actions"><Button onClick={() => void downloadLabelsPdf()}>Download Labels (PDF)</Button><Button variant="outline" onClick={() => void downloadLabelsWord()}>Download Labels (Word)</Button><Button variant="outline" onClick={downloadBlankLabelsPdf}>Blank Labels (PDF)</Button><Button variant="outline" onClick={downloadBlankLabelsWord}>Blank Labels (Word)</Button></div>
-          </section> : <section className="students-panel scag-section-tool-panel">
-            <div><p className="eyebrow">LIST CAPTURE</p><h2>OCR Student List</h2><p>Take a picture with your device camera or upload a student list. Review the extracted names and gown sizes before saving.</p></div>
-            <div className="scag-section-tool-actions"><Button disabled={!canManage} onClick={() => { setMobileOcrRows([]); setMobileOcrWarnings([]); setMobileOcrStep("capture"); }}>Open Camera / Upload List</Button></div>
-          </section>}
+          </section>
         </>
       )}
 
@@ -1868,20 +1849,22 @@ export default function StudentsPage({ initialSchoolYearId, initialSectionId, em
               </Button>
             </div>
           )}
-          <label className="students-upload-zone">
-            {busy
-              ? "Processing roster..."
-              : importSource === "IMAGE"
-                ? "Choose roster image"
-                : "Choose Excel or CSV file"}
-            <input
-              type="file"
-              accept={importSource === "IMAGE" ? "image/*" : ".xlsx,.xls,.csv"}
-              capture={importSource === "IMAGE" ? "environment" : undefined}
-              onChange={(event) => void chooseImportFile(event)}
-              disabled={busy}
-            />
-          </label>
+          {importSource === "IMAGE" ? (
+            <div className="students-image-import-actions">
+              <button type="button" className="students-upload-zone" onClick={() => setCameraOpen(true)} disabled={busy}>
+                <span>{busy ? "Processing roster..." : "Take a photo"}</span>
+              </button>
+              <label className="students-upload-zone students-native-picker">
+                <span>Choose from files / photos</span>
+                <input className="students-native-picker__input" type="file" accept="image/*" onChange={(event) => void chooseImportFile(event)} disabled={busy} />
+              </label>
+            </div>
+          ) : (
+            <label className="students-upload-zone students-native-picker">
+              <span>{busy ? "Processing roster..." : "Choose Excel or CSV file"}</span>
+              <input className="students-native-picker__input" type="file" accept=".xlsx,.xls,.csv" onChange={(event) => void chooseImportFile(event)} disabled={busy} />
+            </label>
+          )}
           {importFileName && (
             <p className="students-file-name">
               Preview from: {importFileName} <span>(source is not saved)</span>
@@ -2007,68 +1990,9 @@ export default function StudentsPage({ initialSchoolYearId, initialSectionId, em
         </div>
       </Modal>
 
-      {mobileOcrStep === "capture" && (
-        <div className="scag-mobile-ocr-workflow">
-          <MobileStudentImageCapture
-            provider={mobileOcrProvider}
-            onCancel={() => setMobileOcrStep(null)}
-            onRowsReady={async (rows, warnings) => {
-              if (!selectedSection) return;
-              try {
-                const existing = await fetchAllActiveStudents(selectedSection.id);
-                setMobileOcrExistingStudents(existing.map((student) => ({ id: student.id, full_name: student.full_name })));
-                setMobileOcrRows(rows);
-                setMobileOcrWarnings(warnings);
-                setMobileOcrStep("review");
-              } catch (error) {
-                notify(`Unable to check existing students. ${messageOf(error)}`, "danger");
-              }
-            }}
-          />
-        </div>
-      )}
+      {cameraOpen && <RosterCameraDialog onClose={() => setCameraOpen(false)} onCapture={(file) => { setCameraOpen(false); void handleImage(file); }} />}
 
-      {mobileOcrStep === "review" && selectedSection && (
-        <div className="scag-mobile-ocr-workflow">
-          {mobileOcrWarnings.length > 0 && (
-            <div className="scag-mobile-card" role="status">
-              <strong>Image processing notes</strong>
-              {mobileOcrWarnings.map((warning, index) => <p key={`${index}-${warning}`}>{warning}</p>)}
-            </div>
-          )}
-          <MobileOcrReviewScreen
-            schoolName={selectedSchoolYear?.school.name ?? "Selected school"}
-            sectionName={selectedSection.name}
-            initialRows={mobileOcrRows}
-            existingStudents={mobileOcrExistingStudents}
-            onCancel={() => setMobileOcrStep("capture")}
-            onConfirmImport={async (rowsToInsert) => {
-              if (!canManage) throw new Error("You do not have permission to import students.");
-              // Recheck immediately before writing so records added after the review
-              // opened are not silently duplicated by this import.
-              const latestExisting = await fetchExistingStudentNames(selectedSection.id);
-              const incomingNames = rowsToInsert.map((row) => row.studentName.trim());
-              const duplicates = incomingNames.filter((name) => latestExisting.has(name.toLowerCase()));
-              if (duplicates.length) {
-                throw new Error(`${duplicates.length} student name(s) now exist in this section. Reopen the review and remove or correct the duplicates.`);
-              }
-              const { error } = await db.from("school_students").insert(
-                rowsToInsert.map((row) => ({
-                  school_section_id: selectedSection.id,
-                  full_name: row.studentName.trim(),
-                  gown_size: String(row.gownSize),
-                })),
-              );
-              if (error) throw error;
-              await loadStudents(selectedSection.id, 1);
-              await loadSetup();
-              setMobileOcrStep(null);
-              setMobileOcrRows([]);
-              setMobileOcrWarnings([]);
-            }}
-          />
-        </div>
-      )}
+
     </div>
   );
 }

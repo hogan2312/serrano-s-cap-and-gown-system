@@ -1,4 +1,5 @@
 import type { OcrExtractedRow, StudentListOcrProvider } from "./ocrImport";
+import { parseRosterWords, preprocessRosterImage, type RosterOcrWord } from "./rosterImageOcr";
 
 /** Browser-side OCR adapter. Images are processed locally and are not uploaded. */
 export class TesseractStudentListOcrProvider implements StudentListOcrProvider {
@@ -11,40 +12,49 @@ export class TesseractStudentListOcrProvider implements StudentListOcrProvider {
 
     try {
       for (let pageIndex = 0; pageIndex < images.length; pageIndex += 1) {
-        const image = images[pageIndex];
-        if (image.size < 20_000) warnings.push(`Page ${pageIndex + 1} is unusually small; check image clarity.`);
-        const result = await worker.recognize(image);
-        const lines = result.data.text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-        let pageRows = 0;
+        const original = images[pageIndex];
+        if (original.size < 20_000) warnings.push(`Page ${pageIndex + 1} is unusually small; check image clarity.`);
+        const enhanced = await preprocessRosterImage(original);
+        let best: ReturnType<typeof parseRosterWords> = [];
+        let bestMeanConfidence = 0;
 
-        for (const [lineIndex, line] of lines.entries()) {
-          // Only accept a trailing 2-digit gown size; never infer missing values.
-          const sizeMatch = line.match(/(?:^|\s)(\d{2})\s*$/);
-          if (!sizeMatch || sizeMatch.index === undefined) continue;
-          const studentName = line.slice(0, sizeMatch.index)
-            .replace(/^\s*\d+[.)-]?\s*/, "")
-            .replace(/[|,:;\t]+/g, " ")
-            .replace(/\s{2,}/g, " ")
-            .trim();
-          if (!studentName) continue;
-          const size = sizeMatch[1];
-          const sizeValid = Number(size) >= 20 && Number(size) <= 60;
-          rows.push({
-            tempId: `ocr-${pageIndex}-${lineIndex}-${rows.length}`,
-            pageIndex,
-            studentName,
-            studentNumber: null,
-            gownSize: size,
-            confidence: {
-              studentName: result.data.confidence / 100,
-              studentNumber: 0,
-              gownSize: sizeValid ? result.data.confidence / 100 : 0.2,
-            },
-            rawText: line,
-          });
-          pageRows += 1;
+        for (const candidate of [original, enhanced]) {
+          const result = await worker.recognize(candidate);
+          type TesseractWord = {
+            text: string;
+            confidence?: number;
+            bbox: { x0: number; y0: number; x1: number; y1: number };
+          };
+          const words: RosterOcrWord[] = ((result.data as unknown as { words?: TesseractWord[] }).words ?? [])
+            .filter((word) => word.text?.trim() && word.bbox)
+            .map((word) => ({ text: word.text, confidence: word.confidence, ...word.bbox }));
+          const extracted = parseRosterWords(words);
+          const meanConfidence = words.length
+            ? words.reduce((sum, word) => sum + (word.confidence ?? 0), 0) / words.length
+            : 0;
+          if (extracted.length > best.length || (extracted.length === best.length && meanConfidence > bestMeanConfidence)) {
+            best = extracted;
+            bestMeanConfidence = meanConfidence;
+          }
         }
-        if (!pageRows) warnings.push(`No name-and-size rows were recognized on page ${pageIndex + 1}.`);
+
+        best.forEach((row, index) => {
+          const confidence = Math.max(0, Math.min(1, bestMeanConfidence / 100));
+          rows.push({
+            tempId: `ocr-${pageIndex}-${row.row_number}-${index}`,
+            pageIndex,
+            studentName: row.full_name,
+            studentNumber: String(row.row_number),
+            gownSize: row.gown_size,
+            confidence: {
+              studentName: confidence,
+              studentNumber: confidence,
+              gownSize: confidence,
+            },
+            rawText: `${row.row_number} ${row.full_name} ${row.gown_size}`,
+          });
+        });
+        if (!best.length) warnings.push(`No complete student rows were recognized on page ${pageIndex + 1}.`);
       }
     } finally {
       await worker.terminate();
