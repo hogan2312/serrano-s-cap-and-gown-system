@@ -1080,7 +1080,7 @@ export default function AcademicYearsSchoolsPage() {
           className={tab === "schools" ? "is-active" : ""}
           role="tab"
           aria-selected={tab === "schools"}
-          onClick={() => { setTab("schools"); setExpandedSchoolId(null); }}
+          onClick={() => setTab("schools")}
         >
           Schools{" "}
           <span>
