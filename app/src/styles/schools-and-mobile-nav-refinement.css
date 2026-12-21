@@ -1,0 +1,344 @@
+/* SCAG school directory refinement + animated clay mobile navigation */
+.school-management-page,
+.school-management-panel,
+.schools-page {
+  min-width: 0;
+  max-width: 100%;
+}
+.schools-page .schools-panel {
+  min-width: 0;
+}
+.schools-page .scag-mobile-school-search {
+  gap: 8px;
+  margin: 18px 0 14px;
+}
+.scag-school-search-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid #e4d8ed;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #f4eff8, #fff);
+  box-shadow: inset 3px 3px 7px rgb(69 47 84 / 8%), inset -3px -3px 7px #fff;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.scag-school-search-field:focus-within {
+  border-color: #b78bce;
+  box-shadow: inset 2px 2px 5px rgb(69 47 84 / 7%), 0 0 0 3px rgb(165 119 190 / 13%);
+}
+.scag-school-search-field > span {
+  flex: 0 0 auto;
+  color: #654579;
+  font-size: 1.55rem;
+  line-height: 1;
+}
+.scag-school-search-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0;
+  border: 0 !important;
+  outline: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.scag-mobile-school-card {
+  padding: 0 !important;
+  margin: 0;
+  overflow: hidden;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.scag-mobile-school-card__summary {
+  width: 100%;
+  min-height: 84px;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px !important;
+  text-align: left;
+}
+.scag-mobile-school-card__symbol {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  color: #67447d;
+  font-size: 1.35rem;
+  background: linear-gradient(145deg, #f8f3fb, #ece3f3);
+  box-shadow: 3px 3px 8px rgb(72 48 88 / 10%), -3px -3px 7px #fff;
+}
+.scag-mobile-school-card__identity { display: grid; gap: 5px; min-width: 0; }
+.scag-mobile-school-card__title-row {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+.scag-mobile-school-card__title-row strong { line-height: 1.3; overflow-wrap: anywhere; }
+.scag-mobile-school-card__identity > small { line-height: 1.35; overflow-wrap: anywhere; }
+.scag-mobile-school-card__chevron {
+  color: #5b3a70;
+  font-size: 1.8rem;
+  line-height: 1;
+  transition: transform .22s ease;
+}
+.scag-mobile-school-card__summary:active { transform: scale(.985); }
+.scag-school-table-link {
+  padding: 0;
+  border: 0;
+  color: #4d315f;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+.scag-school-table-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.scag-school-workspace__primary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+.scag-school-info-modal { display: grid; gap: 16px; min-width: 0; }
+.scag-school-info-modal__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid #eee5f2;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #f8f4fa, #f0eaf5);
+  box-shadow: inset 2px 2px 6px rgb(65 42 78 / 7%), inset -2px -2px 6px #fff;
+}
+.scag-school-info-modal__grid > div { display: grid; gap: 5px; min-width: 0; }
+.scag-school-info-modal__grid span { color: #7b7182; font-size: .78rem; }
+.scag-school-info-modal__grid strong { color: #282130; font-size: .95rem; overflow-wrap: anywhere; }
+.scag-school-info-modal__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.scag-school-info-modal__actions > * { width: 100%; }
+
+@media (max-width: 767px) {
+  .school-management-page,
+  .school-management-panel,
+  .schools-page,
+  .schools-page > .schools-panel,
+  .schools-page .schools-panel {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-inline: 0 !important;
+  }
+  .schools-page {
+    padding-inline: 0 !important;
+  }
+  .schools-page .schools-panel {
+    padding-inline: 12px !important;
+  }
+  .schools-page .schools-panel-heading,
+  .schools-page .schools-year-filter,
+  .schools-page .scag-mobile-school-search,
+  .schools-page .scag-mobile-school-cards {
+    min-width: 0;
+    width: 100%;
+  }
+  .schools-page .scag-mobile-school-search { display: grid; }
+  .schools-page .scag-mobile-school-cards {
+    gap: 10px;
+  }
+  .schools-page .scag-mobile-school-card {
+    width: 100%;
+  }
+  .scag-school-workspace {
+    width: 100%;
+    min-width: 0;
+    padding: 14px !important;
+    margin-inline: 0 !important;
+  }
+  .scag-school-workspace__heading {
+    min-width: 0;
+    gap: 14px;
+  }
+  .scag-school-workspace__primary-actions {
+    width: 100%;
+  }
+  .scag-school-workspace__primary-actions > * { flex: 1 1 135px; }
+  .scag-school-info-modal__grid { gap: 11px; padding: 12px; }
+  .scag-mobile-bottom-nav {
+    position: fixed !important;
+    inset-inline: 10px !important;
+    bottom: max(9px, env(safe-area-inset-bottom, 0px)) !important;
+    width: auto !important;
+    min-height: 68px !important;
+    padding: 7px 7px !important;
+    display: grid !important;
+    grid-template-columns: repeat(var(--scag-nav-count, 5), minmax(0, 1fr));
+    align-items: stretch;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 25%) !important;
+    border-radius: 23px !important;
+    background: linear-gradient(145deg, #482657 0%, #291438 100%) !important;
+    box-shadow: 0 9px 24px rgb(38 20 53 / 28%), inset 1px 1px 0 rgb(255 255 255 / 18%), inset -2px -2px 7px rgb(0 0 0 / 16%) !important;
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+  }
+  .scag-mobile-nav-indicator {
+    position: absolute;
+    z-index: 0;
+    top: 6px;
+    bottom: 6px;
+    left: 7px;
+    width: calc((100% - 14px) / var(--scag-nav-count, 5));
+    border: 1px solid rgb(255 255 255 / 85%);
+    border-radius: 17px;
+    background: linear-gradient(145deg, #fff, #f1eaf6);
+    box-shadow: 4px 5px 12px rgb(15 7 24 / 22%), inset 2px 2px 4px rgb(255 255 255 / 95%), inset -2px -2px 5px rgb(89 57 111 / 10%);
+    transform: translateX(calc(var(--scag-active-index, 0) * 100%));
+    transition: transform 420ms cubic-bezier(.22, 1.25, .36, 1);
+    pointer-events: none;
+  }
+  .scag-mobile-nav-item {
+    z-index: 1;
+    min-width: 0;
+    min-height: 52px !important;
+    padding: 5px 2px !important;
+    gap: 3px !important;
+    color: rgb(255 255 255 / 88%) !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 17px !important;
+    transition: color .22s ease, transform .2s ease !important;
+  }
+  .scag-mobile-nav-item.is-active {
+    color: #432451 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .scag-mobile-nav-icon { font-size: 1.08rem; line-height: 1.15; }
+  .scag-mobile-nav-label { font-size: .68rem; line-height: 1.1; font-weight: 700; }
+  .scag-mobile-nav-item:active { transform: scale(.92); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scag-mobile-nav-indicator,
+  .scag-mobile-nav-item,
+  .scag-mobile-school-card { transition: none !important; }
+}
+
+/* Final consistency pass: Schools uses the same edge-to-edge canvas as Finance. */
+.workspace-content > .page-container.schools-page,
+.workspace-content > .schools-page {
+  width: 100%;
+  max-width: none;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.schools-page .scag-school-workspace {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.schools-page .schools-tabs {
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
+  touch-action: manipulation;
+}
+.schools-page .schools-tabs > button {
+  position: relative;
+  z-index: 1;
+  min-height: 44px;
+  touch-action: manipulation;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.schools-page .scag-school-workspace__primary-actions button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (max-width: 767px) {
+  .workspace-content > .page-container.schools-page,
+  .workspace-content > .schools-page {
+    padding: 0 !important;
+  }
+  .schools-page .scag-school-workspace {
+    padding: 0 !important;
+  }
+}
+
+/* Mobile school search: keep the label outside and use one clean clay field.
+   The generic feedback styles also decorate the search wrapper, which creates
+   the unwanted nested lavender surface visible on phones. */
+@media (max-width: 767px) {
+  .schools-page .scag-mobile-school-search {
+    display: grid;
+    gap: 7px;
+    margin: 14px 0 12px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: 0;
+  }
+
+  .schools-page .scag-mobile-school-search > label {
+    margin: 0;
+    color: #654579;
+    font-size: 12px;
+    line-height: 1.35;
+    font-weight: 650;
+  }
+
+  .schools-page .scag-school-search-field {
+    width: 100%;
+    min-height: 48px;
+    gap: 10px;
+    padding: 0 14px;
+    border: 1px solid rgba(101, 69, 121, .14);
+    border-radius: 16px;
+    background: #f5f1f9;
+    box-shadow: inset 2px 2px 5px rgba(69, 47, 84, .055),
+                inset -2px -2px 5px rgba(255, 255, 255, .92);
+  }
+
+  .schools-page .scag-school-search-field > span {
+    font-size: 18px;
+    color: #705783;
+  }
+
+  .schools-page .scag-school-search-field input {
+    min-height: 46px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: #263653;
+  }
+
+  .schools-page .scag-school-search-field input::placeholder {
+    color: #858092;
+    opacity: 1;
+  }
+
+  .schools-page .scag-school-search-field:focus-within {
+    border-color: rgba(145, 105, 170, .55);
+    box-shadow: inset 1px 1px 3px rgba(69, 47, 84, .04),
+                0 0 0 3px rgba(165, 119, 190, .12);
+  }
+}

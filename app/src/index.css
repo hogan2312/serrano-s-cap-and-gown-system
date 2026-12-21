@@ -44,3 +44,7 @@
 @import "./styles/calendar-notifications-activity-clay.css";
 /* Batch 7 — charts, filters, loading and empty states. */
 @import "./styles/data-visualization-feedback-refinement.css";
+
+/* School directory, detail modal and animated mobile navigation refinement. */
+@import "./styles/schools-and-mobile-nav-refinement.css";
+@import "./styles/schools-canvas-background-fix.css";

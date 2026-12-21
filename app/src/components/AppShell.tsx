@@ -256,7 +256,11 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
                 are read-only until your connection returns.
               </div>
             )}
-            <div className="workspace-content" key={location.pathname}>
+            {/* Keep the active feature mounted across nested resource URLs. School and
+                section workspaces own local state that must survive /schools/:id
+                and /schools/:id/sections/:sectionId navigation. Page components
+                still unmount naturally when the resolved feature changes. */}
+            <div className="workspace-content">
               <Suspense
                 fallback={
                   <PageSkeleton variant={page === "calendar" ? "calendar" : page === "schools" || page === "inventory" ? "cards" : "table"} label={`Loading ${page.replace(/-/g, " ")}`} />

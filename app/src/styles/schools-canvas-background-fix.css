@@ -1,0 +1,114 @@
+/* SCAG Schools canvas correction
+   Keeps the shared workspace canvas identical to Finance and removes only
+   the extra page-level surface around the Schools module. Individual panels,
+   cards, controls, modals, and the bottom navigation retain their styling. */
+
+.workspace-content > .page-container.schools-page {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  min-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+.workspace-content > .page-container.schools-page::before,
+.workspace-content > .page-container.schools-page::after {
+  content: none !important;
+  display: none !important;
+}
+
+.workspace-content > .page-container.schools-page > .schools-page-heading,
+.workspace-content > .page-container.schools-page > .schools-tabs,
+.workspace-content > .page-container.schools-page > .schools-panel,
+.workspace-content > .page-container.schools-page > .scag-school-workspace {
+  max-width: none;
+  min-width: 0;
+}
+
+/* The detail workspace is content, not another floating page card. */
+.workspace-content > .page-container.schools-page .scag-school-workspace {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Keep the directory's meaningful content panel and individual cards raised. */
+.workspace-content > .page-container.schools-page .schools-panel {
+  max-width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  /* Finance-style canvas: same page gutter, no extra inset wrapper. */
+  .workspace-content > .page-container.schools-page {
+    width: 100% !important;
+    margin-inline: 0 !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  .workspace-content > .page-container.schools-page > .schools-page-heading,
+  .workspace-content > .page-container.schools-page > .schools-tabs,
+  .workspace-content > .page-container.schools-page > .schools-panel,
+  .workspace-content > .page-container.schools-page > .scag-school-workspace {
+    border-radius: 0;
+  }
+}
+
+/* The Schools route is wrapped by SchoolManagementPage before it reaches
+   AcademicYearsSchoolsPage. Keep those layout wrappers transparent too;
+   otherwise they paint a white/lavender card over the shared purple canvas.
+   This also applies while a school or section nested route is open. */
+.workspace-content > .school-management-page,
+.workspace-content > .school-management-page > .school-management-panel,
+.workspace-content .school-management-page,
+.workspace-content .school-management-panel {
+  display: block;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  min-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+.workspace-content .school-management-page::before,
+.workspace-content .school-management-page::after,
+.workspace-content .school-management-panel::before,
+.workspace-content .school-management-panel::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* Preserve the shared workspace canvas through the school and section views. */
+.workspace-content .school-management-page > .school-management-panel > .schools-page,
+.workspace-content .school-management-page .scag-school-workspace,
+.workspace-content .school-management-page .scag-section-workspace {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  min-height: 100% !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}

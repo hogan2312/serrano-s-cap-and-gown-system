@@ -32,6 +32,11 @@ export function MobileBottomNav({ activeTab, canReadFinance, onSelectTab }: Mobi
   const visibleTabs = MOBILE_TABS.filter((tab) => !tab.requiresFinance || canReadFinance);
   return (
     <nav className="scag-mobile-bottom-nav" aria-label="Primary navigation" style={{ "--scag-nav-count": visibleTabs.length } as CSSProperties}>
+      <span
+        className="scag-mobile-nav-indicator"
+        aria-hidden="true"
+        style={{ "--scag-active-index": Math.max(0, visibleTabs.findIndex((tab) => tab.id === activeTab)) } as CSSProperties}
+      />
       {visibleTabs.map((tab) => {
         const active = activeTab === tab.id;
         return (

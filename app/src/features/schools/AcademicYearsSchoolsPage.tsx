@@ -126,7 +126,7 @@ export default function AcademicYearsSchoolsPage() {
   const [selectedYearId, setSelectedYearId] = useState("");
   const [showArchived, setShowArchived] = useState(false);
   const [schoolSearch, setSchoolSearch] = useState("");
-  const [expandedSchoolId, setExpandedSchoolId] = useState<string | null>(null);
+  const [schoolInfoSchool, setSchoolInfoSchool] = useState<SchoolYear | null>(null);
   const [profileSchool, setProfileSchool] = useState<SchoolYear | null>(null);
   const [profileTab, setProfileTab] = useState<"overview" | "sections">("overview");
   const [profileSections, setProfileSections] = useState<SchoolSection[]>([]);
@@ -307,6 +307,18 @@ export default function AcademicYearsSchoolsPage() {
   // Restore school and section workspaces from their URL so direct links,
   // refreshes, and browser Back/Forward all reopen the correct context.
   useEffect(() => {
+    // The directory route is the source of truth: returning to /schools must
+    // always leave any previously opened school/section workspace.
+    const currentPath = location.pathname.replace(/\/+$/, "") || "/";
+    if (currentPath === "/schools") {
+      setWorkspaceSchool(null);
+      setWorkspaceSection(null);
+      setWorkspaceSections([]);
+      setWorkspaceLoading(false);
+      setSchoolInfoSchool(null);
+      return;
+    }
+
     const match = location.pathname.match(/^\/schools\/([^/]+)(?:\/sections\/([^/]+))?\/?$/);
     if (!match || loading || schoolYears.length === 0) return;
     const [, schoolYearId, sectionId] = match;
@@ -676,6 +688,7 @@ export default function AcademicYearsSchoolsPage() {
   }
 
   async function openSchoolWorkspace(row: SchoolYear) {
+    setSchoolInfoSchool(null);
     navigate(`/schools/${encodeURIComponent(row.id)}`);
     setWorkspaceSchool(row);
     setWorkspaceSection(null);
@@ -903,7 +916,9 @@ export default function AcademicYearsSchoolsPage() {
       header: "School",
       render: (row: SchoolYear) => (
         <div>
-          <strong>{row.school.name}</strong>
+          <button type="button" className="scag-school-table-link" onClick={() => void openSchoolWorkspace(row)}>
+            {row.school.name}
+          </button>
           <small className="schools-table-subtext">
             {row.graduation_level === "GRADE_6" ? "Grade 6" : row.graduation_level === "GRADE_12" ? "Grade 12" : "Kinder"} · {row.school.address || "No address provided"}
           </small>
@@ -955,7 +970,6 @@ export default function AcademicYearsSchoolsPage() {
       header: "Actions",
       render: (row: SchoolYear) => (
         <div className="data-table-actions">
-          <Button variant="primary" onClick={() => void openSchoolWorkspace(row)}>Open</Button>
           <Button
             variant="outline"
             disabled={
@@ -1006,12 +1020,15 @@ export default function AcademicYearsSchoolsPage() {
             </div>
           ) : (
             <>
-              <div className="scag-workspace-breadcrumb"><button type="button" onClick={() => { setWorkspaceSchool(null); setWorkspaceSection(null); navigate("/schools"); }}>← Schools</button><span>/</span><strong>{workspaceSchool.school.name}</strong></div>
+              <div className="scag-workspace-breadcrumb"><button type="button" onClick={() => { setSchoolInfoSchool(null); setWorkspaceSchool(null); setWorkspaceSection(null); navigate("/schools"); }}>← Schools</button><span>/</span><strong>{workspaceSchool.school.name}</strong></div>
               <header className="scag-school-workspace__heading">
                 <div><p className="eyebrow">{selectedYear?.name ?? "Academic year"} · {workspaceSchool.graduation_level === "GRADE_6" ? "Grade 6" : workspaceSchool.graduation_level === "GRADE_12" ? "Grade 12" : "Kinder"}</p><h2>{workspaceSchool.school.name}</h2><p>Select a section to open its student roster, labels, and OCR tools.</p></div>
                 <div className="scag-school-workspace__actions">
                   <label className="schools-archive-toggle"><input type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} /> Show archived</label>
-                  <Button disabled={!canManage || busy || Boolean(workspaceSchool.archived_at || workspaceSchool.school.archived_at)} onClick={() => editWorkspaceSection()}>+ Add Section</Button>
+                  <div className="scag-school-workspace__primary-actions">
+                    <Button disabled={!canManage || busy || Boolean(workspaceSchool.archived_at || workspaceSchool.school.archived_at)} onClick={() => editWorkspaceSection()}>+ Add Section</Button>
+                    <Button type="button" variant="outline" onClick={() => setSchoolInfoSchool(workspaceSchool)}>ⓘ School Info</Button>
+                  </div>
                 </div>
               </header>
               {workspaceLoading ? <div className="scag-mobile-school-empty" role="status">Loading sections…</div> : (
@@ -1052,6 +1069,8 @@ export default function AcademicYearsSchoolsPage() {
         <button
           type="button"
           className={tab === "years" ? "is-active" : ""}
+          role="tab"
+          aria-selected={tab === "years"}
           onClick={() => setTab("years")}
         >
           Academic Years <span>{activeYears.length}</span>
@@ -1059,7 +1078,9 @@ export default function AcademicYearsSchoolsPage() {
         <button
           type="button"
           className={tab === "schools" ? "is-active" : ""}
-          onClick={() => setTab("schools")}
+          role="tab"
+          aria-selected={tab === "schools"}
+          onClick={() => { setTab("schools"); setExpandedSchoolId(null); }}
         >
           Schools{" "}
           <span>
@@ -1172,13 +1193,16 @@ export default function AcademicYearsSchoolsPage() {
           </div>
           <div className="scag-mobile-school-search">
             <label htmlFor="mobile-school-search">Find a school</label>
-            <Input
-              id="mobile-school-search"
-              type="search"
-              value={schoolSearch}
-              onChange={(event) => setSchoolSearch(event.target.value)}
-              placeholder="Search school, address, or contact"
-            />
+            <div className="scag-school-search-field">
+              <span aria-hidden="true">⌕</span>
+              <Input
+                id="mobile-school-search"
+                type="search"
+                value={schoolSearch}
+                onChange={(event) => setSchoolSearch(event.target.value)}
+                placeholder="Search school, address, or contact"
+              />
+            </div>
           </div>
           <div className="scag-mobile-school-cards" aria-label="School directory">
             {loading ? (
@@ -1186,38 +1210,26 @@ export default function AcademicYearsSchoolsPage() {
             ) : displayedSchoolYears.length === 0 ? (
               <div className="scag-mobile-school-empty">No matching schools found.</div>
             ) : displayedSchoolYears.map((row) => {
-              const expanded = expandedSchoolId === row.id;
               const archived = Boolean(row.archived_at || row.school.archived_at);
               return (
                 <article className="scag-mobile-school-card" key={row.id}>
                   <button
                     type="button"
                     className="scag-mobile-school-card__summary"
-                    aria-expanded={expanded}
-                    onClick={() => setExpandedSchoolId(expanded ? null : row.id)}
+                    onClick={() => void openSchoolWorkspace(row)}
+                    aria-label={`Open ${row.school.name}`}
                   >
+                    <span className="scag-mobile-school-card__symbol" aria-hidden="true">▦</span>
                     <span className="scag-mobile-school-card__identity">
-                      <span className="scag-mobile-school-card__title-row"><strong>{row.school.name}</strong><StatusBadge status="info">{row.graduation_level === "GRADE_6" ? "Grade 6" : row.graduation_level === "GRADE_12" ? "Grade 12 · SHS" : "Kinder"}</StatusBadge></span>
+                      <span className="scag-mobile-school-card__title-row">
+                        <strong>{row.school.name}</strong>
+                        <StatusBadge status="info">{row.graduation_level === "GRADE_6" ? "Grade 6" : row.graduation_level === "GRADE_12" ? "Grade 12 · SHS" : "Kinder"}</StatusBadge>
+                      </span>
                       <small>{row.school.address || "No address provided"}</small>
+                      {archived && <StatusBadge status="inactive">Archived</StatusBadge>}
                     </span>
-                    <span className={`scag-mobile-school-card__chevron${expanded ? " is-open" : ""}`} aria-hidden="true">⌄</span>
+                    <span className="scag-mobile-school-card__chevron" aria-hidden="true">›</span>
                   </button>
-                  {archived && <div className="scag-mobile-school-card__archive"><StatusBadge status="inactive">Archived</StatusBadge></div>}
-                  {expanded && (
-                    <div className="scag-mobile-school-card__details">
-                      <dl>
-                        <div><dt>Contact person</dt><dd>{row.school.contact_person || "Not provided"}</dd></div>
-                        <div><dt>Contact number</dt><dd>{row.school.contact_number || "Not provided"}</dd></div>
-                        <div><dt>Gown</dt><dd>{row.gown_classification} · {row.gown_color}</dd></div>
-                        <div><dt>Rental price</dt><dd>{row.rental_price == null ? "Not set" : `₱${Number(row.rental_price).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}</dd></div>
-                      </dl>
-                      <div className="scag-mobile-school-card__actions">
-                        <Button variant="primary" onClick={() => void openSchoolWorkspace(row)}>Open</Button>
-                        <Button variant="outline" disabled={!canManage || busy || archived} onClick={() => openEditSchool(row)}>Edit school</Button>
-                        <Button variant={row.school.archived_at ? "outline" : "danger"} disabled={!canManage || busy} onClick={() => void archiveSchool(row, Boolean(row.school.archived_at))}>{row.school.archived_at ? "Restore" : "Archive"}</Button>
-                      </div>
-                    </div>
-                  )}
                 </article>
               );
             })}
@@ -1240,6 +1252,8 @@ export default function AcademicYearsSchoolsPage() {
           </div>
         </section>
       )}
+
+
 
       <Modal
         open={Boolean(profileSchool)}
@@ -1523,6 +1537,29 @@ export default function AcademicYearsSchoolsPage() {
         </form>
       </Modal>
       </>}
+
+      <Modal
+        open={Boolean(schoolInfoSchool)}
+        title="School Information"
+        description={schoolInfoSchool?.school.name ?? ""}
+        onClose={() => setSchoolInfoSchool(null)}
+        size="md"
+      >
+        {schoolInfoSchool && (
+          <div className="scag-school-info-modal">
+            <div className="scag-school-info-modal__grid">
+              <div><span>Contact person</span><strong>{schoolInfoSchool.school.contact_person || "Not provided"}</strong></div>
+              <div><span>Contact number</span><strong>{schoolInfoSchool.school.contact_number || "Not provided"}</strong></div>
+              <div><span>Gown</span><strong>{schoolInfoSchool.gown_classification} · {schoolInfoSchool.gown_color}</strong></div>
+              <div><span>Rental price</span><strong>{schoolInfoSchool.rental_price == null ? "Not set" : `₱${Number(schoolInfoSchool.rental_price).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}</strong></div>
+            </div>
+            <div className="scag-school-info-modal__actions">
+              <Button variant="outline" disabled={!canManage || busy || Boolean(schoolInfoSchool.archived_at || schoolInfoSchool.school.archived_at)} onClick={() => { const row = schoolInfoSchool; setSchoolInfoSchool(null); if (row) openEditSchool(row); }}>Edit School</Button>
+              <Button variant={schoolInfoSchool.school.archived_at ? "outline" : "danger"} disabled={!canManage || busy} onClick={() => { const row = schoolInfoSchool; setSchoolInfoSchool(null); if (row) void archiveSchool(row, Boolean(row.school.archived_at)); }}>{schoolInfoSchool.school.archived_at ? "Restore" : "Archive"}</Button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }
