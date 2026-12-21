@@ -1,0 +1,307 @@
+/* SCAG component adoption: shared component classes and module surfaces.
+   Visual-only rules; no route, data, validation, or interaction behavior changes. */
+:root {
+  --scag-plum: #49345f;
+  --scag-plum-dark: #382448;
+  --scag-plum-mid: #624979;
+  --scag-navy-ink: #263449;
+  --scag-lavender: #f2edf7;
+  --scag-lavender-edge: #e5dbea;
+  --scag-offwhite: #fffefa;
+  --scag-gold: #c5a45d;
+  --scag-clay-up: 5px 6px 14px rgb(53 37 68 / 8%), -4px -4px 12px rgb(255 255 255 / 94%);
+  --scag-clay-up-sm: 2px 3px 8px rgb(53 37 68 / 8%), -2px -2px 7px rgb(255 255 255 / 94%);
+  --scag-clay-down: inset 2px 2px 6px rgb(53 37 68 / 9%), inset -2px -2px 6px rgb(255 255 255 / 90%);
+}
+
+/* App frame and page rhythm */
+.app-shell { color: var(--scag-navy-ink); }
+.workspace, .workspace-content, .page-container { min-width: 0; }
+.workspace-content { background: var(--color-background, #f5f2f7); }
+.page-container, .dashboard-page, .calendar-page, .finance-page, .inventory-page,
+.payroll-page, .reports-page, .activity-page, .ops-page { color: var(--scag-navy-ink); }
+.page-heading, .page-title, .roles-page__heading { color: var(--scag-navy-ink); letter-spacing: -.025em; }
+.page-subtitle, .page-description, .section-description { color: #71677c; }
+
+/* Header and navigation */
+.app-topbar {
+  background: rgb(255 254 250 / 88%);
+  border-bottom: 1px solid rgb(229 219 234 / 82%);
+  box-shadow: 0 4px 16px rgb(48 35 60 / 5%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.app-topbar__eyebrow { color: #8a7897; letter-spacing: .12em; }
+.app-topbar__current { color: var(--scag-navy-ink); }
+.app-topbar :is(button, a):focus-visible,
+.app-sidebar :is(button, a):focus-visible,
+.scag-mobile-bottom-nav :is(button, a):focus-visible {
+  outline: 3px solid rgb(139 104 165 / 48%); outline-offset: 3px;
+}
+.app-sidebar { box-shadow: 8px 0 26px rgb(42 29 54 / 9%); }
+.app-profile-menu__panel, .notification-panel {
+  border: 1px solid var(--scag-lavender-edge);
+  background: var(--scag-offwhite);
+  box-shadow: 9px 12px 28px rgb(42 29 54 / 15%);
+  border-radius: 16px;
+}
+
+/* Reusable raised surfaces */
+.workspace-content :is(.panel, .card, .ui-card, .activity-table-card,
+  .activity-filter-panel, .calendar-overview-card, .finance-panel,
+  .finance-records-panel, .finance-balance-panel, .finance-collection-panel,
+  .payroll-panel, .inventory-table-card, .inventory-filter-panel,
+  .reports-panel, .ops-table-section, .roles-permission-card,
+  .dashboard-feed-panel, .scag-school-workspace, .activity-log-card) {
+  border: 1px solid rgb(255 255 255 / 88%);
+  border-radius: 17px;
+  background: linear-gradient(145deg, #fffefa 0%, #f8f4fa 100%);
+  box-shadow: var(--scag-clay-up);
+}
+.workspace-content :is(.data-table-mobile-card, .ops-table-mobile-card,
+  .activity-mobile-card, .finance-mobile-record, .inventory-mobile-item,
+  .scag-mobile-card, .scag-mobile-school-card, .scag-school-section-card) {
+  min-width: 0;
+  border: 1px solid rgb(255 255 255 / 92%);
+  border-radius: 15px;
+  background: linear-gradient(145deg, #fffefa, #f6f1f8);
+  box-shadow: var(--scag-clay-up-sm);
+}
+.workspace-content :is(.panel-heading, .finance-panel-heading, .inventory-section-title) {
+  color: var(--scag-plum);
+}
+
+/* Buttons and interactive chips: keep semantic variant classes authoritative. */
+.workspace-content :is(.ui-button, .primary-button, .secondary-button, .btn,
+  .scag-mobile-action, .scag-mobile-chip-btn, .data-table-mobile-more,
+  .table-pagination button, .data-table-pagination button) {
+  border-radius: 11px;
+  font-weight: 650;
+  transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+.workspace-content :is(.ui-button--primary, .primary-button, .btn-primary) {
+  color: #fff;
+  border: 1px solid #3d294f;
+  background: linear-gradient(145deg, #624979, #382448);
+  box-shadow: 3px 4px 9px rgb(56 36 72 / 19%), inset 1px 1px 0 rgb(255 255 255 / 16%);
+}
+.workspace-content :is(.ui-button--secondary, .ui-button--outline, .btn-secondary) {
+  color: var(--scag-plum);
+  border: 1px solid #e4dbea;
+  background: linear-gradient(145deg, #fffefa, #f0eaf5);
+  box-shadow: var(--scag-clay-up-sm);
+}
+.workspace-content :is(.ui-button--danger, .btn-danger) {
+  color: #8f2929; border: 1px solid #f0cece; background: #fff0ef;
+}
+.workspace-content :is(.ui-button--ghost, .btn-ghost) {
+  color: var(--scag-plum); background: transparent; border-color: transparent; box-shadow: none;
+}
+.workspace-content :is(.ui-button, .primary-button, .secondary-button, .btn,
+  .scag-mobile-action, .scag-mobile-chip-btn, .data-table-mobile-more):not(:disabled):hover {
+  transform: translateY(-1px); box-shadow: 4px 6px 12px rgb(53 37 68 / 12%);
+}
+.workspace-content :is(.ui-button, .primary-button, .secondary-button, .btn,
+  .scag-mobile-action, .scag-mobile-chip-btn):not(:disabled):active {
+  transform: translateY(1px) scale(.985);
+}
+
+/* Form controls and searchable select */
+.workspace-content :is(.ui-input, .ui-select, .scag-select__trigger,
+  .form-field input, .form-field textarea, .form-field select,
+  .finance-form input, .finance-form textarea, .finance-form select,
+  .inventory-form input, .inventory-form textarea, .inventory-form select,
+  .search-input, .activity-search-wrap input, .payroll-advance-search input) {
+  color: #30283a;
+  border: 1px solid #e3dbea;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #f6f2f8, #fffefa);
+  box-shadow: var(--scag-clay-down);
+}
+.workspace-content :is(.ui-input, .ui-select, .scag-select__trigger,
+  input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea, select):focus-visible {
+  border-color: #9b80b0;
+  outline: 3px solid rgb(139 104 165 / 17%);
+  outline-offset: 1px;
+}
+.workspace-content :is(input, textarea)::placeholder { color: #81778a; opacity: 1; }
+.workspace-content :is(label, .form-field label, .form-field__label) { color: #4a3b59; }
+.scag-select__popover {
+  border: 1px solid var(--scag-lavender-edge);
+  border-radius: 13px;
+  background: #fffefa;
+  box-shadow: 8px 12px 26px rgb(42 29 54 / 16%);
+}
+
+/* Route tabs and segmented controls */
+.workspace-content :is(.finance-tabs, .finance-route-tabs, .inventory-view-tabs,
+  .ops-tabs, .scag-school-profile__tabs, .ui-tabs, .route-tabs) {
+  gap: 5px;
+  padding: 5px;
+  border: 1px solid #e6deeb;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #eee8f3, #faf8fb);
+  box-shadow: var(--scag-clay-down);
+}
+.workspace-content :is(.finance-tabs, .finance-route-tabs, .inventory-view-tabs,
+  .ops-tabs, .scag-school-profile__tabs, .ui-tabs, .route-tabs) :is(button, a, [role=tab]) {
+  border-radius: 10px;
+  color: #655a70;
+  transition: color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+.workspace-content :is(.finance-tabs, .finance-route-tabs, .inventory-view-tabs,
+  .ops-tabs, .scag-school-profile__tabs, .ui-tabs, .route-tabs) :is(.active, [aria-selected=true], [aria-current=page]) {
+  color: #fff;
+  background: linear-gradient(145deg, #624979, #382448);
+  box-shadow: 2px 3px 8px rgb(56 36 72 / 18%);
+}
+
+/* Tables and responsive table cards */
+.workspace-content :is(.ui-table, .data-table, .ops-table, .activity-table,
+  .inventory-table, .reports-table, .payroll-desktop-table) {
+  border-collapse: separate; border-spacing: 0; color: #342b3e;
+}
+.workspace-content :is(.ui-table, .data-table, .ops-table, .activity-table,
+  .inventory-table, .reports-table, .payroll-desktop-table) thead th {
+  color: var(--scag-plum); background: linear-gradient(180deg, #f1ebf5, #e9e1f0);
+  font-weight: 750; letter-spacing: .015em;
+}
+.workspace-content :is(.ui-table, .data-table, .ops-table, .activity-table,
+  .inventory-table, .reports-table, .payroll-desktop-table) :is(th, td) {
+  border-bottom-color: #ebe4ef;
+}
+.workspace-content :is(.ui-table, .data-table, .ops-table, .activity-table,
+  .inventory-table, .reports-table, .payroll-desktop-table) tbody tr:hover { background: #f8f4fa; }
+.data-table-mobile-list, .ops-table-mobile-cards, .activity-mobile-list,
+.finance-mobile-records, .inventory-mobile-list, .payroll-mobile-records {
+  gap: 12px;
+}
+.workspace-content :is(.data-table-mobile-field, .ops-table-mobile-field) {
+  display: grid;
+  grid-template-columns: minmax(92px, .38fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  min-width: 0;
+}
+.workspace-content :is(.data-table-mobile-field__label, .ops-table-mobile-label) {
+  color: #796d85; font-size: .78rem; font-weight: 750;
+}
+.workspace-content :is(.data-table-mobile-field__value, .ops-table-mobile-value) {
+  min-width: 0; color: #342b3e; overflow-wrap: anywhere;
+}
+.data-table-mobile-card__summary { gap: 10px; }
+.data-table-mobile-more {
+  display: flex; width: 100%; align-items: center; justify-content: space-between;
+  margin-top: 12px; padding: 10px 12px; color: var(--scag-plum);
+  border: 1px solid #e8e0ed; background: #f3eef7;
+}
+.data-table-mobile-details {
+  margin-top: 10px; padding: 12px; border-radius: 12px;
+  background: #f2edf7; box-shadow: var(--scag-clay-down);
+}
+.data-table-mobile-details[hidden] { display: none !important; }
+
+/* Modal, toast, status and empty-state surfaces */
+.ui-modal-backdrop { background: rgb(31 24 39 / 43%); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+.ui-modal {
+  border: 1px solid rgb(255 255 255 / 88%); border-radius: 20px;
+  background: linear-gradient(145deg, #fffefa, #f8f4fa);
+  box-shadow: 12px 15px 38px rgb(37 25 48 / 22%), -3px -3px 10px rgb(255 255 255 / 78%);
+}
+.ui-modal__header { border-bottom-color: #eee7f2; }
+.ui-modal__header h2 { color: var(--scag-navy-ink); }
+.ui-modal__close { color: #65566f; border-radius: 10px; }
+.workspace-content :is(.ui-status-badge--active, .ui-status-badge--success) { color: #17633b; background: #e2f2e8; }
+.workspace-content :is(.ui-status-badge--pending, .ui-status-badge--warning) { color: #78591b; background: #f6eedb; }
+.workspace-content :is(.ui-status-badge--danger) { color: #9b3030; background: #f8e6e5; }
+.workspace-content :is(.ui-status-badge--info, .ui-status-badge--inactive) { color: #49345f; background: #eee7f4; }
+.workspace-content :is(.empty-state, .ops-no-records, .data-table-mobile-state,
+  .activity-mobile-empty, .inventory-mobile-empty, .finance-mobile-empty) {
+  color: #70667a;
+}
+
+/* Search/filter toolbars */
+.workspace-content :is(.calendar-toolbar, .calendar-filter-bar, .calendar-type-toolbar,
+  .data-table-controls, .payroll-toolbar, .inventory-filter-panel,
+  .activity-filter-panel, .filter-toolbar) { min-width: 0; }
+.workspace-content :is(.calendar-filter-bar, .data-table-controls) {
+  border-radius: 14px;
+}
+
+/* Mobile ergonomics: no horizontal overflow and stable card metadata alignment. */
+@media (max-width: 720px) {
+  .workspace-content { min-width: 0; }
+  .workspace-content :is(.data-table-mobile-card, .ops-table-mobile-card,
+    .activity-mobile-card, .finance-mobile-record, .inventory-mobile-item,
+    .scag-mobile-card, .scag-mobile-school-card) { padding: 14px; }
+  .workspace-content :is(button, .ui-button, .scag-mobile-action,
+    .scag-mobile-chip-btn, .scag-select__trigger) { min-height: 42px; }
+  .workspace-content :is(.finance-tabs, .finance-route-tabs, .inventory-view-tabs,
+    .ops-tabs, .scag-school-profile__tabs, .ui-tabs, .route-tabs) {
+    max-width: 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none;
+  }
+  .workspace-content :is(.finance-tabs, .finance-route-tabs, .inventory-view-tabs,
+    .ops-tabs, .scag-school-profile__tabs, .ui-tabs, .route-tabs)::-webkit-scrollbar { display: none; }
+  .workspace-content :is(.data-table-mobile-field, .ops-table-mobile-field) {
+    grid-template-columns: minmax(82px, .36fr) minmax(0, 1fr); gap: 8px;
+  }
+  .workspace-content :is(.data-table-mobile-field__value, .ops-table-mobile-value) { text-align: right; }
+  .ui-modal { width: min(100% - 20px, 640px); max-height: calc(100dvh - 24px); overflow: auto; }
+  .ui-modal__body { min-width: 0; overflow-wrap: anywhere; }
+  .app-topbar { padding-top: env(safe-area-inset-top, 0px); }
+  .scag-mobile-bottom-nav { padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+@media (max-width: 380px) {
+  .workspace-content :is(.data-table-mobile-card, .ops-table-mobile-card,
+    .activity-mobile-card, .finance-mobile-record, .inventory-mobile-item) { padding: 12px; }
+  .workspace-content :is(.data-table-mobile-field, .ops-table-mobile-field) {
+    grid-template-columns: minmax(72px, .34fr) minmax(0, 1fr); gap: 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-content *, .workspace-content *::before, .workspace-content *::after {
+    scroll-behavior: auto !important; animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important; transition-duration: .01ms !important;
+  }
+}
+
+
+/* Recovered feature-level styling that was incorrectly appended to RolesPage.tsx. */
+.dashboard-page .dashboard-hero,
+.dashboard-redesign .dashboard-hero {
+  border: 1px solid rgb(255 255 255 / 82%);
+  border-radius: 22px;
+  background: linear-gradient(135deg, #49345f 0%, #382448 72%, #5a426d 100%);
+  box-shadow: 8px 10px 24px rgb(56 36 72 / 18%), inset 1px 1px 0 rgb(255 255 255 / 16%);
+}
+.dashboard-page .dashboard-hero :is(h1,h2,h3,p,.dashboard-hero__eyebrow) { color: #fff; }
+.dashboard-page .dashboard-hero__eyebrow { color: #ead9ae; }
+.workspace-content :is(.school-management-panel,.school-management-page .panel,
+  .users-accounts-section,.roles-permission-card,.reports-results,.reports-controls,
+  .activity-change-details,.activity-mobile-card,.students-upload-zone,
+  .inventory-form,.finance-form,.payroll-toolbar,.users-toolbar) {
+  border: 1px solid #e9e1ee;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #fffefa, #f7f2f9);
+  box-shadow: var(--scag-clay-raised-sm);
+}
+.workspace-content :is(.students-upload-zone,.activity-filter-field,.reports-control-grid) {
+  color: #40334f;
+}
+.workspace-content :is(.finance-tab-count,.users-count,.notification-count) {
+  color: #73551d;
+  background: var(--scag-gold-soft);
+  border: 1px solid #eadbb8;
+}
+.workspace-content :is(.students-inline-action,.payroll-row-actions button,.user-row-actions button,
+  .students-row-actions button,.calendar-small-action) {
+  border-radius: 10px;
+}
+.workspace-content :is(.activity-change-from,.activity-change-to,.activity-reference) {
+  overflow-wrap: anywhere;
+}
+.workspace-content :is(.finance-balance-row,.finance-mobile-record__meta) { color: #62566f; }
+.workspace-content :is(.finance-mobile-amount,.inventory-mobile-stock-grid strong) { color: var(--scag-plum); }
+.workspace-content :is(.scag-calendar-dialog-head,.notification-panel__header) {
+  border-bottom: 1px solid #ebe3ef;
+}

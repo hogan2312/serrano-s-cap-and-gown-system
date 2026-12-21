@@ -1,0 +1,132 @@
+/* SCAG Claymorphism — Batch 3: desktop and mobile dashboard surfaces.
+   Surface-only refinement: preserve existing layout, content, permissions and behavior. */
+
+/* Desktop hero: retain the brand's purple identity while giving the surface soft depth. */
+.scag-desktop-dashboard.dashboard-redesign .dashboard-hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 88% 10%, rgba(255,255,255,.17), transparent 32%),
+    radial-gradient(ellipse at 8% 100%, rgba(196,164,216,.15), transparent 38%),
+    linear-gradient(132deg, #39264f 0%, #59406f 58%, #70577f 100%);
+  box-shadow: 10px 12px 26px rgba(54,35,70,.16), inset 1px 1px 0 rgba(255,255,255,.16), inset -1px -1px 0 rgba(20,8,32,.12);
+}
+.scag-desktop-dashboard .dashboard-hero::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.13);
+}
+
+/* Quick actions: restrained raised tiles, not oversized floating cards. */
+.scag-desktop-dashboard .dashboard-shortcut {
+  border: 1px solid rgba(255,255,255,.94);
+  border-radius: 16px;
+  background: linear-gradient(145deg, #fff 0%, #f8f4fb 100%);
+  box-shadow: 5px 6px 13px rgba(66,43,83,.075), -4px -4px 10px rgba(255,255,255,.92), inset 0 1px 0 #fff;
+  transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease, border-color .2s ease;
+}
+.scag-desktop-dashboard .dashboard-shortcut:hover {
+  transform: translateY(-2px);
+  border-color: rgba(145,112,165,.38);
+  box-shadow: 7px 9px 18px rgba(66,43,83,.11), -4px -4px 10px rgba(255,255,255,.95);
+}
+.scag-desktop-dashboard .dashboard-shortcut:active {
+  transform: translateY(1px) scale(.99);
+  box-shadow: inset 3px 3px 7px rgba(66,43,83,.09), inset -3px -3px 7px rgba(255,255,255,.9);
+}
+.scag-desktop-dashboard .dashboard-shortcut__icon {
+  border: 1px solid rgba(255,255,255,.2);
+  box-shadow: 3px 4px 8px rgba(35,20,48,.18), inset 1px 1px 0 rgba(255,255,255,.22);
+}
+
+/* KPI/metric tiles: consistent raised surface and crisp number contrast. */
+.scag-desktop-dashboard .dashboard-metric {
+  border: 1px solid rgba(255,255,255,.96);
+  border-radius: 17px;
+  background: linear-gradient(145deg, #fff 0%, #f8f5fb 100%);
+  box-shadow: 6px 7px 16px rgba(66,43,83,.075), -5px -5px 13px rgba(255,255,255,.96), inset 0 1px 0 #fff;
+}
+.scag-desktop-dashboard .dashboard-metric:hover {
+  box-shadow: 8px 10px 20px rgba(66,43,83,.105), -5px -5px 13px rgba(255,255,255,.96);
+}
+.scag-desktop-dashboard .dashboard-metric strong,
+.scag-desktop-dashboard .dashboard-finance-strip strong { font-variant-numeric: tabular-nums; }
+
+/* Finance summary remains a compact strip; each value gets a subtle surface separation. */
+.scag-desktop-dashboard .dashboard-finance-strip {
+  gap: 8px;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+}
+.scag-desktop-dashboard .dashboard-finance-strip > div {
+  border: 1px solid rgba(255,255,255,.94);
+  border-radius: 15px;
+  background: linear-gradient(145deg, #fff, #f8f4fb);
+  box-shadow: 4px 5px 12px rgba(66,43,83,.065), -3px -3px 9px rgba(255,255,255,.9);
+}
+
+/* Event panels: elevated outer surface, restrained separators inside for scanability. */
+.scag-desktop-dashboard .dashboard-feed-panel {
+  border: 1px solid rgba(255,255,255,.95);
+  border-radius: 18px;
+  background: linear-gradient(145deg, #fff, #faf7fc);
+  box-shadow: 7px 8px 19px rgba(66,43,83,.075), -5px -5px 13px rgba(255,255,255,.94), inset 0 1px 0 #fff;
+}
+.scag-desktop-dashboard .dashboard-feed-panel .dashboard-date {
+  border: 1px solid rgba(255,255,255,.92);
+  background: linear-gradient(145deg, #f1eaf7, #e9dff1);
+  box-shadow: inset 2px 2px 4px rgba(66,43,83,.055), inset -2px -2px 4px rgba(255,255,255,.9);
+}
+.scag-desktop-dashboard .dashboard-feed-panel .dashboard-list li { border-color: rgba(111,83,132,.10); }
+
+/* Mobile dashboard: keep compact cards and touch targets; reduce shadow spread. */
+.scag-mobile-dashboard .scag-mobile-card {
+  border: 1px solid rgba(255,255,255,.96);
+  border-radius: 17px;
+  background: linear-gradient(145deg, #fff 0%, #faf7fc 100%);
+  box-shadow: 4px 5px 12px rgba(66,43,83,.07), -3px -3px 9px rgba(255,255,255,.94), inset 0 1px 0 #fff;
+}
+.scag-mobile-dashboard .scag-mobile-search-field {
+  border: 1px solid rgba(255,255,255,.96);
+  border-radius: 14px;
+  background: #f4eff8;
+  box-shadow: inset 3px 3px 7px rgba(66,43,83,.07), inset -3px -3px 7px rgba(255,255,255,.95);
+}
+.scag-mobile-dashboard .scag-mobile-search-results {
+  border: 1px solid rgba(255,255,255,.96);
+  border-radius: 15px;
+  background: linear-gradient(145deg, #fff, #faf7fc);
+  box-shadow: 7px 9px 20px rgba(48,30,63,.13), -3px -3px 10px rgba(255,255,255,.9);
+}
+.scag-mobile-dashboard .scag-mobile-action__icon {
+  border: 1px solid rgba(255,255,255,.94);
+  box-shadow: 3px 4px 9px rgba(66,43,83,.09), -2px -2px 6px rgba(255,255,255,.9);
+}
+.scag-mobile-dashboard .scag-mobile-event-list li {
+  border-color: rgba(111,83,132,.12);
+}
+.scag-mobile-dashboard button:active {
+  transform: scale(.98);
+}
+
+@media (max-width: 760px) {
+  .scag-desktop-dashboard .dashboard-hero,
+  .scag-desktop-dashboard .dashboard-shortcut,
+  .scag-desktop-dashboard .dashboard-metric,
+  .scag-desktop-dashboard .dashboard-feed-panel { box-shadow: 3px 4px 10px rgba(66,43,83,.065), -2px -2px 7px rgba(255,255,255,.9); }
+}
+@media (hover: none) {
+  .scag-desktop-dashboard .dashboard-shortcut:hover,
+  .scag-desktop-dashboard .dashboard-metric:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scag-desktop-dashboard .dashboard-shortcut,
+  .scag-desktop-dashboard .dashboard-metric,
+  .scag-mobile-dashboard button { transition: none !important; }
+}

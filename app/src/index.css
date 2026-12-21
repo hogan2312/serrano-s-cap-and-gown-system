@@ -1,21 +1,17 @@
-/* SCAG global stylesheet entry point. Import order is intentional:
-   tokens/reset -> foundations -> components/layout -> modules -> refinements.
-   Feature-only styles (for example login.css) remain code-split with the feature. */
+/* SCAG global stylesheet entry point — consolidated after Batches 1–7.
+   Keep legacy foundations and responsive rules first; load refinements in order.
+   Feature-specific authentication CSS remains imported by its feature components. */
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap");
 
-/* 1. Tokens and base foundations */
+/* Existing SCAG foundations and application styles. */
 @import "./styles/variables.css";
 @import "./styles/design-system.css";
 @import "./styles/global.css";
 @import "./styles/layers.css";
-
-/* 2. Shared application and component styles */
 @import "./styles/app.css";
 @import "./styles/components.css";
 @import "./styles/layout.css";
 @import "./styles/app-layout.css";
-
-/* 3. Module styles and compatibility refinements */
 @import "./styles/modules.css";
 @import "./styles/consistency.css";
 @import "./styles/responsive.css";
@@ -23,11 +19,28 @@
 @import "./styles/responsive-overrides.css";
 @import "./styles/final-ux-overrides.css";
 @import "./styles/motion-and-responsive.css";
-
-/* 4. App-shell and feature support styles (previously imported in main.tsx). */
 @import "./styles/labels.css";
 @import "./styles/mobile-shell.css";
 @import "./styles/dashboard-spacing.css";
-
-/* Consistent popup entrance animation across every modal implementation. */
 @import "./styles/modal-motion.css";
+@import "./styles/mobile-clay-consistency.css";
+
+/* Existing shared form and modal foundations. */
+@import "./styles/forms-controls-clay.css";
+@import "./styles/modals-clay.css";
+
+/* Batch 1 — SCAG brand foundation. */
+@import "./styles/system-wide-clay-refinement.css";
+/* Batch 2 — shared component adoption. */
+@import "./styles/component-adoption.css";
+/* Batch 3 — module-level refinement. */
+@import "./styles/module-page-refinement.css";
+/* Batch 4 — responsive tables and mobile record cards. */
+@import "./styles/table-card-responsive-refinement.css";
+/* Batch 5 — form and modal interaction refinement. */
+@import "./styles/form-modal-interaction-refinement.css";
+/* Batch 6 — application shell and notification refinement. */
+@import "./styles/sidebar-header-clay.css";
+@import "./styles/calendar-notifications-activity-clay.css";
+/* Batch 7 — charts, filters, loading and empty states. */
+@import "./styles/data-visualization-feedback-refinement.css";

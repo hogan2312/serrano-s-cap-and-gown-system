@@ -1,0 +1,86 @@
+/* SCAG Claymorphism — Batch 5: form, upload, feedback and modal refinement.
+   Visual-only rules; existing validation, focus management, portals and handlers remain unchanged. */
+
+:root {
+  --scag-field-border: rgba(94, 66, 115, .16);
+  --scag-field-surface: #f8f5fb;
+  --scag-field-inset: inset 2px 2px 5px rgba(58, 39, 72, .065), inset -2px -2px 5px rgba(255,255,255,.92);
+  --scag-modal-backdrop: rgba(38, 27, 48, .50);
+}
+
+/* Consistent upload/drop zones without altering native file input behavior. */
+:where(.students-upload-zone, .file-upload-zone, .upload-dropzone, [data-upload-zone]) {
+  border: 1px dashed rgba(103, 67, 128, .38);
+  border-radius: 15px;
+  background: linear-gradient(145deg, #fff 0%, #f7f2fb 100%);
+  color: #60417a;
+  box-shadow: inset 2px 2px 5px rgba(58,39,72,.035), inset -2px -2px 5px rgba(255,255,255,.95);
+  transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+:where(.students-upload-zone, .file-upload-zone, .upload-dropzone, [data-upload-zone]):focus-within {
+  border-color: #805ba0;
+  box-shadow: var(--scag-field-inset), 0 0 0 3px rgba(111,75,137,.12);
+}
+@media (hover:hover) and (pointer:fine) {
+  :where(.students-upload-zone, .file-upload-zone, .upload-dropzone, [data-upload-zone]):hover {
+    border-color: rgba(103,67,128,.62);
+    background: linear-gradient(145deg, #fff 0%, #f2ebf8 100%);
+  }
+}
+
+/* Form validation stays legible and does not rely on color alone. */
+:where(input, select, textarea, [role="combobox"])[aria-invalid="true"] {
+  border-color: #c45c62;
+  box-shadow: inset 1px 1px 3px rgba(92,35,42,.045), 0 0 0 3px rgba(196,92,98,.10);
+}
+:where(.ui-form-field__error, .form-error, .field-error, .students-invalid) {
+  color: #a33f49;
+  line-height: 1.45;
+}
+:where(input, select, textarea, button, [tabindex]):focus-visible {
+  scroll-margin-block: 1rem;
+}
+
+/* Modal content: keep long forms scrollable while preserving existing portal stacking. */
+:where(.ui-modal, .confirm-dialog, .scag-calendar-dialog, .roster-camera-dialog) {
+  color: #35263f;
+  border-color: var(--scag-field-border);
+}
+:where(.ui-modal__body, .confirm-dialog__body, .scag-calendar-dialog-body) {
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+:where(.ui-modal__actions, .confirm-dialog__actions, .scag-calendar-dialog-actions) {
+  gap: .625rem;
+}
+
+/* Toasts: consistent elevated surface and clear semantic accents. */
+.app-toast {
+  border: 1px solid rgba(94,66,115,.14);
+  border-radius: 15px;
+  background: linear-gradient(145deg, #fff 0%, #fbf8fd 100%);
+  color: #382a43;
+  box-shadow: 0 12px 30px rgba(44,29,55,.15), -2px -2px 7px rgba(255,255,255,.9);
+}
+.app-toast--success { border-inline-start: 4px solid #39835d; }
+.app-toast--warning { border-inline-start: 4px solid #c18a2b; }
+.app-toast--danger { border-inline-start: 4px solid #bd5158; }
+.app-toast--info { border-inline-start: 4px solid #765394; }
+.app-toast__close { border-radius: 9px; }
+
+@media (max-width: 640px) {
+  :where(.ui-modal, .confirm-dialog, .scag-calendar-dialog, .roster-camera-dialog) {
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
+  }
+  :where(.ui-modal__body, .confirm-dialog__body, .scag-calendar-dialog-body) {
+    min-height: 0;
+    -webkit-overflow-scrolling: touch;
+  }
+  :where(.ui-modal__actions, .confirm-dialog__actions, .scag-calendar-dialog-actions) {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.students-upload-zone, .file-upload-zone, .upload-dropzone, [data-upload-zone]) { transition: none; }
+}

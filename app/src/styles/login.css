@@ -1,3 +1,4 @@
+@import "./auth-clay.css";
 @layer components {
   .scg-auth {
     --scg-bg: #f6f6f7;

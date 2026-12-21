@@ -1,0 +1,132 @@
+/* SCAG Claymorphism – Batch 8: mobile shell refinement.
+   Mobile-only surface treatment. Existing routes, permissions, content and layouts remain unchanged. */
+
+@media (max-width: 1023px) {
+  .app-topbar {
+    background: rgba(250, 247, 252, .88) !important;
+    border-bottom: 1px solid rgba(255,255,255,.9) !important;
+    box-shadow: 0 5px 18px rgba(55, 35, 70, .07), inset 0 1px rgba(255,255,255,.95) !important;
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+  .app-topbar__eyebrow { color: #8b7b94 !important; letter-spacing: .11em; }
+  .app-topbar__current { color: #34263d !important; }
+  .mobile-menu-trigger,
+  .app-topbar__right > button,
+  .notification-trigger,
+  .app-profile {
+    border: 1px solid rgba(255,255,255,.95) !important;
+    border-radius: 14px !important;
+    background: linear-gradient(145deg,#fff,#f0eaf5) !important;
+    box-shadow: 4px 4px 10px rgba(65,42,78,.10), -3px -3px 8px rgba(255,255,255,.95) !important;
+    transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+  .mobile-menu-trigger:active,
+  .notification-trigger:active,
+  .app-profile:active { transform: scale(.96); box-shadow: inset 2px 2px 5px rgba(65,42,78,.12), inset -2px -2px 5px #fff !important; }
+
+  .scag-mobile-bottom-nav {
+    background: rgba(249,246,251,.94) !important;
+    border: 1px solid rgba(255,255,255,.96) !important;
+    border-bottom: 0 !important;
+    border-radius: 21px 21px 0 0 !important;
+    box-shadow: 0 -7px 22px rgba(57,37,72,.10), inset 0 1px 0 rgba(255,255,255,.98) !important;
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    padding-top: 7px !important;
+  }
+  .scag-mobile-nav-item {
+    border-radius: 14px !important;
+    color: #82758b !important;
+    transition: transform .18s ease, background .18s ease, color .18s ease, box-shadow .18s ease;
+  }
+  .scag-mobile-nav-item.is-active {
+    color: #59386b !important;
+    background: linear-gradient(145deg,#f4eef8,#e9dfef) !important;
+    box-shadow: inset 2px 2px 5px rgba(76,49,91,.09), inset -2px -2px 5px rgba(255,255,255,.95) !important;
+  }
+  .scag-mobile-nav-icon { filter: drop-shadow(0 1px 0 rgba(255,255,255,.9)); }
+  .scag-mobile-nav-item:active { transform: scale(.94); }
+
+  .scag-mobile-dashboard { gap: 15px !important; }
+  .scag-mobile-card,
+  .scag-mobile-school-card,
+  .scag-school-profile__overview > div,
+  .scag-school-profile__row {
+    background: linear-gradient(145deg,#fff,#faf7fc) !important;
+    border: 1px solid rgba(255,255,255,.96) !important;
+    box-shadow: 6px 6px 14px rgba(65,42,78,.075), -4px -4px 11px rgba(255,255,255,.98) !important;
+  }
+  .scag-mobile-search-field {
+    background: #f1ecf5 !important;
+    border: 1px solid rgba(255,255,255,.95) !important;
+    border-radius: 16px !important;
+    box-shadow: inset 3px 3px 7px rgba(65,42,78,.09), inset -3px -3px 7px rgba(255,255,255,.98) !important;
+    transition: box-shadow .2s ease, border-color .2s ease;
+  }
+  .scag-mobile-search-field:focus-within {
+    border-color: rgba(112,77,135,.42) !important;
+    box-shadow: inset 2px 2px 5px rgba(65,42,78,.07), 0 0 0 3px rgba(118,85,138,.12) !important;
+  }
+  .scag-mobile-search-results {
+    overflow: hidden;
+    background: #fff !important;
+    border: 1px solid rgba(255,255,255,.98) !important;
+    border-radius: 16px !important;
+    box-shadow: 8px 9px 20px rgba(65,42,78,.13), -3px -3px 10px rgba(255,255,255,.95) !important;
+  }
+  .scag-mobile-search-results button { min-height: 46px; transition: background .16s ease, padding .16s ease; }
+  .scag-mobile-search-results button:active { background: #f0e9f5 !important; }
+
+  .scag-mobile-action {
+    border-radius: 14px !important;
+    transition: transform .18s ease, filter .18s ease;
+  }
+  .scag-mobile-action__icon {
+    background: linear-gradient(145deg,#f8f3fb,#e9dfef) !important;
+    border: 1px solid rgba(255,255,255,.98) !important;
+    box-shadow: 4px 4px 9px rgba(65,42,78,.10), -3px -3px 8px rgba(255,255,255,.98) !important;
+  }
+  .scag-mobile-action:active { transform: translateY(1px) scale(.96); }
+
+  .scag-mobile-more-page__intro,
+  .scag-mobile-more-group {
+    background: linear-gradient(145deg,#fff,#faf7fc) !important;
+    border: 1px solid rgba(255,255,255,.96) !important;
+    border-radius: 19px !important;
+    box-shadow: 6px 6px 15px rgba(65,42,78,.075), -4px -4px 11px rgba(255,255,255,.98) !important;
+  }
+  .scag-mobile-more-row {
+    border: 1px solid rgba(255,255,255,.95) !important;
+    border-radius: 14px !important;
+    background: linear-gradient(145deg,#fff,#f5f0f8) !important;
+    box-shadow: 3px 3px 8px rgba(65,42,78,.07), -2px -2px 6px rgba(255,255,255,.95) !important;
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .scag-mobile-more-row:active { transform: scale(.985); box-shadow: inset 2px 2px 5px rgba(65,42,78,.09), inset -2px -2px 5px #fff !important; }
+
+  .scag-mobile-school-card__summary,
+  .scag-school-profile__tabs button { transition: background .18s ease, transform .18s ease; }
+  .scag-school-profile__tabs { background: #eee8f3 !important; box-shadow: inset 3px 3px 7px rgba(65,42,78,.07), inset -3px -3px 7px #fff !important; }
+  .scag-school-profile__tabs button.is-active { background: linear-gradient(145deg,#fff,#f5eff9) !important; box-shadow: 3px 3px 7px rgba(65,42,78,.09), -2px -2px 6px #fff !important; }
+}
+
+@media (max-width: 520px) {
+  .app-topbar { padding-inline: 12px !important; }
+  .scag-mobile-dashboard { gap: 13px !important; }
+  .scag-mobile-card { border-radius: 17px !important; }
+  .scag-mobile-more-page { gap: 13px; }
+  .scag-mobile-more-page__intro,
+  .scag-mobile-more-group { border-radius: 17px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scag-mobile-nav-item,
+  .mobile-menu-trigger,
+  .notification-trigger,
+  .app-profile,
+  .scag-mobile-action,
+  .scag-mobile-more-row,
+  .scag-mobile-search-field,
+  .scag-mobile-search-results button { transition: none !important; }
+}

@@ -1,0 +1,207 @@
+/* SCAG Batch 4 — intentional mobile record cards and responsive table controls.
+   Presentation-only overrides. Existing records, columns, pagination and actions remain intact. */
+
+.workspace-content :is(.data-table-card, .ops-table-section) {
+  min-width: 0;
+}
+
+.workspace-content .data-table-scroll,
+.workspace-content .ops-table-wrap {
+  min-width: 0;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.workspace-content :is(.ui-table, .data-table, .ops-table) {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.workspace-content :is(.ui-table, .data-table, .ops-table) :is(th, td) {
+  vertical-align: middle;
+}
+
+.workspace-content :is(.ui-table, .data-table, .ops-table) th {
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .045em;
+}
+
+.workspace-content :is(.ui-table, .data-table, .ops-table) td {
+  overflow-wrap: anywhere;
+}
+
+/* Mobile cards: two-column label/value rows, with actions given their own full row. */
+@media (max-width: 680px) {
+  .workspace-content .data-table-mobile-list,
+  .workspace-content .ops-table-mobile-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .workspace-content .data-table-mobile-card,
+  .workspace-content .ops-table-mobile-card {
+    min-width: 0;
+    overflow: hidden;
+    padding: 13px 14px;
+    border: 1px solid rgba(255,255,255,.96);
+    border-radius: 16px;
+    background: linear-gradient(145deg, #fff 0%, #f8f4fb 100%);
+    box-shadow: 5px 6px 14px rgba(58,39,75,.075), -4px -4px 10px rgba(255,255,255,.96), inset 0 1px 0 rgba(255,255,255,.95);
+  }
+
+  .workspace-content .data-table-mobile-card__summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    min-width: 0;
+  }
+
+  .workspace-content :is(.data-table-mobile-field, .ops-table-mobile-field) {
+    display: grid;
+    grid-template-columns: minmax(88px, 34%) minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+    min-width: 0;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(105,78,123,.10);
+  }
+
+  .workspace-content :is(.data-table-mobile-field__label, .ops-table-mobile-label) {
+    min-width: 0;
+    padding-top: 2px;
+    color: #786b83;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: .035em;
+    overflow-wrap: anywhere;
+  }
+
+  .workspace-content :is(.data-table-mobile-field__value, .ops-table-mobile-value) {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+    color: #382b45;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  .workspace-content :is(.data-table-mobile-field__value, .ops-table-mobile-value) :is(button, a) {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .workspace-content :is(.data-table-mobile-field--actions, .ops-table-mobile-field--actions) {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-top: 2px;
+    padding-top: 11px;
+    border-bottom: 0;
+  }
+
+  .workspace-content :is(.data-table-mobile-field--actions, .ops-table-mobile-field--actions) :is(.data-table-actions, .user-row-actions, .students-row-actions, .ops-table-mobile-value) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .workspace-content :is(.data-table-mobile-field--actions, .ops-table-mobile-field--actions) button {
+    min-height: 36px;
+    flex: 0 0 auto;
+  }
+
+  .workspace-content .data-table-mobile-more {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 38px;
+    margin-top: 8px;
+    padding: 8px 10px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .workspace-content .data-table-mobile-details {
+    display: grid;
+    gap: 0;
+    min-width: 0;
+    margin-top: 9px;
+  }
+
+  .workspace-content .data-table-mobile-details[hidden] { display: none; }
+
+  .workspace-content :is(.data-table-footer, .activity-table-footer) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+    min-width: 0;
+    padding: 11px 12px;
+  }
+
+  .workspace-content .data-table-summary { font-size: 11px; }
+
+  .workspace-content .data-table-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .workspace-content .data-table-page-size {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    font-size: 10px;
+  }
+
+  .workspace-content .data-table-pagination {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+    min-width: 0;
+    margin-left: auto;
+  }
+
+  .workspace-content .data-table-pagination button {
+    width: 32px;
+    min-width: 32px;
+    height: 34px;
+    padding: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .workspace-content :is(.data-table-mobile-card, .ops-table-mobile-card) { padding: 11px; }
+  .workspace-content :is(.data-table-mobile-field, .ops-table-mobile-field) {
+    grid-template-columns: minmax(76px, 32%) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .workspace-content .data-table-controls { align-items: flex-start; }
+  .workspace-content .data-table-page-size { width: 100%; justify-content: space-between; }
+  .workspace-content .data-table-pagination { width: 100%; justify-content: flex-end; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-content :is(.data-table-mobile-card, .ops-table-mobile-card, .data-table-mobile-more, .data-table-pagination button) {
+    transition: none !important;
+    animation: none !important;
+  }
+}

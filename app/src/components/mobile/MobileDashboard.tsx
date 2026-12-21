@@ -228,12 +228,13 @@ export function MobileDashboard({
         {upcomingEvents.length === 0 ? (
           <div style={{ fontSize: "0.85rem", opacity: 0.7 }}>No upcoming events scheduled.</div>
         ) : (
-          <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 8 }}>
+          <ul className="scag-mobile-upcoming-list">
             {upcomingEvents.slice(0, 3).map((ev) => (
-              <li key={ev.id} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: "0.88rem" }}>
-                <span>{ev.title}</span>
-                <span style={{ whiteSpace: "nowrap", opacity: 0.75 }}>
-                  {ev.dateLabel} · {ev.statusLabel}
+              <li key={ev.id} className="scag-mobile-upcoming-event">
+                <span className="scag-mobile-upcoming-event__title">{ev.title}</span>
+                <span className="scag-mobile-upcoming-event__meta">
+                  <strong>{ev.dateLabel}</strong>
+                  <small>{ev.statusLabel}</small>
                 </span>
               </li>
             ))}

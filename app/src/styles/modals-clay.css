@@ -1,0 +1,105 @@
+/* SCAG Claymorphism — Batch 6: modal and confirmation surfaces.
+   Surface-only layer: preserves modal dimensions, stacking, focus behavior and existing motion. */
+:root {
+  --scag-clay-modal-surface: #fff;
+  --scag-clay-modal-edge: rgba(103, 75, 121, .16);
+  --scag-clay-modal-shadow: 0 24px 64px rgba(43, 27, 56, .20),
+    8px 8px 20px rgba(68, 46, 82, .07),
+    -4px -4px 14px rgba(255, 255, 255, .92);
+  --scag-clay-modal-inset: inset 1px 1px 0 rgba(255,255,255,.92),
+    inset -1px -1px 0 rgba(91,62,111,.035);
+}
+
+/* Shared portal modal */
+.ui-modal {
+  border: 1px solid var(--scag-clay-modal-edge);
+  border-radius: 20px;
+  background: linear-gradient(145deg, #fff 0%, #fcfaff 100%);
+  box-shadow: var(--scag-clay-modal-shadow), var(--scag-clay-modal-inset);
+}
+.ui-modal__header {
+  border-bottom-color: rgba(103, 75, 121, .10);
+  background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(250,247,252,.96));
+}
+.ui-modal__header h2 { color: #392447; }
+.ui-modal__header p { color: #81758a; }
+.ui-modal__close {
+  border-color: rgba(103,75,121,.12);
+  border-radius: 11px;
+  background: #f7f3fa;
+  color: #614a70;
+  box-shadow: 2px 2px 5px rgba(58,39,70,.08), -2px -2px 5px rgba(255,255,255,.9);
+  transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+.ui-modal__close:hover { background: #f0eaf5; }
+.ui-modal__close:active { transform: scale(.94); box-shadow: inset 2px 2px 4px rgba(58,39,70,.10); }
+.ui-modal__body { background: transparent; }
+.ui-modal__actions { padding-top: 4px; }
+
+/* Confirmation dialogs, including native destructive confirmations */
+.confirm-dialog {
+  border: 1px solid var(--scag-clay-modal-edge);
+  border-radius: 20px;
+  background: linear-gradient(145deg, #fff 0%, #fbf8fd 100%);
+  color: #35263f;
+  box-shadow: var(--scag-clay-modal-shadow), var(--scag-clay-modal-inset);
+}
+.confirm-dialog::backdrop { background: rgba(37, 25, 47, .48); backdrop-filter: blur(7px); }
+.confirm-dialog__actions { gap: 10px; }
+.confirm-dialog__error {
+  padding: 10px 12px;
+  border: 1px solid rgba(177, 72, 82, .16);
+  border-radius: 12px;
+  background: #fff5f5;
+}
+.ui-confirm-impact {
+  border: 1px solid rgba(103,75,121,.12);
+  border-radius: 13px;
+  background: #f7f2fa;
+  box-shadow: inset 2px 2px 5px rgba(66,42,81,.045), inset -2px -2px 5px rgba(255,255,255,.9);
+}
+
+/* Calendar modal and roster camera dialog share the same soft elevated material. */
+.scag-calendar-dialog,
+.roster-camera-dialog {
+  border-color: var(--scag-clay-modal-edge);
+  border-radius: 20px;
+  background: linear-gradient(145deg, #fff 0%, #fbf8fd 100%);
+  box-shadow: var(--scag-clay-modal-shadow), var(--scag-clay-modal-inset);
+}
+.scag-calendar-dialog-head { border-bottom-color: rgba(103,75,121,.10); }
+.scag-calendar-dialog-head h2 { color: #392447; }
+.scag-calendar-dialog-actions {
+  border-top-color: rgba(103,75,121,.10);
+  background: linear-gradient(180deg, rgba(255,255,255,.94), #fbf8fd);
+}
+.scag-calendar-close,
+.roster-camera-dialog > header button {
+  border-color: rgba(103,75,121,.13) !important;
+  border-radius: 11px !important;
+  background: #f5f0f8 !important;
+  color: #5d456d !important;
+  box-shadow: 2px 2px 5px rgba(58,39,70,.07), -2px -2px 5px rgba(255,255,255,.9);
+}
+.scag-calendar-event-item {
+  border-color: rgba(103,75,121,.11);
+  border-radius: 13px;
+  background: #fcfaff;
+  box-shadow: 2px 3px 8px rgba(58,39,70,.045), -2px -2px 7px rgba(255,255,255,.9);
+}
+.roster-camera-dialog { color: #35263f; }
+
+/* Keep backdrop treatment consistent without changing its z-index or animation. */
+.ui-modal-backdrop,
+.scag-calendar-overlay,
+.roster-camera-backdrop { background-color: rgba(35, 24, 45, .48); }
+
+@media (max-width: 600px) {
+  .ui-modal { border-radius: 18px; }
+  .scag-calendar-dialog,
+  .roster-camera-dialog { border-radius: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-modal__close { transition: none; }
+}

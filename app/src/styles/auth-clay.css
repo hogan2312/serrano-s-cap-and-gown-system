@@ -1,0 +1,120 @@
+/* SCAG Batch 9 — claymorphism for authentication and recovery screens. */
+@layer components {
+  .scg-auth--animated {
+    background:
+      radial-gradient(ellipse at 12% 14%, rgba(222, 210, 235, .72), transparent 38%),
+      radial-gradient(ellipse at 88% 86%, rgba(205, 190, 220, .45), transparent 34%),
+      linear-gradient(145deg, #f5f1f8 0%, #eee8f3 100%);
+  }
+
+  .scg-auth__pane {
+    background: transparent;
+  }
+
+  .scg-auth__card,
+  .sign-in-card.auth-card {
+    border: 1px solid rgba(255, 255, 255, .92);
+    border-radius: 22px;
+    background: linear-gradient(145deg, rgba(255,255,255,.99), rgba(250,247,252,.97));
+    box-shadow:
+      14px 16px 34px rgba(65, 42, 78, .10),
+      -8px -8px 24px rgba(255,255,255,.94),
+      inset 1px 1px 0 rgba(255,255,255,.95);
+  }
+
+  .scg-auth__field input,
+  .sign-in-card.auth-card .auth-form input {
+    border: 1px solid rgba(218, 207, 226, .9);
+    border-radius: 13px;
+    background: #f2edf6;
+    box-shadow: inset 3px 3px 7px rgba(70, 46, 83, .075), inset -3px -3px 7px rgba(255,255,255,.95);
+  }
+
+  .scg-auth__field input:focus-visible,
+  .sign-in-card.auth-card .auth-form input:focus-visible {
+    outline: none;
+    border-color: #8c70a0;
+    background: #faf8fc;
+    box-shadow: 0 0 0 3px rgba(108, 75, 128, .13), inset 2px 2px 5px rgba(70,46,83,.045);
+  }
+
+  .scg-auth__submit,
+  .sign-in-card.auth-card .primary-button {
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 13px;
+    background: linear-gradient(145deg, #684779, #4b2b5b);
+    box-shadow: 5px 6px 13px rgba(65, 42, 78, .18), -2px -2px 7px rgba(255,255,255,.62);
+    transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+  }
+
+  .scg-auth__submit:hover:not(:disabled),
+  .sign-in-card.auth-card .primary-button:hover:not(:disabled) {
+    filter: brightness(1.06);
+    transform: translateY(-2px);
+    box-shadow: 7px 9px 16px rgba(65,42,78,.2), -2px -2px 7px rgba(255,255,255,.7);
+  }
+
+  .scg-auth__submit:active:not(:disabled),
+  .sign-in-card.auth-card .primary-button:active:not(:disabled) {
+    transform: translateY(1px) scale(.985);
+    box-shadow: inset 3px 3px 6px rgba(31,16,39,.22), inset -2px -2px 5px rgba(255,255,255,.12);
+  }
+
+  .sign-in-card.auth-card {
+    animation: scag-auth-clay-enter 560ms cubic-bezier(.2,.75,.25,1) both;
+  }
+
+  .sign-in-card.auth-card .brand-mark {
+    box-shadow: 5px 6px 12px rgba(65,42,78,.13), -3px -3px 9px rgba(255,255,255,.9);
+  }
+
+  .sign-in-card.auth-card .auth-form input {
+    min-height: 48px;
+    width: 100%;
+    padding: 0 13px;
+    color: #302638;
+    transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+  }
+
+  .sign-in-card.auth-card .auth-form label {
+    display: grid;
+    gap: 7px;
+  }
+
+  .sign-in-card.auth-card .form-error {
+    border-radius: 12px;
+    box-shadow: 2px 3px 8px rgba(120, 45, 45, .06);
+  }
+
+  .sign-in-card.auth-card .auth-link-button,
+  .scg-auth__link-btn,
+  .scg-auth__toggle {
+    transition: color 160ms ease, background-color 160ms ease, transform 160ms ease;
+  }
+
+  .sign-in-card.auth-card button:focus-visible,
+  .scg-auth button:focus-visible {
+    outline: 3px solid rgba(108, 75, 128, .28);
+    outline-offset: 3px;
+  }
+
+  @keyframes scag-auth-clay-enter {
+    from { opacity: 0; transform: translateY(13px) scale(.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @media (max-width: 560px) {
+    .sign-in-card.auth-card { border-radius: 18px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sign-in-card.auth-card,
+    .sign-in-card.auth-card *,
+    .scg-auth--animated *,
+    .scg-auth--animated *::before,
+    .scg-auth--animated *::after {
+      animation-duration: .01ms !important;
+      transition-duration: .01ms !important;
+    }
+  }
+}

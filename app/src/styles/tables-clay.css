@@ -1,0 +1,129 @@
+/* SCAG Claymorphism — Batch 4: tables, filters, pagination and empty states.
+   Visual-only layer. Preserve existing table density, responsive behavior and controls. */
+
+.workspace-content :is(.data-table-card,.activity-table-card,.inventory-table-card,.ops-table-wrap,.reports-table-wrap) {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.92);
+  border-radius: 18px;
+  background: linear-gradient(145deg,#fff 0%,#faf7fc 100%);
+  box-shadow: 7px 8px 18px rgba(62,39,78,.075), -5px -5px 13px rgba(255,255,255,.92), inset 0 1px 0 rgba(255,255,255,.96);
+}
+
+.workspace-content :is(.data-table-scroll,.activity-table-scroll,.inventory-table-wrap,.ops-table-wrap,.reports-table-wrap) {
+  scrollbar-color: #c8b8d3 transparent;
+  scrollbar-width: thin;
+}
+.workspace-content :is(.data-table-scroll,.activity-table-scroll,.inventory-table-wrap,.ops-table-wrap,.reports-table-wrap)::-webkit-scrollbar { height: 8px; }
+.workspace-content :is(.data-table-scroll,.activity-table-scroll,.inventory-table-wrap,.ops-table-wrap,.reports-table-wrap)::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 99px;
+  background: #c8b8d3;
+  background-clip: padding-box;
+}
+
+.workspace-content :is(.ui-table,.data-table,.activity-table,.inventory-table,.ops-table,.reports-table) thead th {
+  color: #65536f;
+  border-bottom-color: rgba(103,75,121,.12);
+  background: linear-gradient(180deg,#f4eff8 0%,#eee7f3 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
+}
+.workspace-content :is(.ui-table,.data-table,.activity-table,.inventory-table,.ops-table,.reports-table) tbody td {
+  border-bottom-color: rgba(103,75,121,.09);
+  color: #413649;
+  background: rgba(255,255,255,.58);
+  transition: background-color .16s ease;
+}
+.workspace-content :is(.ui-table,.data-table,.activity-table,.inventory-table,.ops-table,.reports-table) tbody tr:nth-child(even) td { background: rgba(247,243,250,.58); }
+.workspace-content :is(.ui-table,.data-table,.activity-table,.inventory-table,.ops-table,.reports-table) tbody tr:hover td { background: #f0e9f5; }
+.workspace-content :is(.ui-table,.data-table,.activity-table,.inventory-table,.ops-table,.reports-table) tbody tr:last-child td { border-bottom: 0; }
+
+/* Table search/filter toolbars: style only existing controls; no new behavior. */
+.workspace-content :is(.table-toolbar,.table-actions,.table-filters,.filters-toolbar,.filter-toolbar,.list-toolbar,.data-table-toolbar,.page-toolbar) {
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 16px;
+  background: linear-gradient(145deg,#fff 0%,#faf7fc 100%);
+  box-shadow: 5px 6px 14px rgba(62,39,78,.055), -4px -4px 11px rgba(255,255,255,.9), inset 0 1px 0 #fff;
+}
+.workspace-content :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) {
+  border-color: rgba(116,88,135,.19);
+}
+.workspace-content :is(.table-toolbar,.table-actions,.table-filters,.filters-toolbar,.filter-toolbar,.list-toolbar,.data-table-toolbar,.page-toolbar) :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea),
+.workspace-content :is(.table-search,.search-field,.filter-control) :is(input,select) {
+  border: 1px solid rgba(116,88,135,.16);
+  border-radius: 11px;
+  background: #f5f1f8;
+  box-shadow: inset 2px 2px 5px rgba(62,39,78,.055), inset -2px -2px 5px rgba(255,255,255,.9);
+}
+.workspace-content :is(.table-toolbar,.table-actions,.table-filters,.filters-toolbar,.filter-toolbar,.list-toolbar,.data-table-toolbar,.page-toolbar) :is(input,select,textarea):focus,
+.workspace-content :is(.table-search,.search-field,.filter-control) :is(input,select):focus {
+  outline: none;
+  border-color: rgba(103,67,128,.55);
+  box-shadow: inset 2px 2px 5px rgba(62,39,78,.045), 0 0 0 3px rgba(119,83,145,.12);
+}
+
+/* Pagination footer and controls. */
+.workspace-content :is(.data-table-footer,.activity-table-footer) {
+  border-top: 1px solid rgba(103,75,121,.1);
+  background: linear-gradient(180deg,#fbf9fc 0%,#f5f0f8 100%);
+}
+.workspace-content .data-table-summary { color: #776a80; }
+.workspace-content .data-table-page-size select {
+  min-height: 34px;
+  padding: 5px 28px 5px 10px;
+  border: 1px solid rgba(116,88,135,.18);
+  border-radius: 10px;
+  color: #493a53;
+  background: #f5f1f8;
+  box-shadow: inset 2px 2px 5px rgba(62,39,78,.05), inset -2px -2px 5px rgba(255,255,255,.9);
+}
+.workspace-content :is(.data-table-pagination button,.activity-table-footer button) {
+  border: 1px solid rgba(255,255,255,.95);
+  border-radius: 10px;
+  color: #5b426b;
+  background: linear-gradient(145deg,#fff 0%,#f1ebf5 100%);
+  box-shadow: 3px 3px 7px rgba(62,39,78,.09), -2px -2px 6px rgba(255,255,255,.9);
+  transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+}
+.workspace-content :is(.data-table-pagination button,.activity-table-footer button):not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 4px 5px 9px rgba(62,39,78,.12), -2px -2px 6px rgba(255,255,255,.95);
+}
+.workspace-content :is(.data-table-pagination button,.activity-table-footer button):not(:disabled):active {
+  transform: translateY(1px) scale(.97);
+  box-shadow: inset 2px 2px 4px rgba(62,39,78,.1), inset -2px -2px 4px rgba(255,255,255,.8);
+}
+.workspace-content :is(.data-table-pagination button,.activity-table-footer button):disabled { opacity: .38; box-shadow: none; }
+.workspace-content .pagination-page-label strong { color: #513765; }
+
+/* Mobile record cards and empty states keep their current grid and content. */
+.workspace-content .data-table-mobile-card {
+  border: 1px solid rgba(255,255,255,.95);
+  border-radius: 15px;
+  background: linear-gradient(145deg,#fff 0%,#f8f4fa 100%);
+  box-shadow: 4px 5px 11px rgba(62,39,78,.065), -3px -3px 8px rgba(255,255,255,.9), inset 0 1px 0 #fff;
+}
+.workspace-content .data-table-mobile-field__label { color: #81718a; }
+.workspace-content .data-table-mobile-more {
+  border: 1px solid rgba(116,88,135,.13);
+  border-radius: 10px;
+  color: #5b426b;
+  background: #f0eaf5;
+  box-shadow: inset 1px 1px 2px rgba(62,39,78,.04), inset -1px -1px 2px rgba(255,255,255,.9);
+}
+.workspace-content :is(.data-table-mobile-state,.empty-state,.inventory-empty,.students-empty,.activity-empty) {
+  border-radius: 14px;
+  background: linear-gradient(145deg,#faf7fc,#f1ebf5);
+  color: #766980;
+}
+
+@media (max-width: 640px) {
+  .workspace-content :is(.data-table-card,.activity-table-card,.inventory-table-card,.ops-table-wrap,.reports-table-wrap) { border-radius: 15px; }
+  .workspace-content :is(.data-table-footer,.activity-table-footer) { gap: 10px; padding: 11px; }
+  .workspace-content .data-table-mobile-card { border-radius: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-content :is(.ui-table,.data-table,.activity-table,.inventory-table,.ops-table,.reports-table) tbody td,
+  .workspace-content :is(.data-table-pagination button,.activity-table-footer button) { transition: none !important; }
+}

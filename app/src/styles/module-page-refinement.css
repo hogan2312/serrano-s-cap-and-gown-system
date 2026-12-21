@@ -1,0 +1,152 @@
+/* SCAG Batch 3 — page-level visual refinement.
+   Scoped to existing module class names; presentation only. */
+
+/* Dashboard: clear hero, quick-action hierarchy, and feed rhythm. */
+.dashboard-page .dashboard-hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 88%);
+  border-radius: 22px;
+  background: linear-gradient(125deg, #fffefa 0%, #f3edf8 68%, #eee5f3 100%);
+  box-shadow: 7px 9px 22px rgb(53 37 68 / 9%), -4px -4px 13px rgb(255 255 255 / 92%);
+}
+.dashboard-page .dashboard-hero::after {
+  content: "";
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  right: -76px;
+  top: -112px;
+  border: 1px solid rgb(197 164 93 / 25%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.dashboard-page .dashboard-hero__eyebrow { color: #94763d; letter-spacing: .14em; font-weight: 750; }
+.dashboard-page .dashboard-hero :is(h1, h2) { color: #263449; }
+.dashboard-page .dashboard-shortcut-grid { gap: 12px; }
+.dashboard-page .dashboard-shortcut {
+  min-width: 0;
+  border: 1px solid #e8deed;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #fffefa, #f4eff7);
+  box-shadow: 3px 4px 11px rgb(53 37 68 / 8%), -2px -2px 8px #fff;
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+.dashboard-page .dashboard-shortcut:hover { transform: translateY(-2px); border-color: #cbbbd8; box-shadow: 5px 7px 15px rgb(53 37 68 / 12%); }
+.dashboard-page .dashboard-shortcut__icon { color: #49345f; background: #eee7f3; box-shadow: inset 1px 1px 3px rgb(53 37 68 / 8%); }
+.dashboard-page .dashboard-shortcut__text :is(strong, b) { color: #30263b; }
+.dashboard-page .dashboard-shortcut__text small { color: #71677c; }
+.dashboard-page .dashboard-section-heading { color: #49345f; }
+.dashboard-page .dashboard-list li { border-bottom: 1px solid #eee8f1; }
+.dashboard-page .dashboard-date { color: #72578a; background: #f0eaf5; border: 1px solid #e4dbea; }
+
+/* School directory and school profile workspaces. */
+.schools-page .schools-panel, .schools-page .school-management-panel,
+.schools-page .scag-school-workspace, .schools-page .scag-school-profile {
+  border: 1px solid #e8dfed;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #fffefa, #f8f4fa);
+  box-shadow: 5px 6px 16px rgb(53 37 68 / 7%), -3px -3px 10px #fff;
+}
+.schools-page .schools-panel-heading, .schools-page .scag-school-profile__list-heading { color: #49345f; }
+.schools-page .scag-mobile-school-card { padding: 15px; }
+.schools-page .scag-mobile-school-card__identity { min-width: 0; }
+.schools-page .scag-mobile-school-card__title-row { align-items: flex-start; gap: 8px; }
+.schools-page .scag-mobile-school-card__title-row :is(h3, strong) { color: #263449; overflow-wrap: anywhere; }
+.schools-page .scag-mobile-school-card__details { padding: 11px; border-radius: 12px; background: #f1ecf5; box-shadow: inset 1px 2px 5px rgb(53 37 68 / 7%); }
+.schools-page .scag-school-section-card { transition: transform 150ms ease, box-shadow 150ms ease; }
+.schools-page .scag-school-section-card:hover { transform: translateY(-2px); }
+.schools-page .schools-form-progress { border-radius: 999px; background: #eee8f3; overflow: hidden; }
+.schools-page .schools-form-step[aria-current="step"] { color: #49345f; }
+
+/* Students: school/section navigation, import and roster review surfaces. */
+.students-page .students-school-card, .students-page .students-section-card,
+.students-page .students-panel, .students-page .students-import {
+  border: 1px solid #e8dfed;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #fffefa, #f7f2f9);
+  box-shadow: 4px 5px 13px rgb(53 37 68 / 7%), -3px -3px 9px #fff;
+}
+.students-page .students-school-card, .students-page .students-section-card { transition: transform 150ms ease, box-shadow 150ms ease; }
+.students-page .students-school-card:hover, .students-page .students-section-card:hover { transform: translateY(-2px); box-shadow: 6px 8px 17px rgb(53 37 68 / 11%); }
+.students-page .students-pill { border: 1px solid #e3d8eb; background: #f0eaf5; color: #49345f; }
+.students-page .students-valid { color: #286346; background: #eaf5ee; }
+.students-page .students-invalid { color: #8f3434; background: #fff0ef; }
+.students-page .students-upload-zone { border: 1.5px dashed #bba9ca; border-radius: 16px; background: #f6f1f8; }
+.students-page .students-preview-table { border: 1px solid #e7deec; border-radius: 13px; overflow: auto; }
+.students-page .students-batch-row { border-bottom: 1px solid #eee8f1; }
+.students-page .students-batch-number { color: #49345f; background: #eee7f3; }
+.students-page .students-row-menu { border: 1px solid #e6ddeb; border-radius: 12px; background: #fffefa; box-shadow: 7px 9px 22px rgb(42 29 54 / 14%); }
+
+/* Inventory: distinguish stock summary, filters, and attention records. */
+.inventory-page .inventory-filter-panel { padding: 15px; border: 1px solid #e7deec; border-radius: 16px; background: linear-gradient(145deg, #fffefa, #f4eff7); box-shadow: var(--scag-clay-up-sm); }
+.inventory-page .inventory-section-title { color: #49345f; letter-spacing: -.01em; }
+.inventory-page .inventory-mobile-item { padding: 14px; }
+.inventory-page .inventory-mobile-item__heading { color: #263449; }
+.inventory-page .inventory-mobile-stock-grid { gap: 8px; }
+.inventory-page .inventory-mobile-stock-grid > * { min-width: 0; border-radius: 11px; background: #f0eaf5; box-shadow: inset 1px 2px 5px rgb(53 37 68 / 7%); }
+.inventory-page .inventory-table-wrap { border: 1px solid #e8dfed; border-radius: 15px; overflow: auto; }
+.inventory-page .inventory-table thead th { color: #49345f; background: #f0eaf5; }
+.inventory-page .inventory-attention-section { border-color: #e8d7b6; background: linear-gradient(145deg, #fffefa, #fbf5e9); }
+
+/* Finance and payroll: restrained financial hierarchy and readable records. */
+.finance-page .finance-summary-card, .payroll-page .finance-summary-card {
+  border: 1px solid #e7deec;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #fffefa, #f5f0f8);
+  box-shadow: var(--scag-clay-up-sm);
+}
+.finance-page .finance-summary-card :is(strong, b), .payroll-page .finance-summary-card :is(strong, b) { color: #30263b; }
+.finance-page .finance-legend, .finance-page .finance-balance-row { color: #51465e; }
+.finance-page .finance-records-panel, .payroll-page .payroll-panel { min-width: 0; }
+.finance-page .finance-mobile-record, .payroll-page .finance-mobile-record { padding: 14px; }
+.finance-page .finance-mobile-record__meta, .payroll-page .finance-mobile-record__meta { color: #756b80; }
+.finance-page .finance-tab-count { color: #8b7040; background: #f7efdE; border: 1px solid #eadbb9; }
+.payroll-page .payroll-toolbar { padding: 12px; border: 1px solid #e7deec; border-radius: 14px; background: #f7f3f9; }
+.payroll-page .payroll-balance-hint { border-radius: 11px; background: #f0eaf5; color: #49345f; }
+
+/* Calendar: event markers, toolbar and event details. */
+.calendar-page .calendar-toolbar, .calendar-page .calendar-filter-bar, .calendar-page .calendar-type-toolbar {
+  border: 1px solid #e7deec;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #fffefa, #f3eef7);
+  box-shadow: var(--scag-clay-up-sm);
+}
+.calendar-page .calendar-day-events { gap: 4px; }
+.calendar-page .calendar-event-chip { border: 1px solid #e5d9ec; border-radius: 7px; background: #eee7f3; color: #49345f; }
+.calendar-page .calendar-overview-row { border-bottom: 1px solid #eee8f1; }
+.calendar-page .calendar-week-event-date { color: #8b7040; }
+.calendar-page .scag-calendar-dialog { border: 1px solid #e5dbea; border-radius: 20px; background: #fffefa; box-shadow: 0 22px 60px rgb(42 29 54 / 24%); }
+
+/* Reports, activity and administration. */
+.reports-page .reports-controls, .reports-page .reports-results,
+.activity-page .activity-filter-panel, .activity-page .activity-table-card,
+.users-page .users-accounts-section {
+  border: 1px solid #e7deec;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #fffefa, #f7f3f9);
+  box-shadow: var(--scag-clay-up-sm);
+}
+.reports-page .reports-description, .reports-page .reports-note { color: #71677c; }
+.reports-page .reports-table-wrap, .activity-page .activity-table-scroll { border-radius: 13px; overflow: auto; }
+.activity-page .activity-mobile-card { border: 1px solid #e7deec; border-radius: 14px; background: #fffefa; box-shadow: var(--scag-clay-up-sm); }
+.activity-page .activity-module { color: #49345f; background: #f0eaf5; }
+.users-page .users-accounts-heading { color: #49345f; }
+.users-page .users-toolbar { border: 1px solid #e7deec; border-radius: 14px; background: #f7f3f9; }
+.users-page .users-role-permissions-link { color: #624979; font-weight: 700; }
+
+@media (max-width: 720px) {
+  .dashboard-page .dashboard-hero { border-radius: 18px; }
+  .dashboard-page .dashboard-shortcut-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .schools-page .scag-mobile-school-card, .students-page .students-school-card,
+  .students-page .students-section-card, .inventory-page .inventory-mobile-item,
+  .finance-page .finance-mobile-record, .payroll-page .finance-mobile-record { width: 100%; }
+  .inventory-page .inventory-mobile-stock-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .calendar-page .calendar-toolbar, .calendar-page .calendar-filter-bar { min-width: 0; }
+  .reports-page .reports-control-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-page .dashboard-shortcut, .schools-page .scag-school-section-card,
+  .students-page .students-school-card, .students-page .students-section-card { transition: none; }
+}

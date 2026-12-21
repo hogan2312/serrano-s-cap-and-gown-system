@@ -1,0 +1,157 @@
+/* SCAG Claymorphism layer
+   Intent: soft, tactile depth while keeping the product readable and enterprise-ready.
+   Applied after existing styles so feature layouts and business behavior remain untouched. */
+
+:root {
+  --clay-page: #f3eff7;
+  --clay-surface: #fbfaff;
+  --clay-surface-low: #f0ebf5;
+  --clay-highlight: rgba(255, 255, 255, .92);
+  --clay-shadow: rgba(66, 43, 83, .085);
+  --clay-shadow-deep: rgba(66, 43, 83, .13);
+  --clay-inset: rgba(74, 48, 91, .075);
+  --clay-radius: 18px;
+  --clay-radius-small: 12px;
+  --clay-raised: 7px 7px 18px var(--clay-shadow), -6px -6px 16px var(--clay-highlight);
+  --clay-raised-soft: 4px 4px 11px var(--clay-shadow), -4px -4px 10px var(--clay-highlight);
+  --clay-inset-shadow: inset 3px 3px 7px var(--clay-inset), inset -3px -3px 7px var(--clay-highlight);
+}
+
+html, body, #root { background: var(--clay-page); }
+body { background: radial-gradient(ellipse at 12% 0%, #faf7fd 0%, var(--clay-page) 58%); }
+.workspace, .workspace-content, .workspace-content > .page-container { background: transparent; }
+
+/* Shared raised surfaces: restrained depth, no changes to dimensions or layout. */
+:is(
+  .card, .ui-card, .panel, .stat-card, .dashboard-card, .dashboard-widget,
+  .metric-card, .metric-card, .kpi-card, .form-card, .data-table-card,
+  .activity-table-card, .activity-filter-panel, .filter-panel,
+  .inventory-filter-panel, .inventory-table-card, .finance-panel,
+  .finance-overview-card, .finance-summary-card, .finance-balance-panel,
+  .finance-records-panel, .calendar-overview-card, .calendar-event-card,
+  .employee-card, .notification-card, .users-role-permissions-link,
+  .data-table-mobile-card, .ops-table-mobile-card
+) {
+  background: linear-gradient(145deg, rgba(255,255,255,.99), rgba(249,246,252,.98));
+  border: 1px solid rgba(255,255,255,.88);
+  border-radius: var(--clay-radius);
+  box-shadow: var(--clay-raised);
+}
+
+:is(.card, .ui-card, .panel, .form-card, .data-table-card, .activity-table-card,
+    .inventory-table-card, .finance-panel, .finance-overview-card,
+    .finance-summary-card, .finance-balance-panel, .finance-records-panel) {
+  transition: box-shadow var(--duration-fast, 160ms) var(--ease-out-expo, ease),
+              border-color var(--duration-fast, 160ms) ease,
+              transform var(--duration-fast, 160ms) var(--ease-out-expo, ease);
+}
+
+/* Header remains light and separate from the deep-purple navigation rail. */
+.app-topbar {
+  background: rgba(251,249,253,.88) !important;
+  border-bottom: 1px solid rgba(255,255,255,.9) !important;
+  box-shadow: 0 5px 18px rgba(66,43,83,.055), 0 -2px 8px rgba(255,255,255,.8) inset !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.app-sidebar {
+  box-shadow: 8px 0 26px rgba(38,22,52,.13), inset -1px 0 rgba(255,255,255,.08);
+}
+.app-nav-item { border-radius: 12px !important; transition: background .18s ease, transform .18s var(--ease-out-expo, ease), box-shadow .18s ease !important; }
+.app-nav-item:hover:not(.is-active) { transform: translateX(2px); }
+.app-nav-item.is-active { box-shadow: inset 2px 2px 5px rgba(20,10,30,.13), inset -1px -1px 3px rgba(255,255,255,.08); }
+
+/* Inputs use a recessed surface to contrast with raised cards. */
+:is(input:not([type=checkbox]):not([type=radio]), select, textarea, .ui-input, .ui-select,
+    .scag-select__search, .app-sidebar__search-box) {
+  background-color: #f5f1f8;
+  border: 1px solid rgba(255,255,255,.94);
+  border-radius: var(--clay-radius-small);
+  box-shadow: var(--clay-inset-shadow);
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+:is(input:not([type=checkbox]):not([type=radio]), select, textarea, .ui-input, .ui-select):focus,
+.scag-select__search:focus {
+  background-color: #fff;
+  border-color: rgba(118,85,138,.48);
+  box-shadow: inset 2px 2px 5px rgba(74,48,91,.045), 0 0 0 3px rgba(118,85,138,.13);
+  outline: none;
+}
+
+/* Buttons: soft raised by default, gently compress on press. */
+:is(.ui-button, .primary-button, .primary, .btn-primary, .button-primary,
+    .secondary-button, .btn-secondary, .button-secondary, .pagination-btn,
+    .data-table-pagination button, .calendar-small-action) {
+  border-radius: 12px;
+  transition: transform .16s var(--ease-spring, ease), box-shadow .18s ease,
+              filter .18s ease, background-color .18s ease;
+}
+:is(.ui-button--primary, .primary-button, button.primary, .btn-primary, .button-primary) {
+  box-shadow: 4px 4px 9px rgba(48,27,63,.17), -2px -2px 7px rgba(255,255,255,.12);
+}
+:is(.ui-button--secondary, .ui-button--outline, button.secondary, .btn-secondary, .button-secondary) {
+  background: linear-gradient(145deg, #fff, #f4eff8);
+  border-color: rgba(255,255,255,.95);
+  box-shadow: var(--clay-raised-soft);
+}
+:is(.ui-button, .primary-button, .primary, .btn-primary, .button-primary,
+    .secondary-button, .btn-secondary, .button-secondary):active:not(:disabled) {
+  transform: translateY(1px) scale(.975);
+  box-shadow: var(--clay-inset-shadow);
+}
+
+/* Floating layers and dialogs. Keep existing overlay geometry and stacking. */
+:is(.modal, .dialog, .modal-content, .ui-modal, .ui-modal__panel,
+    .confirm-dialog, .calendar-event-modal, .notification-panel,
+    .app-profile-menu__panel, .user-actions-portal, .scag-select__popover) {
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 20px;
+  background: linear-gradient(145deg, #fff, #faf7fd);
+  box-shadow: 14px 14px 34px rgba(31,18,43,.16), -5px -5px 18px rgba(255,255,255,.7);
+}
+:is(.modal-overlay, .dialog-overlay) { backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+
+/* Tables stay flat and information-dense; only their containing surface is raised. */
+:is(.data-table-wrap, .data-table-scroll, .table-responsive, .inventory-table-wrap,
+    .activity-table-scroll, .ops-table-wrap, .table-responsive) {
+  border-radius: 14px;
+}
+thead th { background: #f0eaf5; }
+tbody tr:hover { background: #f8f4fb; }
+:is(.data-table-pagination, .table-pagination) button { border-radius: 10px; }
+
+/* Calendar and compact controls gain a soft, tactile surface without altering grid sizing. */
+:is(.calendar-day, .calendar-nav button, .calendar-toolbar button,
+    .calendar-filter-bar, .calendar-type-toolbar, .calendar-mobile-agenda__item,
+    .dashboard-shortcut, .dashboard-quick-links a) {
+  border-radius: 12px;
+}
+.calendar-day:not(.is-selected):hover { box-shadow: var(--clay-raised-soft); }
+:is(.dashboard-shortcut, .dashboard-quick-links a) {
+  box-shadow: var(--clay-raised-soft);
+  transition: transform .18s var(--ease-spring, ease), box-shadow .18s ease;
+}
+:is(.dashboard-shortcut, .dashboard-quick-links a):active { transform: scale(.98); box-shadow: var(--clay-inset-shadow); }
+
+/* Toasts and status surfaces should float above content, not compete with it. */
+:is(.app-toast, .notification-item) {
+  border: 1px solid rgba(255,255,255,.85);
+  border-radius: 14px;
+  box-shadow: 8px 8px 22px rgba(43,28,54,.13), -3px -3px 10px rgba(255,255,255,.75);
+}
+
+/* Respect small screens: keep the tactile look, reduce shadow spread and hover lift. */
+@media (max-width: 760px) {
+  :root { --clay-raised: 4px 4px 12px rgba(66,43,83,.07), -3px -3px 9px rgba(255,255,255,.88); }
+  :is(.card, .ui-card, .panel, .metric-card, .kpi-card, .dashboard-widget,
+      .data-table-card, .inventory-table-card, .finance-panel, .calendar-overview-card) {
+    border-radius: 15px;
+  }
+}
+@media (hover: none) {
+  .app-nav-item:hover:not(.is-active),
+  .calendar-day:not(.is-selected):hover { transform: none; box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
