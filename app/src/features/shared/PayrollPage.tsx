@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import type { FormEvent } from "react";
 import { Button } from "../../components/ui/Button";
 import { AnimatedCounter } from "../../components/ui/AnimatedCounter";
@@ -27,6 +28,8 @@ function yearForPeriod(period?: Row) {
 }
 
 export function PayrollPage({ initialTab = "payroll" }: { initialTab?: PayrollTab }) {
+  const location = useLocation();
+  const navigate = useNavigate();
   const userId = useCurrentUser();
   const employees = useRows("employees", "*", "created_at");
   const periods = useRows("payroll_periods", "*", "created_at");
@@ -87,6 +90,16 @@ export function PayrollPage({ initialTab = "payroll" }: { initialTab?: PayrollTa
     setForm(kind === "employee" && record ? { full_name: String(record.full_name || ""), contact_number: String(record.contact_number || "") } : kind === "advance" ? { employee_id: String(record?.employee_id || ""), employee_name: String(record?.employees?.full_name || ""), payroll_period_id: String(record?.payroll_period_id || periodForSelectedAcademicYear?.id || ""), date: today, method: "Cash" } : kind === "payment" ? { payroll_record_id: String(record?.id || ""), date: today, method: "Cash" } : kind === "salary" ? { payroll_period_id: String(periodForSelectedAcademicYear?.id || ""), employee_id: String(employees.rows.find((e: Row) => e.is_active !== false)?.id || ""), gross_salary: "" } : {});
     setFormKind(kind);
   }
+
+  // Open the existing Record Advance modal after the Salary Advances route and
+  // its employee/academic-year data have loaded. Remove the one-shot query flag.
+  useEffect(() => {
+    const action = new URLSearchParams(location.search).get("action");
+    if (initialTab !== "advances" || action !== "record-advance" || employees.loading || periods.loading || academicYears.loading) return;
+    open("advance");
+    navigate(location.pathname, { replace: true });
+  }, [location.pathname, location.search, navigate, initialTab, employees.loading, periods.loading, academicYears.loading]);
+
   function setField(key: string, value: string) { setForm((current) => ({ ...current, [key]: value })); }
 
   async function refreshAll() { await Promise.all([employees.refresh(), periods.refresh(), academicYears.refresh(), records.refresh(), advances.refresh(), payments.refresh(), profiles.refresh()]); }

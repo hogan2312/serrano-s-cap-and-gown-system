@@ -28,3 +28,6 @@
 @import "./styles/labels.css";
 @import "./styles/mobile-shell.css";
 @import "./styles/dashboard-spacing.css";
+
+/* Consistent popup entrance animation across every modal implementation. */
+@import "./styles/modal-motion.css";

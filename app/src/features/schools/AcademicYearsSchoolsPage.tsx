@@ -316,12 +316,18 @@ export default function AcademicYearsSchoolsPage() {
       setWorkspaceSchool(row);
       setWorkspaceSection(null);
       setWorkspaceLoading(true);
-      void client.from("school_sections").select("id,school_year_id,name,archived_at")
-        .eq("school_year_id", row.id).order("name")
-        .then(({ data, error }) => {
+      void (async () => {
+        try {
+          const { data, error } = await client.from("school_sections").select("id,school_year_id,name,archived_at")
+            .eq("school_year_id", row.id).order("name");
           if (error) { notify(`Unable to load school sections. ${errorMessage(error)}`, "danger"); return; }
           setWorkspaceSections((data ?? []) as SchoolSection[]);
-        }).finally(() => setWorkspaceLoading(false));
+        } catch (cause) {
+          notify(`Unable to load school sections. ${errorMessage(cause)}`, "danger");
+        } finally {
+          setWorkspaceLoading(false);
+        }
+      })();
       return;
     }
     if (sectionId && workspaceSections.length) {

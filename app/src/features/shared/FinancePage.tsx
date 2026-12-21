@@ -128,6 +128,21 @@ export function FinancePage({ initialSection }: { initialSection?: "receivables"
     setForm(type === "payment" ? { paid_at: new Date().toISOString().slice(0, 10) } : { incurred_on: new Date().toISOString().slice(0, 10) });
     setModal(type);
   }
+
+  // Mobile dashboard quick actions navigate to the correct finance subsection
+  // with an action query. Consume it once, open the existing modal, then clean
+  // the URL so refreshing the page does not unexpectedly reopen the form.
+  useEffect(() => {
+    const action = new URLSearchParams(location.search).get("action");
+    if (routeSection === "payments" && action === "record-payment") {
+      openForm("payment");
+      navigate(location.pathname, { replace: true });
+    } else if (routeSection === "expenses" && action === "record-expense") {
+      openForm("expense");
+      navigate(location.pathname, { replace: true });
+    }
+  }, [location.pathname, location.search, navigate, routeSection]);
+
   function setField(key: keyof FinanceForm, value: string) { setForm((current) => ({ ...current, [key]: value })); }
 
   async function saveRecord() {

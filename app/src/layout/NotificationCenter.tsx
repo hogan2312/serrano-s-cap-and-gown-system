@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getSupabaseClient } from "../../lib/supabase";
+import { getSupabaseClient } from "../lib/supabase";
 
 type NotificationRow = { id: string; title: string; message: string; notification_type: string; created_at: string; read_at: string | null };
 

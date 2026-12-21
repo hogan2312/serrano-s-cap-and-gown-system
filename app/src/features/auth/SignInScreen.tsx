@@ -55,10 +55,10 @@ export function SignInScreen({
   }
 
   return (
-    <main className="scg-auth" aria-labelledby="scg-auth-title">
+    <main className="scg-auth scg-auth--animated" aria-labelledby="scg-auth-title">
       <div className="scg-auth__frame">
         <aside className="scg-auth__rail" aria-label="Serrano's Cap and Gown">
-          <div className="scg-auth__brand">
+          <div className="scg-auth__brand scg-auth__enter scg-auth__enter--1">
             <img
               src={logoSrc}
               alt="Serrano's Cap and Gown"
@@ -69,7 +69,7 @@ export function SignInScreen({
             <span className="scg-auth__brand-name">Serrano&apos;s Cap and Gown</span>
           </div>
 
-          <div className="scg-auth__statement">
+          <div className="scg-auth__statement scg-auth__enter scg-auth__enter--2">
             <h2 className="scg-auth__headline">
               Graduation season operations, kept in order.
             </h2>
@@ -84,8 +84,8 @@ export function SignInScreen({
         </aside>
 
         <section className="scg-auth__pane">
-          <div className="scg-auth__form-wrap">
-            <header className="scg-auth__header">
+          <div className="scg-auth__form-wrap scg-auth__card">
+            <header className="scg-auth__header scg-auth__enter scg-auth__enter--1">
               <div className="scg-auth__mobile-brand">
                 <img
                   src={logoSrc}
@@ -101,13 +101,13 @@ export function SignInScreen({
             </header>
 
             <form
-              className="scg-auth__form"
+              className="scg-auth__form scg-auth__enter scg-auth__enter--2"
               onSubmit={handleSubmit}
               noValidate
               aria-describedby={error ? errorId : undefined}
             >
               {error && (
-                <div id={errorId} role="alert" className="scg-auth__error">
+                <div id={errorId} role="alert" className="scg-auth__error scg-auth__feedback">
                   {error}
                 </div>
               )}
@@ -173,7 +173,7 @@ export function SignInScreen({
               </button>
             </form>
 
-            <p className="scg-auth__footnote">
+            <p className="scg-auth__footnote scg-auth__enter scg-auth__enter--3">
               Email-based sign-in via Supabase. Contact your administrator if you need access.
             </p>
           </div>

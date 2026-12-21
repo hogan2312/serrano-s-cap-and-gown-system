@@ -1,0 +1,105 @@
+/* SCAG-wide modal motion. Exit states remain mounted until the animation ends. */
+.ui-modal-backdrop,
+.scag-calendar-overlay,
+.roster-camera-backdrop {
+  animation: scag-modal-backdrop-enter 190ms ease-out both;
+}
+
+.ui-modal,
+.scag-calendar-dialog,
+.roster-camera-dialog,
+.confirm-dialog[open] {
+  transform-origin: center;
+  animation: scag-modal-pop-enter 240ms cubic-bezier(0.2, 0.85, 0.25, 1.12) both;
+  will-change: transform, opacity;
+}
+
+.ui-modal-backdrop[data-state="closing"] {
+  pointer-events: none;
+  animation: scag-modal-backdrop-exit 180ms ease-in both;
+}
+
+.ui-modal[data-state="closing"] {
+  pointer-events: none;
+  animation: scag-modal-pop-exit 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.confirm-dialog[open]::backdrop {
+  animation: scag-modal-backdrop-enter 190ms ease-out both;
+}
+
+/* Native <dialog> elements can animate their close() transition in browsers
+   supporting discrete display transitions. This preserves native semantics. */
+.confirm-dialog {
+  opacity: 0;
+  transform: translateY(10px) scale(.97);
+  transition:
+    opacity 180ms ease,
+    transform 180ms cubic-bezier(.4, 0, 1, 1),
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+.confirm-dialog[open] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 190ms ease-out,
+    transform 220ms cubic-bezier(.2, .85, .25, 1.12),
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+.confirm-dialog[open]::backdrop {
+  opacity: 1;
+  transition: opacity 180ms ease;
+}
+
+@keyframes scag-modal-backdrop-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scag-modal-backdrop-exit {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes scag-modal-pop-enter {
+  0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(.965); }
+  72% { opacity: 1; transform: translate3d(0, -1px, 0) scale(1.006); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes scag-modal-pop-exit {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 0; transform: translate3d(0, 8px, 0) scale(.965); }
+}
+
+/* Calendar dialogs become bottom sheets on narrow screens. */
+@media (max-width: 650px) {
+  .scag-calendar-dialog {
+    animation-name: scag-modal-sheet-enter;
+    animation-duration: 260ms;
+  }
+}
+
+@keyframes scag-modal-sheet-enter {
+  from { opacity: 0; transform: translate3d(0, 22px, 0) scale(.985); }
+  75% { opacity: 1; transform: translate3d(0, -2px, 0) scale(1); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-modal-backdrop,
+  .ui-modal,
+  .scag-calendar-overlay,
+  .scag-calendar-dialog,
+  .roster-camera-backdrop,
+  .roster-camera-dialog,
+  .confirm-dialog,
+  .confirm-dialog[open],
+  .confirm-dialog[open]::backdrop {
+    animation: none !important;
+    transition: none !important;
+    will-change: auto;
+  }
+}

@@ -89,13 +89,7 @@ export function Dashboard() {
   ].filter((item) => item.allowed);
 
   const renderEvents = (events: DashboardData["events"], empty: string) => events.length ? <ul className="dashboard-list">{events.map((event) => <li key={event.id}><span className="dashboard-date">{new Date(`${event.event_date}T12:00:00`).toLocaleDateString("en-PH", { month: "short", day: "numeric" })}</span><div><strong>{event.title}</strong><small>{new Date(`${event.event_date}T12:00:00`).toLocaleDateString("en-PH", { weekday: "long", year: "numeric" })}</small></div></li>)}</ul> : <div className="empty-state">{empty}</div>;
-  const mobileTodayEvents: DashboardEventItem[] = todaysEvents.map((event) => ({
-    id: event.id,
-    title: event.title,
-    dateLabel: "Today",
-    statusLabel: "Today",
-  }));
-  const mobileEvents: DashboardEventItem[] = upcomingEvents.slice(0, 3).map((event) => {
+  const mobileEvents: DashboardEventItem[] = data.events.map((event) => {
     const eventDate = new Date(`${event.event_date}T12:00:00`);
     const days = Math.round((eventDate.getTime() - new Date(`${todayKey}T12:00:00`).getTime()) / 86_400_000);
     return { id: event.id, title: event.title, dateLabel: eventDate.toLocaleDateString("en-PH", { month: "short", day: "numeric" }), statusLabel: days === 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days` };
@@ -119,10 +113,16 @@ export function Dashboard() {
           upcomingEventsCount: data.events.length,
           availableInventory: data.available,
         }}
-        todayEvents={mobileTodayEvents}
-        upcomingEvents={mobileEvents}
+        todayEvents={mobileEvents.filter((event) => event.statusLabel === "Today")}
+        upcomingEvents={mobileEvents.filter((event) => event.statusLabel !== "Today")}
         alerts={mobileAlerts}
         onNavigate={(nextPage) => navigate(nextPage === "dashboard" ? "/dashboard" : `/${nextPage}`)}
+        onQuickAction={(action) => {
+          if (action === "payment") navigate("/finance/payments?action=record-payment");
+          else if (action === "expense") navigate("/finance/expenses?action=record-expense");
+          else if (action === "salary-advance") navigate("/salary-advances?action=record-advance");
+          else navigate("/calendar");
+        }}
       />
       {error && <ErrorState title="Some dashboard data could not be loaded" message={error instanceof Error ? error.message : "Check your access and connection."} onRetry={() => void refetch()} retrying={isFetching} />}
     </div>
