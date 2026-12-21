@@ -475,3 +475,32 @@
     margin-top: 24px !important;
   }
 }
+
+/* Mobile homepage search and compact quick actions. */
+@media (max-width: 1023px) {
+  .scag-mobile-dashboard-wrap { display: block !important; width: 100%; }
+  .scag-desktop-dashboard { display: none !important; }
+  .scag-mobile-dashboard { gap: 15px; padding: 2px 0 18px; }
+  .scag-mobile-search-section { position: relative; z-index: 20; }
+  .scag-mobile-search { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 13px; border: 1px solid var(--border-subtle, #e6dfeb); border-radius: 13px; background: var(--surface-bg, #fff); box-shadow: 0 2px 8px rgb(38 22 54 / 5%); transition: border-color .16s ease, box-shadow .16s ease; }
+  .scag-mobile-search:focus-within { border-color: var(--brand-primary, #68449a); box-shadow: 0 0 0 3px rgb(104 68 154 / 12%); }
+  .scag-mobile-search > svg { flex: 0 0 19px; width: 19px; height: 19px; fill: none; stroke: var(--text-muted, #766d80); stroke-width: 1.8; stroke-linecap: round; }
+  .scag-mobile-search input { flex: 1; width: 100%; min-width: 0; height: 42px; padding: 0; border: 0; outline: 0; background: transparent; color: var(--text-primary, #30243a); font: inherit; font-size: .88rem; }
+  .scag-mobile-search input::placeholder { color: var(--text-muted, #887f90); }
+  .scag-mobile-search > button { width: 30px; height: 30px; border: 0; border-radius: 50%; background: transparent; color: var(--text-muted, #766d80); font-size: 1.25rem; }
+  .scag-mobile-search-results { position: absolute; inset: calc(100% + 7px) 0 auto; z-index: 30; max-height: min( min(52vh, 360px), calc(100dvh - 190px)); overflow-y: auto; padding: 5px; border: 1px solid var(--border-subtle, #e6dfeb); border-radius: 13px; background: var(--surface-bg, #fff); box-shadow: 0 12px 30px rgb(30 18 44 / 16%); }
+  .scag-mobile-search-results > button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 9px 11px; border: 0; border-radius: 9px; background: transparent; color: var(--text-primary, #30243a); text-align: left; font: inherit; font-size: .86rem; }
+  .scag-mobile-search-results > button:active { background: var(--surface-muted, #f4eff8); }
+  .scag-mobile-search-empty { padding: 14px 11px; color: var(--text-muted, #766d80); font-size: .83rem; }
+  .scag-mobile-quick-section { min-width: 0; }
+  .scag-mobile-section-label { margin-bottom: 10px; color: var(--text-muted, #766d80); font-size: .68rem; font-weight: 800; letter-spacing: .1em; }
+  .scag-mobile-quick-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; overflow: visible; padding: 0; }
+  .scag-mobile-quick-action { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 7px; min-width: 0; min-height: 78px; padding: 2px 1px 5px; border: 0; border-radius: 12px; background: transparent; color: var(--text-primary, #30243a); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .16s ease, background .16s ease; }
+  .scag-mobile-quick-action__icon { display: grid; place-items: center; width: 43px; height: 43px; flex: 0 0 43px; border: 1px solid rgb(104 68 154 / 12%); border-radius: 13px; background: linear-gradient(145deg, #f4eef9, #e9def2); color: var(--brand-primary, #68449a); font-size: 1.22rem; font-weight: 750; line-height: 1; }
+  .scag-mobile-quick-action__label { display: block; width: 100%; color: var(--text-primary, #30243a); font-size: clamp(.64rem, 2.6vw, .75rem); font-weight: 650; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+  .scag-mobile-quick-action:active { transform: scale(.95); background: rgb(104 68 154 / 6%); }
+  .scag-mobile-quick-action:focus-visible { outline: 2px solid var(--brand-primary, #68449a); outline-offset: 3px; }
+}
+@media (hover: hover) and (max-width: 1023px) { .scag-mobile-quick-action:hover { background: rgb(104 68 154 / 6%); transform: translateY(-2px); } }
+@media (max-width: 360px) { .scag-mobile-quick-actions { gap: 1px; } .scag-mobile-quick-action__icon { width: 39px; height: 39px; flex-basis: 39px; } }
+@media (prefers-reduced-motion: reduce) { .scag-mobile-search, .scag-mobile-quick-action { transition: none; } }
