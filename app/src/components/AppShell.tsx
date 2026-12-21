@@ -109,6 +109,21 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
 
   const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), []);
 
+  // All navigation controls must update React Router through this single path.
+  const navigateToPage = useCallback((nextPage: Page) => {
+    setMobileMenuOpen(false);
+    navigate(pagePath(nextPage));
+  }, [navigate]);
+
+  // A route change should always reveal the newly selected page at its top.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      document.querySelector(".workspace-main")?.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [location.pathname]);
+
   const email = session.user.email ?? "Signed-in user";
   const resolvedPage = pageFromPath(location.pathname);
   const page = resolvedPage ?? "dashboard";
@@ -160,7 +175,7 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
           <MobileMoreMenu
             open
             onClose={() => {}}
-            onNavigate={(nextPage) => navigate(pagePath(nextPage))}
+            onNavigate={navigateToPage}
             hasPermission={hasPermission}
             isAdmin={isAdmin}
             userDisplayName={email}
@@ -224,7 +239,7 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
           page={page}
           isOnline={isOnline}
           mobileOpen={mobileMenuOpen}
-          onNavigate={(nextPage) => navigate(pagePath(nextPage))}
+          onNavigate={navigateToPage}
           onClose={closeMobileMenu}
         />
         <div className={`workspace${mobileMenuOpen ? " is-pushed" : ""}`}>
@@ -260,7 +275,7 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
                 section workspaces own local state that must survive /schools/:id
                 and /schools/:id/sections/:sectionId navigation. Page components
                 still unmount naturally when the resolved feature changes. */}
-            <div className="workspace-content">
+            <div className="workspace-content" key={page}>
               <Suspense
                 fallback={
                   <PageSkeleton variant={page === "calendar" ? "calendar" : page === "schools" || page === "inventory" ? "cards" : "table"} label={`Loading ${page.replace(/-/g, " ")}`} />
@@ -278,12 +293,12 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
           activeTab={pageToMobileTab(page)}
           canReadFinance={canReadFinance}
           onSelectTab={(tab) => {
-            if (tab === "home") navigate(pagePath("dashboard"));
-            else if (tab === "schools") navigate(pagePath("schools"));
+            if (tab === "home") navigateToPage("dashboard");
+            else if (tab === "schools") navigateToPage("schools");
             else if (tab === "finance" && canReadFinance)
-              navigate(pagePath("finance"));
-            else if (tab === "calendar") navigate(pagePath("calendar"));
-            else if (tab === "more") navigate("/more");
+              navigateToPage("finance");
+            else if (tab === "calendar") navigateToPage("calendar");
+            else if (tab === "more") navigateToPage("more");
           }}
         />
 

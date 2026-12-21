@@ -54,7 +54,11 @@ button.schools-form-progress__step { cursor:pointer; }
 .schools-form-progress__step span { display:grid; place-items:center; flex:0 0 25px; width:25px; height:25px; border-radius:50%; background:#eae5f0; color:#625a70; font-size:12px; }
 .schools-form-progress__step.is-active { border-color:#76509c; color:#563477; background:#f7f1fc; }
 .schools-form-progress__step.is-active span,.schools-form-progress__step.is-complete span { color:#fff; background:#68428a; }
-.schools-form-step { display:grid; gap:18px; min-height:220px; align-content:start; }
+.schools-form-step { display:grid; gap:18px; min-height:220px; align-content:start; animation: schoolsStepEnter .24s cubic-bezier(.2,.75,.25,1) both; transform-origin:top center; }
+@keyframes schoolsStepEnter { from { opacity:0; transform:translateY(9px); } to { opacity:1; transform:translateY(0); } }
+.schools-form-progress__step { transition: background .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease, transform .2s ease; }
+.schools-form-progress__step.is-active { box-shadow:0 3px 10px rgb(104 66 138 / 12%); }
+@media (prefers-reduced-motion: reduce) { .schools-form-step { animation:none; } .schools-form-progress__step { transition:none; } }
 .schools-form-actions { flex-wrap:wrap; }
 .schools-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
 .schools-sections { display:grid; gap:18px; }

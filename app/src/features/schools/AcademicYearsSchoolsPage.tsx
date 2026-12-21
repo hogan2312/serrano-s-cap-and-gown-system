@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -101,6 +101,7 @@ function errorMessage(error: unknown) {
 export default function AcademicYearsSchoolsPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const previousPathRef = useRef(location.pathname);
   const client = getSupabaseClient();
   const queryClient = useQueryClient();
   const { hasPermission, loading: permissionLoading } = usePermissions();
@@ -311,11 +312,13 @@ export default function AcademicYearsSchoolsPage() {
     // always leave any previously opened school/section workspace.
     const currentPath = location.pathname.replace(/\/+$/, "") || "/";
     if (currentPath === "/schools") {
-      setWorkspaceSchool(null);
-      setWorkspaceSection(null);
-      setWorkspaceSections([]);
-      setWorkspaceLoading(false);
-      setSchoolInfoSchool(null);
+      // Avoid creating a fresh [] on every render: this effect depends on
+      // workspaceSections, so an unconditional reset would loop forever.
+      if (workspaceSchool !== null) setWorkspaceSchool(null);
+      if (workspaceSection !== null) setWorkspaceSection(null);
+      if (workspaceSections.length > 0) setWorkspaceSections([]);
+      if (workspaceLoading) setWorkspaceLoading(false);
+      if (schoolInfoSchool !== null) setSchoolInfoSchool(null);
       return;
     }
 
@@ -349,6 +352,20 @@ export default function AcademicYearsSchoolsPage() {
       setWorkspaceSection(null);
     }
   }, [location.pathname, loading, schoolYears, workspaceSchool?.id, workspaceSections, workspaceSection?.id, client]);
+
+  // Close school dialogs when LEAVING the directory for a school/section
+  // workspace. Never clear modal state when entering /schools: users may open
+  // Add/Edit immediately after returning, and that cleanup would race the click.
+  useEffect(() => {
+    const previousPath = previousPathRef.current.replace(/\/+$/, "") || "/";
+    const currentPath = location.pathname.replace(/\/+$/, "") || "/";
+    if (previousPath === "/schools" && currentPath !== "/schools") {
+      setSchoolModalOpen(false);
+      setEditingSchoolYear(null);
+      setSchoolInfoSchool(null);
+    }
+    previousPathRef.current = location.pathname;
+  }, [location.pathname]);
 
   function openCreateYear() {
     const latestExistingYear = Math.max(
@@ -1005,7 +1022,22 @@ export default function AcademicYearsSchoolsPage() {
           onDismiss={dismissNotice}
         />
       )}
-      {workspaceSchool ? (
+      {(() => {
+        // Keep the previous workspace from flashing while mobile navigation
+        // resolves the destination school or section from its URL.
+        const routeMatch = location.pathname.match(/^\/schools\/([^/]+)(?:\/sections\/([^/]+))?\/?$/);
+        const routeSchoolId = routeMatch?.[1] ? decodeURIComponent(routeMatch[1]) : null;
+        const routeSectionId = routeMatch?.[2] ? decodeURIComponent(routeMatch[2]) : null;
+        const waitingForSchool = Boolean(routeSchoolId) && (
+          workspaceLoading || workspaceSchool?.id !== routeSchoolId
+        );
+        const waitingForSection = Boolean(routeSectionId) && (
+          !workspaceSection || workspaceSection.id !== routeSectionId
+        );
+        if (waitingForSchool || waitingForSection) {
+          return <div className="scag-mobile-school-empty" role="status">Opening {routeSectionId ? "section" : "school"}…</div>;
+        }
+        return workspaceSchool ? (
         <section className="scag-school-workspace motion-enter" aria-label="School workspace">
           {workspaceSection ? (
             <div className="scag-section-workspace motion-enter">
@@ -1053,7 +1085,8 @@ export default function AcademicYearsSchoolsPage() {
             </>
           )}
         </section>
-      ) : <>
+      ) : (
+      <>
       <header className="page-heading schools-page-heading">
         <div>
           <p className="eyebrow">OPERATIONS SETUP</p>
@@ -1374,7 +1407,10 @@ export default function AcademicYearsSchoolsPage() {
             ? "Update school information and this year's gown classification."
             : `Add a school to ${selectedYear?.name ?? "the selected year"}.`
         }
-        onClose={() => setSchoolModalOpen(false)}
+        onClose={() => {
+          setSchoolModalOpen(false);
+          setEditingSchoolYear(null);
+        }}
         size="lg"
       >
         <form
@@ -1407,7 +1443,7 @@ export default function AcademicYearsSchoolsPage() {
           </div>
 
           {schoolFormStep === 1 && (
-            <div className="schools-form-step">
+            <div key={schoolFormStep} className="schools-form-step">
               <FormField label="School name" htmlFor="school-name">
                 <Input
                   id="school-name"
@@ -1442,7 +1478,7 @@ export default function AcademicYearsSchoolsPage() {
           )}
 
           {schoolFormStep === 2 && (
-            <div className="schools-form-step">
+            <div key={schoolFormStep} className="schools-form-step">
               <FormField label="Contact person" htmlFor="school-contact-person">
                 <Input
                   id="school-contact-person"
@@ -1464,7 +1500,7 @@ export default function AcademicYearsSchoolsPage() {
           )}
 
           {schoolFormStep === 3 && (
-            <div className="schools-form-step">
+            <div key={schoolFormStep} className="schools-form-step">
               <FormField label="Gown classification" htmlFor="gown-classification">
                 <Select
                   id="gown-classification"
@@ -1536,7 +1572,8 @@ export default function AcademicYearsSchoolsPage() {
           </div>
         </form>
       </Modal>
-      </>}
+      </>);
+      })()}
 
       <Modal
         open={Boolean(schoolInfoSchool)}
