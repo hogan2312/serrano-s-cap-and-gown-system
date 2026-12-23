@@ -1,4 +1,3 @@
-import { parseRosterWords, preprocessRosterImage, type RosterOcrWord } from "./rosterImageOcr";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ChangeEvent, FormEvent } from "react";
@@ -16,78 +15,11 @@ import { getSupabaseClient } from "../../lib/supabase";
 import { queryKeys } from "../../lib/query/queryKeys";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { RosterCameraDialog } from "./RosterCameraDialog";
-type AcademicYear = {
-  id: string;
-  name: string;
-  year: number;
-  is_current: boolean;
-  archived_at: string | null;
-};
-type School = {
-  id: string;
-  name: string;
-  address: string | null;
-  archived_at: string | null;
-};
-type SchoolYear = {
-  id: string;
-  school_id: string;
-  academic_year_id: string;
-  gown_classification: "OLD" | "NEW" | "ANY";
-  gown_color: "BLACK" | "WHITE";
-  graduation_level: "KINDER" | "GRADE_6" | "GRADE_12";
-  archived_at: string | null;
-  school: School;
-};
-type Section = {
-  id: string;
-  school_year_id: string;
-  name: string;
-  archived_at: string | null;
-};
-type Student = {
-  id: string;
-  school_section_id: string;
-  full_name: string;
-  gown_size: string;
-  archived_at: string | null;
-  created_at: string;
-  updated_at: string;
-};
-type ImportRow = {
-  full_name: string;
-  gown_size: string;
-  row_number: number;
-  errors: string[];
-};
-type BatchStudentRow = { id: number; full_name: string; gown_size: string };
-function messageOf(error: unknown) {
-  if (error && typeof error === "object" && "message" in error)
-    return String((error as { message: unknown }).message);
-  return typeof error === "string" ? error : "An unexpected error occurred.";
-}
-const graduationLabel = (level: SchoolYear["graduation_level"]) =>
-  level === "KINDER"
-    ? "Kinder"
-    : level === "GRADE_6"
-      ? "Grade 6 · Elementary"
-      : "Grade 12 · SHS";
-function escapeHtml(value: string) {
-  return value.replace(
-    /[&<>"']/g,
-    (char) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        char
-      ] ?? char,
-  );
-}
-
-type StudentsPageProps = {
-  initialSchoolYearId?: string;
-  initialSectionId?: string;
-  embedded?: boolean;
-  onBack?: () => void;
-};
+import type { AcademicYear, School, SchoolYear, Section, Student, ImportRow, BatchStudentRow, StudentsPageProps } from "./students.types";
+import { messageOf, graduationLabel, escapeHtml } from "./students.utils";
+import { createStudentTableColumns } from "./studentTableColumns";
+import { createLabelsDocument, createLabelsPdf } from "./labelGenerators";
+import { extractRosterImageRows, normalizeSpreadsheetRows, validateStudentImportRows } from "./studentImport";
 
 export default function StudentsPage({ initialSchoolYearId, initialSectionId, embedded = false, onBack }: StudentsPageProps = {}) {
   const db = getSupabaseClient();
@@ -605,58 +537,6 @@ export default function StudentsPage({ initialSchoolYearId, initialSectionId, em
     }
     return names;
   }
-  function validateRows(rows: ImportRow[], current = existingStudentNames) {
-    const seen = new Set<string>();
-    return rows.map((row) => {
-      const errors = [...row.errors],
-        key = row.full_name.trim().toLowerCase();
-      if (!row.full_name.trim()) errors.push("Missing student name");
-      if (!row.gown_size.trim()) errors.push("Missing gown size");
-      else if (
-        !/^\d+$/.test(row.gown_size.trim()) ||
-        Number(row.gown_size) < 20 ||
-        Number(row.gown_size) > 60
-      )
-        errors.push("Gown size must be a whole number from 20 to 60");
-      if (key && current.has(key))
-        errors.push("Student already exists in this section");
-      if (key && seen.has(key)) errors.push("Duplicate name in uploaded list");
-      if (key) seen.add(key);
-      return { ...row, errors: [...new Set(errors)] };
-    });
-  }
-  function normalizeRows(
-    raw: unknown[][],
-    current = existingStudentNames,
-  ): ImportRow[] {
-    const headerIndex = raw.findIndex((row) =>
-        row.some((cell) =>
-          /student\s*name|full\s*name|^name$/i.test(String(cell ?? "").trim()),
-        ),
-      ),
-      start = headerIndex >= 0 ? headerIndex : 0;
-    const headers = (raw[start] ?? []).map((cell) =>
-        String(cell ?? "")
-          .trim()
-          .toLowerCase(),
-      ),
-      nameIndex = headers.findIndex((v) =>
-        /student\s*name|full\s*name|^name$/.test(v),
-      ),
-      sizeIndex = headers.findIndex((v) => /gown\s*size|^size$/.test(v));
-    return validateRows(
-      raw
-        .slice(start + 1)
-        .map((row, index) => ({
-          full_name: String(row[nameIndex >= 0 ? nameIndex : 0] ?? "").trim(),
-          gown_size: String(row[sizeIndex >= 0 ? sizeIndex : 1] ?? "").trim(),
-          row_number: start + index + 2,
-          errors: [],
-        }))
-        .filter((row) => row.full_name || row.gown_size),
-      current,
-    );
-  }
   async function handleExcel(file: File) {
     try {
       const XLSX = await import("xlsx");
@@ -671,7 +551,7 @@ export default function StudentsPage({ initialSchoolYearId, initialSectionId, em
         ? await fetchExistingStudentNames(selectedSection.id)
         : new Set<string>();
       setExistingStudentNames(currentNames);
-      setPreviewRows(normalizeRows(rows, currentNames));
+      setPreviewRows(normalizeSpreadsheetRows(rows, currentNames));
       setImportFileName(file.name);
       setImportSource("EXCEL");
     } catch (error) {
@@ -681,60 +561,14 @@ export default function StudentsPage({ initialSchoolYearId, initialSectionId, em
   async function handleImage(file: File) {
     setBusy(true);
     try {
-      const { createWorker } = await import("tesseract.js");
-      const worker = await createWorker("eng");
-      try {
-        // Run OCR against both the original and an enhanced image. Use whichever
-        // version produces the most complete coordinate-separated student rows.
-        const enhanced = await preprocessRosterImage(file);
-        const candidates = [file, enhanced];
-        let bestRows: ImportRow[] = [];
-        let bestConfidence = 0;
-        let bestRawText = "";
-
-        for (const candidate of candidates) {
-          const result = await worker.recognize(candidate);
-          type TesseractWord = {
-            text: string;
-            confidence?: number;
-            bbox: { x0: number; y0: number; x1: number; y1: number };
-          };
-          const words: RosterOcrWord[] = ((result.data as unknown as { words?: TesseractWord[] }).words ?? [])
-            .filter((word) => word.text?.trim() && word.bbox)
-            .map((word) => ({ text: word.text, confidence: word.confidence, ...word.bbox }));
-          const extracted = parseRosterWords(words);
-          const confidence = extracted.reduce((sum, row) => sum + (row.full_name ? 1 : 0), 0);
-          if (extracted.length > bestRows.length || (extracted.length === bestRows.length && confidence > bestConfidence)) {
-            bestRows = extracted.map((row) => ({
-              full_name: row.full_name,
-              gown_size: row.gown_size,
-              row_number: row.row_number,
-              errors: [],
-            }));
-            bestConfidence = confidence;
-            bestRawText = result.data.text;
-          }
-        }
-
-        if (!bestRows.length) {
-          // A final conservative text fallback for older/simple roster layouts.
-          const lines = bestRawText.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-          for (const line of lines) {
-            const match = line.match(/^\s*(\d{1,3})[.)-]?\s+(.+?)\s+([2-5]\d|60)\s*$/);
-            if (match) bestRows.push({ full_name: match[2].trim(), gown_size: match[3], row_number: Number(match[1]), errors: [] });
-          }
-        }
-        if (!bestRows.length) {
-          throw new Error("No complete student rows were detected. Use a clear, straight-on image with visible No., Full Name and Size columns.");
-        }
-        const currentNames = selectedSection ? await fetchExistingStudentNames(selectedSection.id) : new Set<string>();
-        setExistingStudentNames(currentNames);
-        setPreviewRows(validateRows(bestRows, currentNames));
-        setImportFileName(file.name);
-        setImportSource("IMAGE");
-      } finally {
-        await worker.terminate();
-      }
+      const extractedRows = await extractRosterImageRows(file);
+      const currentNames = selectedSection
+        ? await fetchExistingStudentNames(selectedSection.id)
+        : new Set<string>();
+      setExistingStudentNames(currentNames);
+      setPreviewRows(validateStudentImportRows(extractedRows, currentNames));
+      setImportFileName(file.name);
+      setImportSource("IMAGE");
     } catch (error) {
       notify(`Unable to extract roster text. ${messageOf(error)}`, "danger");
     } finally {
@@ -791,230 +625,18 @@ export default function StudentsPage({ initialSchoolYearId, initialSectionId, em
     XLSX.utils.book_append_sheet(book, sheet, "Students");
     XLSX.writeFile(book, "SCAG_Student_Import_Template.xlsx");
   }
-  function labelDocument(rows: Student[], options?: { blankCount?: number }) {
-    const gownColor = escapeHtml(selectedSchoolYear?.gown_color ?? "BLACK");
-    const schoolName = escapeHtml(selectedSchoolYear?.school.name ?? "");
-    const sectionName = escapeHtml(selectedSection?.name ?? "");
-    const blankCount = options?.blankCount ?? 0;
-    const isBlank = blankCount > 0;
-    const entries = isBlank
-      ? Array.from({ length: blankCount }, () => null)
-      : rows;
-    const rowCount = Math.max(1, Math.ceil(entries.length / 4));
-    const tableRows = Array.from({ length: rowCount }, (_, rowIndex) => {
-      const slice = entries.slice(rowIndex * 4, rowIndex * 4 + 4);
-      const cells = slice
-        .map((item, idxInRow) => {
-          const number = rowIndex * 4 + idxInRow + 1;
-          if (isBlank) {
-            return `<td><article class="label label--blank">
-            <div class="hdr"><span class="brand">SERRANO'S CAP &amp; GOWN</span><span class="pill">${gownColor} GOWN</span></div>
-            <div class="blank-lines">
-              <div>SCHOOL: <span class="line"></span></div>
-              <div>SECTION: <span class="line"></span></div>
-              <div class="blank-name">NAME: <span class="line line--bold"></span></div>
-            </div>
-            <div class="foot"><span>GOWN SIZE:</span><span class="line line--size"></span></div>
-          </article></td>`;
-          }
-          const student = item as Student;
-          return `<td><article class="label">
-          <div class="hdr"><span class="brand">SERRANO'S CAP &amp; GOWN</span><span class="pill">${gownColor} GOWN</span></div>
-          <div class="meta"><div class="school">${schoolName}</div><div class="section">${sectionName}</div></div>
-          <div class="name"><span class="num">${number}.</span> ${escapeHtml(student.full_name)}</div>
-          <div class="foot"><span>GOWN SIZE</span><strong>${escapeHtml(student.gown_size)}</strong></div>
-        </article></td>`;
-        })
-        .join("");
-      return `<tr>${cells}</tr>`;
-    }).join("");
 
-    return `<!doctype html><html><head><meta charset="utf-8"><title>SCAG Labels</title><style>
-      @page{size:13in 8.5in landscape;margin:.25in}
-      html,body{margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;color:#000;background:#fff}
-      table{width:100%;border-collapse:collapse;table-layout:fixed;border:1.25pt solid #000}
-      td{padding:0;vertical-align:top;border:.9pt solid #000;height:1.5in}
-      .label{height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;background:#fff}
-      .hdr{display:flex;align-items:center;justify-content:space-between;padding:1.4mm 2.2mm;background:#efefef;border-bottom:.6pt solid #333}
-      .brand{font-size:6.8pt;font-weight:800;text-transform:uppercase}
-      .pill{font-size:6.4pt;font-weight:800}
-      .meta{padding:1.4mm 2.4mm 1mm;border-bottom:.5pt solid #bbb}
-      .school{font-size:7.2pt;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      .section{font-size:6.8pt;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      .name{padding:1.6mm 2.4mm;font-size:11pt;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
-      .foot{display:flex;align-items:center;justify-content:space-between;padding:1.3mm 2.4mm;border-top:.6pt solid #333}
-      .foot span{font-size:7pt;font-weight:700;color:#333}
-      .foot strong{font-size:14pt;font-weight:900}
-      .blank-lines{padding:1.6mm 2.4mm;font-size:6.8pt;font-weight:700;display:flex;flex-direction:column;gap:2.2mm}
-      .blank-lines .line{display:inline-block;border-bottom:.6pt solid #777;width:72%}
-      .blank-lines .line--bold{border-bottom:.8pt solid #000;width:76%}
-      .line--size{display:inline-block;border-bottom:.7pt solid #666;width:62%}
-      </style></head><body><table>${tableRows}</table></body></html>`;
-  }
 
-  function createLabelsPdf(rows: Student[], options?: { blankCount?: number }) {
-    const pageW = 936,
-      pageH = 612,
-      marginX = 20,
-      marginY = 20;
-    const cols = 4;
-    const isBlank = (options?.blankCount ?? 0) > 0;
-    const totalCells = isBlank ? (options?.blankCount ?? 8) : rows.length;
-    const rowCount = Math.max(1, Math.ceil(totalCells / cols));
-    const cellW = (pageW - marginX * 2) / cols;
-    const cellH = Math.min(118.4, (pageH - marginY * 2) / rowCount);
-    const esc = (v: string) =>
-      v.replace(/[\\()]/g, (m) => `\\${m}`).replace(/[^\x20-\x7e]/g, " ");
-    const rect = (
-      x: number,
-      y: number,
-      w: number,
-      h: number,
-      fill: string,
-      stroke?: string,
-      lw = 0.9,
-    ) =>
-      `${lw} w ${fill} ${stroke ? `${stroke} ` : ""}${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re ${stroke ? "B" : "f"}\n`;
-    const txt = (
-      s: string,
-      x: number,
-      y: number,
-      size: number,
-      bold: boolean,
-      color = "0 0 0 rg",
-    ) =>
-      `BT /${bold ? "F2" : "F1"} ${size} Tf ${color} 1 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)} Tm (${esc(s)}) Tj ET\n`;
 
-    const objects: string[] = [];
-    const add = (body: string) => {
-      objects.push(body);
-      return objects.length;
-    };
-    const catalogId = add("");
-    const pagesId = add("");
-    const fontRegularId = add(
-      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-    );
-    const fontBoldId = add(
-      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>",
-    );
-    const gownColor = `${selectedSchoolYear?.gown_color ?? "BLACK"} GOWN`;
-    const schoolName = selectedSchoolYear?.school.name ?? "";
-    const sectionName = selectedSection?.name ?? "";
 
-    let stream = rect(
-      marginX,
-      pageH - marginY - cellH * rowCount,
-      pageW - marginX * 2,
-      cellH * rowCount,
-      "1 1 1 rg",
-      "0 0 0 RG",
-      1.25,
-    );
-    for (let index = 0; index < totalCells; index++) {
-      const col = index % cols;
-      const row = Math.floor(index / cols);
-      const x = marginX + col * cellW;
-      const y = pageH - marginY - (row + 1) * cellH;
-      stream += rect(x, y, cellW, cellH, "1 1 1 rg", "0 0 0 RG", 0.9);
-      stream += rect(
-        x,
-        y + cellH - 18,
-        cellW,
-        18,
-        "0.94 0.94 0.94 rg",
-        "0.2 0.2 0.2 RG",
-        0.6,
-      );
-      stream += txt("SERRANO'S CAP & GOWN", x + 7, y + cellH - 12.5, 6.8, true);
-      stream += txt(
-        gownColor,
-        x + cellW - 7 - gownColor.length * 3.8,
-        y + cellH - 12.5,
-        6.8,
-        true,
-      );
-      stream += `0.2 0.2 0.2 RG 0.6 w ${x.toFixed(2)} ${(y + 22).toFixed(2)} m ${(x + cellW).toFixed(2)} ${(y + 22).toFixed(2)} l S\n`;
-      if (isBlank) {
-        stream += txt("SCHOOL:", x + 7, y + cellH - 29, 6.4, true);
-        stream += `0.53 0.53 0.53 RG 0.5 w ${(x + 41).toFixed(2)} ${(y + cellH - 30).toFixed(2)} m ${(x + cellW - 7).toFixed(2)} ${(y + cellH - 30).toFixed(2)} l S\n`;
-        stream += txt("SECTION:", x + 7, y + cellH - 43, 6.4, true);
-        stream += `0.53 0.53 0.53 RG 0.5 w ${(x + 45).toFixed(2)} ${(y + cellH - 44).toFixed(2)} m ${(x + cellW - 7).toFixed(2)} ${(y + cellH - 44).toFixed(2)} l S\n`;
-        stream += txt("NAME:", x + 7, y + cellH - 60, 6.4, true);
-        stream += `0 0 0 RG 0.7 w ${(x + 35).toFixed(2)} ${(y + cellH - 62).toFixed(2)} m ${(x + cellW - 7).toFixed(2)} ${(y + cellH - 62).toFixed(2)} l S\n`;
-        stream += txt(
-          "GOWN SIZE:",
-          x + 7,
-          y + 7.5,
-          7.0,
-          true,
-          "0.2 0.2 0.2 rg",
-        );
-        stream += `0.4 0.4 0.4 RG 0.6 w ${(x + 55).toFixed(2)} ${(y + 7).toFixed(2)} m ${(x + cellW - 7).toFixed(2)} ${(y + 7).toFixed(2)} l S\n`;
-      } else {
-        const student = rows[index];
-        stream += txt(
-          schoolName.slice(0, 38),
-          x + 7,
-          y + cellH - 30,
-          7.0,
-          true,
-        );
-        stream += txt(
-          sectionName.slice(0, 40),
-          x + 7,
-          y + cellH - 40,
-          6.8,
-          false,
-          "0.2 0.2 0.2 rg",
-        );
-        stream += `0.73 0.73 0.73 RG 0.5 w ${(x + 7).toFixed(2)} ${(y + cellH - 46).toFixed(2)} m ${(x + cellW - 7).toFixed(2)} ${(y + cellH - 46).toFixed(2)} l S\n`;
-        stream += txt(
-          `${index + 1}. ${student.full_name}`.slice(0, 28),
-          x + 7,
-          y + cellH - 62,
-          11,
-          true,
-        );
-        stream += txt("GOWN SIZE", x + 7, y + 7.5, 7.0, true, "0.2 0.2 0.2 rg");
-        const sizeStr = String(student.gown_size);
-        stream += txt(
-          sizeStr,
-          x + cellW - 7 - sizeStr.length * 8.2,
-          y + 6,
-          14,
-          true,
-        );
-      }
-    }
-
-    const streamId = add(
-      `<< /Length ${new TextEncoder().encode(stream).length} >>\nstream\n${stream}endstream`,
-    );
-    const pageId = add(
-      `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /Font << /F1 ${fontRegularId} 0 R /F2 ${fontBoldId} 0 R >> >> /Contents ${streamId} 0 R >>`,
-    );
-    objects[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
-    objects[pagesId - 1] = `<< /Type /Pages /Kids [${pageId} 0 R] /Count 1 >>`;
-
-    let pdf = "%PDF-1.4\n%SCAG\n";
-    const offsets: number[] = [0];
-    objects.forEach((object, index) => {
-      offsets.push(new TextEncoder().encode(pdf).length);
-      pdf += `${index + 1} 0 obj\n${object}\nendobj\n`;
-    });
-    const xrefOffset = new TextEncoder().encode(pdf).length;
-    pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets
-      .slice(1)
-      .map((offset) => `${String(offset).padStart(10, "0")} 00000 n \n`)
-      .join(
-        "",
-      )}trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
-    return new Blob([pdf], { type: "application/pdf" });
-  }
+  const labelContext = {
+    gownColor: selectedSchoolYear?.gown_color ?? "BLACK",
+    schoolName: selectedSchoolYear?.school.name ?? "",
+    sectionName: selectedSection?.name ?? "",
+  };
 
   function downloadBlankLabelsPdf() {
-    const blob = createLabelsPdf([], {
+    const blob = createLabelsPdf([], labelContext, {
       blankCount: Math.max(1, blankLabelCount),
     });
     triggerDownload(
@@ -1024,7 +646,7 @@ export default function StudentsPage({ initialSchoolYearId, initialSectionId, em
   }
 
   function downloadBlankLabelsWord() {
-    const html = labelDocument([], {
+    const html = createLabelsDocument([], labelContext, {
       blankCount: Math.max(1, blankLabelCount),
     });
     const blob = new Blob(["\ufeff", html], { type: "application/msword" });
@@ -1042,7 +664,7 @@ export default function StudentsPage({ initialSchoolYearId, initialSectionId, em
         notify("There are no active students to print.", "danger");
         return;
       }
-      const blob = new Blob(["\ufeff", labelDocument(rows)], {
+      const blob = new Blob(["\ufeff", createLabelsDocument(rows, labelContext)], {
         type: "application/msword",
       });
       triggerDownload(
@@ -1061,7 +683,7 @@ export default function StudentsPage({ initialSchoolYearId, initialSectionId, em
         notify("There are no active students to download.", "danger");
         return;
       }
-      const blob = createLabelsPdf(rows);
+      const blob = createLabelsPdf(rows, labelContext);
       triggerDownload(
         blob,
         `SCAG_Student_Labels_${selectedSection.name.replace(/[^a-z0-9_-]+/gi, "_")}.pdf`,
@@ -1135,110 +757,17 @@ export default function StudentsPage({ initialSchoolYearId, initialSectionId, em
     }
   }
 
-  const studentColumns = [
-    {
-      key: "name",
-      header: "Student Name",
-      render: (student: Student) => {
-        const rowIndex = visibleStudents.findIndex(
-          (row) => row.id === student.id,
-        );
-        const displayNumber = Math.max(
-          1,
-          (studentPage - 1) * studentPageSize + rowIndex + 1,
-        );
-        return (
-          <strong>
-            <span className="students-number">{displayNumber}.</span>{" "}
-            {student.full_name}
-          </strong>
-        );
-      },
-    },
-    {
-      key: "size",
-      header: "Gown Size",
-      render: (student: Student) => (
-        <StatusBadge status="info">{student.gown_size}</StatusBadge>
-      ),
-    },
-    {
-      key: "actions",
-      header: "Actions",
-      render: (student: Student) => (
-        <div className="students-row-actions">
-          <div
-            className="students-row-actions-desktop"
-            aria-label={`Actions for ${student.full_name}`}
-          >
-            {!student.archived_at && (
-              <button
-                type="button"
-                className="students-inline-action"
-                disabled={!canManage}
-                onClick={() => openStudentForm(student)}
-              >
-                Edit
-              </button>
-            )}
-            <button
-              type="button"
-              className={`students-inline-action ${student.archived_at ? "" : "is-danger"}`}
-              disabled={!canManage || busy}
-              onClick={() => void archiveStudent(student)}
-            >
-              {student.archived_at ? "Restore" : "Archive"}
-            </button>
-          </div>
-          <div className="students-row-menu-wrap students-row-actions-mobile">
-            <button
-              type="button"
-              className="students-row-menu-trigger"
-              aria-label={`More actions for ${student.full_name}`}
-              aria-haspopup="menu"
-              aria-expanded={openStudentActionId === student.id}
-              onClick={() =>
-                setOpenStudentActionId((current) =>
-                  current === student.id ? null : student.id,
-                )
-              }
-            >
-              ⋯
-            </button>
-            {openStudentActionId === student.id && (
-              <div className="students-row-menu" role="menu">
-                {!student.archived_at && (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    disabled={!canManage}
-                    onClick={() => {
-                      setOpenStudentActionId(null);
-                      openStudentForm(student);
-                    }}
-                  >
-                    Edit student
-                  </button>
-                )}
-                <button
-                  type="button"
-                  role="menuitem"
-                  disabled={!canManage || busy}
-                  className={student.archived_at ? "" : "is-danger"}
-                  onClick={() => {
-                    setOpenStudentActionId(null);
-                    void archiveStudent(student);
-                  }}
-                >
-                  {student.archived_at ? "Restore student" : "Archive student"}
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      ),
-    },
-  ];
+  const studentColumns = createStudentTableColumns({
+    students: visibleStudents,
+    page: studentPage,
+    pageSize: studentPageSize,
+    canManage,
+    busy,
+    openStudentActionId,
+    onEdit: openStudentForm,
+    onArchive: archiveStudent,
+    onOpenActionMenu: setOpenStudentActionId,
+  });
 
   return (
     <div className="page-container students-page">
@@ -1902,7 +1431,7 @@ export default function StudentsPage({ initialSchoolYearId, initialSectionId, em
                             value={row.full_name}
                             onChange={(event) =>
                               setPreviewRows((current) =>
-                                validateRows(
+                                validateStudentImportRows(
                                   current.map((item, i) =>
                                     i === index
                                       ? {
@@ -1912,6 +1441,7 @@ export default function StudentsPage({ initialSchoolYearId, initialSectionId, em
                                         }
                                       : item,
                                   ),
+                                  existingStudentNames,
                                 ),
                               )
                             }
@@ -1924,7 +1454,7 @@ export default function StudentsPage({ initialSchoolYearId, initialSectionId, em
                             value={row.gown_size}
                             onChange={(event) =>
                               setPreviewRows((current) =>
-                                validateRows(
+                                validateStudentImportRows(
                                   current.map((item, i) =>
                                     i === index
                                       ? {
@@ -1934,6 +1464,7 @@ export default function StudentsPage({ initialSchoolYearId, initialSectionId, em
                                         }
                                       : item,
                                   ),
+                                  existingStudentNames,
                                 ),
                               )
                             }

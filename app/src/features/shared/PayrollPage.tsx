@@ -8,24 +8,11 @@ import { Input } from "../../components/ui/Input";
 import { Modal } from "../../components/ui/Modal";
 import { Select } from "../../components/ui/Select";
 import { PageHead, db, money, dateText, useRows, useCurrentUser, type Row } from "./OperationsShared";
+import { calculatePayrollRecords, formatAcademicYearLabel, yearForPeriod, type CalculatedPayrollRecord } from "./payroll.utils";
 
 type FormKind = "employee" | "salary" | "advance" | "payment" | null;
 type FormState = Record<string, string>;
-type CalculatedPayrollRecord = Row & {
-  advanceTotal: number;
-  paymentTotal: number;
-  netPayable: number;
-  remaining: number;
-};
-
 type PayrollTab = "payroll" | "salary-setup" | "employees" | "advances";
-
-function yearForPeriod(period?: Row) {
-  if (!period) return "";
-  if (period.name) return String(period.name);
-  if (period.start_date) return String(new Date(`${period.start_date}T00:00:00`).getFullYear());
-  return "";
-}
 
 export function PayrollPage({ initialTab = "payroll" }: { initialTab?: PayrollTab }) {
   const location = useLocation();
@@ -54,23 +41,15 @@ export function PayrollPage({ initialTab = "payroll" }: { initialTab?: PayrollTa
   const currentAcademicYear = academicYears.rows.find((year: Row) => year.is_current && !year.archived_at) || academicYears.rows.find((year: Row) => !year.archived_at);
   const [selectedAcademicYearId, setSelectedAcademicYearId] = useState("");
   const selectedAcademicYear = academicYears.rows.find((year: Row) => year.id === selectedAcademicYearId) || currentAcademicYear;
-  const selectedYearNumber = Number(selectedAcademicYear?.year);
-  const selectedAcademicYearLabel = Number.isFinite(selectedYearNumber) && selectedYearNumber > 1900
-    ? `${selectedYearNumber}–${selectedYearNumber + 1}`
-    : (selectedAcademicYear?.start_date && selectedAcademicYear?.end_date
-      ? `${new Date(`${selectedAcademicYear.start_date}T00:00:00`).getFullYear()}–${new Date(`${selectedAcademicYear.end_date}T00:00:00`).getFullYear()}`
-      : "Select academic year");
+  const selectedAcademicYearLabel = formatAcademicYearLabel(selectedAcademicYear);
   const loading = employees.loading || periods.loading || academicYears.loading || records.loading || advances.loading || payments.loading || profiles.loading;
   const dataError = [employees.error, periods.error, records.error, advances.error, payments.error, profiles.error].find(Boolean) || "";
   const profileNames = useMemo(() => Object.fromEntries(profiles.rows.map((profile: Row) => [profile.id, profile.display_name?.trim() || profile.username?.trim() || "User"])), [profiles.rows]);
 
-  const calculated = useMemo<CalculatedPayrollRecord[]>(() => records.rows.map((record: Row): CalculatedPayrollRecord => {
-    const recordAdvances = advances.rows.filter((row: Row) => row.payroll_record_id === record.id).reduce((sum: number, row: Row) => sum + Number(row.amount || 0), 0);
-    const recordPayments = payments.rows.filter((row: Row) => row.payroll_record_id === record.id).reduce((sum: number, row: Row) => sum + Number(row.amount || 0), 0);
-    const gross = Number(record.gross_salary || 0);
-    const paid = recordAdvances + recordPayments;
-    return { ...record, advanceTotal: recordAdvances, paymentTotal: recordPayments, netPayable: gross, remaining: Math.max(0, gross - paid) };
-  }), [records.rows, advances.rows, payments.rows]);
+  const calculated = useMemo<CalculatedPayrollRecord[]>(
+    () => calculatePayrollRecords(records.rows, advances.rows, payments.rows),
+    [records.rows, advances.rows, payments.rows],
+  );
 
   const periodForSelectedAcademicYear = periods.rows.find((period: Row) => {
     const label = String(selectedAcademicYear?.name || selectedAcademicYear?.year || "");

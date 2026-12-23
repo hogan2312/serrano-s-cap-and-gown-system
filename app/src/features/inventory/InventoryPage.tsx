@@ -8,62 +8,13 @@ import { usePermissions } from "../../hooks/usePermissions";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { Input } from "../../components/ui/Input";
-import { Modal } from "../../components/ui/Modal";
 import { Select } from "../../components/ui/Select";
 import { TablePagination } from "../../components/ui/TablePagination";
-import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { Skeleton } from "../../components/ui/Skeleton";
 import { queryKeys } from "../../lib/query/queryKeys";
-type ItemType = "gown" | "cap";
-type Condition = "good" | "needs_repair" | "damaged";
-type InventoryItem = {
-  id: string;
-  item_type: ItemType;
-  gown_size: string | null;
-  classification: string | null;
-  gown_color: "BLACK" | "WHITE" | null;
-  total_quantity: number;
-  available_quantity: number;
-  needs_repair_quantity: number;
-  damaged_quantity: number;
-  archived_at: string | null;
-};
-type ModalKind = "stock" | "adjust" | "condition" | null;
-type Notice = { kind: "success" | "error"; text: string } | null;
-type CategoryFilter = "all" | "gown" | "cap";
-type PendingConfirmation = "adjust" | "condition" | null;
-
-const itemLabel = (item: InventoryItem) =>
-  item.item_type === "cap"
-    ? `${item.gown_color ?? "BLACK"} Cap`
-    : `${item.gown_color ?? "BLACK"} Gown`;
-
-const itemDetails = (item: InventoryItem) =>
-  item.item_type === "cap"
-    ? "Cap"
-    : `Size ${item.gown_size ?? "—"} · ${String(item.classification ?? "—").toUpperCase()}`;
-
-function errorMessage(error: unknown): string {
-  if (error && typeof error === "object") {
-    const e = error as {
-      message?: unknown;
-      details?: unknown;
-      hint?: unknown;
-      code?: unknown;
-    };
-    const message =
-      typeof e.message === "string"
-        ? e.message
-        : "The transaction could not be saved.";
-    const extra = [e.details, e.hint]
-      .filter((v) => typeof v === "string" && v.trim())
-      .join(" ");
-    return `${message}${extra ? ` ${extra}` : ""}${typeof e.code === "string" ? ` (Code: ${e.code})` : ""}`;
-  }
-  return error instanceof Error
-    ? error.message
-    : "The transaction could not be saved.";
-}
+import { InventoryDialogs } from "./components/InventoryDialogs";
+import type { ItemType, Condition, InventoryItem, ModalKind, Notice, CategoryFilter, PendingConfirmation } from "./inventory.types";
+import { itemLabel, itemDetails, errorMessage, filterInventoryItems, summarizeInventory } from "./inventory.utils";
 
 export default function InventoryPage() {
   const [activeTab, setActiveTab] = useState<"ready" | "repair" | "damaged">("ready");
@@ -136,38 +87,14 @@ export default function InventoryPage() {
     [items],
   );
   const visibleItems = useMemo(
-    () =>
-      items.filter((item) => {
-        if (activeTab === "ready" && item.available_quantity <= 0) return false;
-        if (activeTab === "repair" && item.needs_repair_quantity <= 0) return false;
-        if (activeTab === "damaged" && item.damaged_quantity <= 0) return false;
-        if (categoryFilter !== "all" && item.item_type !== categoryFilter)
-          return false;
-        if (
-          item.item_type === "gown" &&
-          classificationFilter !== "all" &&
-          String(item.classification).toLowerCase() !== classificationFilter
-        )
-          return false;
-        if (
-          colorFilter !== "all" &&
-          String(item.gown_color ?? "black").toLowerCase() !== colorFilter
-        )
-          return false;
-        if (sizeSearch.trim()) {
-          if (item.item_type !== "gown") return false;
-          if (!String(item.gown_size ?? "").includes(sizeSearch.trim())) return false;
-        }
-        if (itemSearch.trim()) {
-          const term = itemSearch.trim().toLocaleLowerCase();
-          const searchable = [itemLabel(item), itemDetails(item), item.item_type, item.gown_color, item.gown_size, item.classification]
-            .filter(Boolean)
-            .join(" ")
-            .toLocaleLowerCase();
-          if (!searchable.includes(term)) return false;
-        }
-        return true;
-      }),
+    () => filterInventoryItems(items, {
+      activeTab,
+      categoryFilter,
+      classificationFilter,
+      colorFilter,
+      sizeSearch,
+      itemSearch,
+    }),
     [items, categoryFilter, classificationFilter, colorFilter, sizeSearch, itemSearch, activeTab],
   );
   const paginatedItems = visibleItems.slice(
@@ -179,17 +106,7 @@ export default function InventoryPage() {
     [categoryFilter, classificationFilter, colorFilter, sizeSearch, itemSearch, activeTab],
   );
   const selected = items.find((i) => i.id === selectedItem);
-  const inventorySummary = useMemo(() => {
-    return items.reduce(
-      (summary, item) => ({
-        total: summary.total + Number(item.total_quantity || 0),
-        ready: summary.ready + Number(item.available_quantity || 0),
-        repair: summary.repair + Number(item.needs_repair_quantity || 0),
-        damaged: summary.damaged + Number(item.damaged_quantity || 0),
-      }),
-      { total: 0, ready: 0, repair: 0, damaged: 0 },
-    );
-  }, [items]);
+  const inventorySummary = useMemo(() => summarizeInventory(items), [items]);
   const sourceQuantity = selected
     ? Number(
         fromCondition === "good"
@@ -570,252 +487,39 @@ export default function InventoryPage() {
         </Card>
       )}
 
-      <Modal
-        open={modal === "stock"}
-        title="Add stock"
-        description="Record newly acquired or manufactured gowns/caps."
-        onClose={resetModal}
-      >
-        <form className="inventory-form" onSubmit={saveStock}>
-          <label>
-            Item type
-            <Select
-              value={itemType}
-              onChange={(e) => setItemType(e.target.value as ItemType)}
-            >
-              <option value="cap">Cap</option>
-              <option value="gown">Gown</option>
-            </Select>
-          </label>
-          <label>
-            {itemType === "cap" ? "Cap color" : "Gown color"}
-            <Select
-              value={gownColor}
-              onChange={(e) =>
-                setGownColor(e.target.value as "BLACK" | "WHITE")
-              }
-            >
-              <option value="BLACK">Black</option>
-              <option value="WHITE">White</option>
-            </Select>
-          </label>
-          {itemType === "gown" && (
-            <>
-              <label>
-                Gown size
-                <Input
-                  type="number"
-                  min="20"
-                  max="60"
-                  step="1"
-                  value={gownSize}
-                  onChange={(e) => setGownSize(e.target.value)}
-                  placeholder="20–60"
-                  required
-                />
-              </label>
-              <label>
-                Classification
-                <Select
-                  value={classification}
-                  onChange={(e) => setClassification(e.target.value)}
-                >
-                  <option value="NEW">NEW</option>
-                  <option value="OLD">OLD</option>
-                </Select>
-              </label>
-            </>
-          )}
-          <label>
-            {itemType === "cap"
-              ? `Number of ${gownColor.toLowerCase()} caps to add`
-              : "Number of gowns to add"}
-            <Input
-              type="number"
-              min="1"
-              step="1"
-              value={quantity}
-              onChange={(e) => setQuantity(e.target.value)}
-              required
-            />
-          </label>
-          <div className="inventory-form-actions">
-            <Button type="button" variant="outline" onClick={resetModal}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={saving}>
-              {saving ? "Saving…" : "Add stock"}
-            </Button>
-          </div>
-        </form>
-      </Modal>
-
-      <Modal
-        open={modal === "adjust"}
-        title="Adjust physical stock"
-        description="Use this when the physical count differs from the recorded count. A reason is required."
-        onClose={resetModal}
-      >
-        <form className="inventory-form" onSubmit={saveAdjustment}>
-          <label>
-            Inventory item
-            <Select
-              value={selectedItem}
-              onChange={(e) => setSelectedItem(e.target.value)}
-              required
-            >
-              <option value="">Select inventory item</option>
-              {items.map((i) => (
-                <option key={i.id} value={i.id}>
-                  {itemLabel(i)} · Ready: {i.available_quantity}
-                </option>
-              ))}
-            </Select>
-          </label>
-          <label>
-            Adjustment quantity
-            <Input
-              type="number"
-              step="1"
-              value={delta}
-              onChange={(e) => setDelta(e.target.value)}
-              placeholder="e.g. 5 or -2"
-              required
-            />
-          </label>
-          <label>
-            Reason
-            <Input
-              value={remarks}
-              onChange={(e) => setRemarks(e.target.value)}
-              required
-              placeholder="Physical count correction"
-            />
-          </label>
-          <div className="inventory-form-actions">
-            <Button type="button" variant="outline" onClick={resetModal}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={saving}>
-              {saving ? "Saving…" : "Save adjustment"}
-            </Button>
-          </div>
-        </form>
-      </Modal>
-
-      <Modal
-        open={modal === "condition"}
-        title="Update item condition"
-        description="Record post-graduation inspection results or return repaired items to ready-to-use stock."
-        onClose={resetModal}
-      >
-        <form className="inventory-form" onSubmit={saveCondition}>
-          <label>
-            Inventory item
-            <Select
-              value={selectedItem}
-              onChange={(e) => setSelectedItem(e.target.value)}
-              required
-            >
-              <option value="">Select inventory item</option>
-              {items.map((i) => (
-                <option key={i.id} value={i.id}>
-                  {itemLabel(i)}
-                </option>
-              ))}
-            </Select>
-          </label>
-          <label>
-            Current condition
-            <Select
-              value={fromCondition}
-              onChange={(e) => {
-                const v = e.target.value as Condition;
-                setFromCondition(v);
-                setToCondition(v === "good" ? "needs_repair" : v === "damaged" ? "needs_repair" : "good");
-              }}
-            >
-              <option value="good">
-                Ready to use ({selected?.available_quantity ?? 0})
-              </option>
-              <option value="needs_repair">
-                Needs repair ({selected?.needs_repair_quantity ?? 0})
-              </option>
-              <option value="damaged">
-                Damaged ({selected?.damaged_quantity ?? 0})
-              </option>
-            </Select>
-          </label>
-          <label>
-            New condition
-            <Select
-              value={toCondition}
-              onChange={(e) => setToCondition(e.target.value as Condition)}
-            >
-              {fromCondition === "good" ? (
-                <><option value="needs_repair">Needs repair</option><option value="damaged">Damaged</option></>
-              ) : fromCondition === "needs_repair" ? (
-                <option value="good">Ready to use (repaired)</option>
-              ) : (
-                <><option value="needs_repair">Needs repair</option><option value="good">Ready to use</option></>
-              )}
-            </Select>
-          </label>
-          <label>
-            Quantity
-            <Input
-              type="number"
-              min="1"
-              max={sourceQuantity}
-              step="1"
-              value={quantity}
-              onChange={(e) => setQuantity(e.target.value)}
-              required
-            />
-          </label>
-          <small className="muted">
-            Quantity in selected current condition: {sourceQuantity}
-          </small>
-          <label>
-            Remarks
-            <Input
-              value={remarks}
-              onChange={(e) => setRemarks(e.target.value)}
-              placeholder="Inspection result / repair completed"
-            />
-          </label>
-          <div className="inventory-form-actions">
-            <Button type="button" variant="outline" onClick={resetModal}>
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              disabled={
-                saving ||
-                !selectedItem ||
-                Number(quantity) > sourceQuantity ||
-                fromCondition === toCondition
-              }
-            >
-              {saving ? "Saving…" : "Save condition"}
-            </Button>
-          </div>
-        </form>
-      </Modal>
-
-      <ConfirmDialog
-        open={pendingConfirmation !== null}
-        title={pendingConfirmation === "adjust" ? "Confirm stock adjustment" : "Confirm condition update"}
-        message={pendingConfirmation === "adjust"
-          ? `You are about to change ${selected ? itemLabel(selected) : "the selected item"} by ${Number(delta) > 0 ? "+" : ""}${delta} units.`
-          : `You are about to move ${quantity || "0"} ${selected ? itemLabel(selected) : "selected item"} units from ${fromCondition.replaceAll("_", " ")} to ${toCondition.replaceAll("_", " ")}.`}
-        impactSummary={pendingConfirmation === "adjust"
-          ? `Reason: ${remarks.trim() || "Not provided"}. This changes the recorded physical stock balance.`
-          : "This changes the quantity assigned to each condition category and affects ready-to-use stock."}
-        confirmLabel={pendingConfirmation === "adjust" ? "Confirm adjustment" : "Confirm condition update"}
-        loading={saving}
-        onConfirm={() => void confirmInventoryChange()}
-        onCancel={() => setPendingConfirmation(null)}
+      <InventoryDialogs
+        modal={modal}
+        pendingConfirmation={pendingConfirmation}
+        items={items}
+        itemType={itemType}
+        setItemType={setItemType}
+        gownColor={gownColor}
+        setGownColor={setGownColor}
+        gownSize={gownSize}
+        setGownSize={setGownSize}
+        classification={classification}
+        setClassification={setClassification}
+        quantity={quantity}
+        setQuantity={setQuantity}
+        selectedItem={selectedItem}
+        setSelectedItem={setSelectedItem}
+        delta={delta}
+        setDelta={setDelta}
+        remarks={remarks}
+        setRemarks={setRemarks}
+        fromCondition={fromCondition}
+        setFromCondition={setFromCondition}
+        toCondition={toCondition}
+        setToCondition={setToCondition}
+        selected={selected}
+        sourceQuantity={sourceQuantity}
+        saving={saving}
+        resetModal={resetModal}
+        saveStock={saveStock}
+        saveAdjustment={saveAdjustment}
+        saveCondition={saveCondition}
+        confirmInventoryChange={confirmInventoryChange}
+        setPendingConfirmation={setPendingConfirmation}
       />
     </div>
   );
