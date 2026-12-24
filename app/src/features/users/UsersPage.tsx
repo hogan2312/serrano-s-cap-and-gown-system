@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSupabaseQuery } from "../../hooks/useSupabaseQuery";
-import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { getUsers, getManagedUserEmail, updateUserRole, updateUserProfile, createUserAccount, setUserActiveStatus, changeManagedUserPassword } from "../../lib/userManagement";
 import { supabase } from "../../lib/supabase";
@@ -10,20 +9,12 @@ import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Input";
 import { Select } from "../../components/ui/Select";
 import { StatusBadge } from "../../components/ui/StatusBadge";
-import { Modal } from "../../components/ui/Modal";
-import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { DataTable } from "../../components/ui/DataTable";
 import { useNotifications } from "../../components/ui/ToastProvider";
-import UserForm from "./UserForm";
-import UserPermissions from "./UserPermissions";
-import ChangeUserPasswordForm from "./ChangeUserPasswordForm";
 import { queryKeys } from "../../lib/query/queryKeys";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
-
-type PendingAction =
-  | { type: "status"; user: UserProfile }
-  | { type: "role"; user: UserProfile; role: AppRole }
-  | null;
+import { UserManageMenu } from "./components/UserManageMenu";
+import { UserManagementDialogs, type PendingUserAction } from "./components/UserManagementDialogs";
 
 export default function UsersPage() {
   const navigate = useNavigate();
@@ -35,7 +26,7 @@ export default function UsersPage() {
   const debouncedSearch = useDebouncedValue(search);
   const [showForm, setShowForm] = useState(false);
   const [processingUser, setProcessingUser] = useState<string | null>(null);
-  const [pendingAction, setPendingAction] = useState<PendingAction>(null);
+  const [pendingAction, setPendingAction] = useState<PendingUserAction>(null);
   const [editUser, setEditUser] = useState<UserProfile | null>(null);
   const [editEmail, setEditEmail] = useState("");
   const [editEmailLoading, setEditEmailLoading] = useState(false);
@@ -225,100 +216,28 @@ export default function UsersPage() {
         <Button variant="outline" onClick={() => navigate("/role-permissions")}>Manage role permissions <span aria-hidden="true">→</span></Button>
       </section>
 
-      <Modal open={Boolean(editUser)} title={`Edit User — ${editUser?.display_name ?? ""}`}
-        description="Update the user's name, username, and sign-in email address."
-        onClose={() => { setEditUser(null); setEditEmail(""); }} size="md">
-        {editUser ? (
-          <form className="user-form" onSubmit={(event) => void handleEditUser(event)}>
-            <div className="user-form__grid">
-              <label className="form-field"><span>Full Name</span><Input name="display_name" defaultValue={editUser.display_name} required /></label>
-              <label className="form-field"><span>Username</span><Input name="username" defaultValue={editUser.username} required /></label>
-              <label className="form-field"><span>Email Address</span><Input name="email" type="email" value={editEmail} onChange={(event) => setEditEmail(event.target.value)} placeholder={editEmailLoading ? "Loading email..." : "Enter email address"} autoComplete="email" disabled={editEmailLoading} required /></label>
-            </div>
-            <div className="ui-modal__actions">
-              <Button type="button" variant="outline" onClick={() => { setEditUser(null); setEditEmail(""); }}>Cancel</Button>
-              <Button type="submit" disabled={processingUser === editUser.id || editEmailLoading}>{processingUser === editUser.id ? "Saving..." : "Save Changes"}</Button>
-            </div>
-          </form>
-        ) : null}
-      </Modal>
-
-      <Modal open={showForm} title="Create User Account" description="Create a new account and assign its initial role." onClose={() => setShowForm(false)} size="lg" showCloseButton={false} closeOnEscape={false}>
-        <UserForm onSubmit={handleCreateUser} onCancel={() => setShowForm(false)} />
-      </Modal>
-
-      <Modal
-        open={Boolean(permissionsUser)}
-        title={`Permissions — ${permissionsUser?.display_name ?? "User"}`}
-        description="Choose whether this user inherits each permission from their role, is explicitly allowed, or is explicitly denied."
-        onClose={() => setPermissionsUser(null)}
-        size="lg"
-      >
-        {permissionsUser ? <UserPermissions userId={permissionsUser.id} /> : null}
-      </Modal>
-
-      <Modal
-        open={Boolean(passwordUser)}
-        title={`Change Password — ${passwordUser?.display_name ?? "User"}`}
-        description="This immediately replaces the user's current password. This action is recorded in Activity Logs."
-        onClose={() => setPasswordUser(null)}
-        size="md"
-      >
-        {passwordUser ? <ChangeUserPasswordForm displayName={passwordUser.display_name} onSubmit={handleChangePassword} onCancel={() => setPasswordUser(null)} /> : null}
-      </Modal>
-
-      <ConfirmDialog
-        open={Boolean(pendingAction)}
-        title={pendingIsStatus ? `${pendingAction?.type === "status" && pendingAction.user.is_active ? "Deactivate" : "Activate"} user account?` : "Confirm role change?"}
-        message={pendingAction ? pendingAction.type === "status"
-          ? `Are you sure you want to ${pendingAction.user.is_active ? "deactivate" : "activate"} ${pendingAction.user.display_name}'s account?`
-          : `Change ${pendingAction.user.display_name}'s role from ${ROLE_LABELS[pendingAction.user.role ?? "staff"]} to ${ROLE_LABELS[pendingAction.role]}?` : "Confirm this action."}
-        confirmLabel={pendingIsStatus ? (pendingAction?.type === "status" && pendingAction.user.is_active ? "Deactivate Account" : "Activate Account") : "Save Role Change"}
-        variant={pendingIsStatus && pendingAction?.type === "status" && pendingAction.user.is_active ? "danger" : "primary"}
-        loading={Boolean(pendingAction && processingUser === pendingAction.user.id)}
-        onConfirm={() => void confirmPendingAction()}
-        onCancel={() => setPendingAction(null)}
+      <UserManagementDialogs
+        editUser={editUser}
+        editEmail={editEmail}
+        editEmailLoading={editEmailLoading}
+        showForm={showForm}
+        permissionsUser={permissionsUser}
+        passwordUser={passwordUser}
+        pendingAction={pendingAction}
+        pendingIsStatus={pendingIsStatus}
+        processingUser={processingUser}
+        onCloseEdit={() => { setEditUser(null); setEditEmail(""); }}
+        onEditEmailChange={setEditEmail}
+        onEditSubmit={(event) => void handleEditUser(event)}
+        onCloseCreate={() => setShowForm(false)}
+        onCreateUser={(data) => handleCreateUser(data)}
+        onClosePermissions={() => setPermissionsUser(null)}
+        onClosePassword={() => setPasswordUser(null)}
+        onChangePassword={handleChangePassword}
+        onConfirmPending={() => void confirmPendingAction()}
+        onCancelPending={() => setPendingAction(null)}
       />
     </div>
   );
 }
 
-
-function UserManageMenu({ label, onEdit, onPermissions, onPassword, editDisabled, permissionsDisabled, passwordDisabled }: {
-  label: string; onEdit: () => void; onPermissions: () => void; onPassword: () => void;
-  editDisabled: boolean; permissionsDisabled: boolean; passwordDisabled: boolean;
-}) {
-  const [open, setOpen] = useState(false);
-  const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const close = (event: MouseEvent) => {
-      const target = event.target as HTMLElement;
-      if (!target.closest(".user-actions-portal") && !target.closest(".user-actions-trigger")) setOpen(false);
-    };
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
-    document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", onKey);
-    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", onKey); };
-  }, [open]);
-  function toggle() {
-    const button = triggerRef.current;
-    if (open) { setOpen(false); return; }
-    if (button) {
-      const rect = button.getBoundingClientRect();
-      const width = 190;
-      setPosition({ top: Math.min(rect.bottom + 6, window.innerHeight - 160), left: Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8)) });
-    }
-    setOpen(true);
-  }
-  const choose = (action: () => void) => { setOpen(false); action(); };
-  return <>
-    <button ref={triggerRef} type="button" className="user-actions-trigger" aria-label={label} aria-expanded={open} onClick={toggle}>Manage <span aria-hidden="true">⌄</span></button>
-    {open && position ? createPortal(<div className="user-actions-portal" role="menu" style={{ position: "fixed", top: position.top, left: position.left }}>
-      <button role="menuitem" type="button" disabled={editDisabled} onClick={() => choose(onEdit)}>Edit profile</button>
-      <button role="menuitem" type="button" disabled={permissionsDisabled} onClick={() => choose(onPermissions)}>User permissions</button>
-      <button role="menuitem" type="button" disabled={passwordDisabled} onClick={() => choose(onPassword)}>Change password</button>
-    </div>, document.body) : null}
-  </>;
-}

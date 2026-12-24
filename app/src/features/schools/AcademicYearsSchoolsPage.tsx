@@ -7,7 +7,6 @@ import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { DataTable, type DataTableColumn } from "../../components/ui/DataTable";
 import { FormField } from "../../components/ui/FormField";
 import { Input } from "../../components/ui/Input";
-import { Modal } from "../../components/ui/Modal";
 import { Select } from "../../components/ui/Select";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { Toast } from "../../components/ui/Toast";
@@ -27,6 +26,9 @@ import { emptySchoolForm, errorMessage } from "./schools.utils";
 import { createSchoolTableColumns } from "./schoolTableColumns";
 import { SchoolFormModal } from "./components/SchoolFormModal";
 import { SchoolWorkspace } from "./components/SchoolWorkspace";
+import { AcademicYearDialog } from "./components/AcademicYearDialog";
+import { SchoolProfileDialog } from "./components/SchoolProfileDialog";
+import { SchoolInfoDialog } from "./components/SchoolInfoDialog";
 
 export default function AcademicYearsSchoolsPage() {
   const location = useLocation();
@@ -1284,205 +1286,29 @@ export default function AcademicYearsSchoolsPage() {
               </section>
             )}
 
-            <Modal
-              open={Boolean(profileSchool)}
-              title={profileSchool?.school.name ?? "School profile"}
-              description={
-                profileSchool
-                  ? `${selectedYear?.name ?? "Academic year"} · ${profileSchool.graduation_level === "GRADE_6" ? "Grade 6 · Elementary" : profileSchool.graduation_level === "GRADE_12" ? "Grade 12 · SHS" : "Kinder"}`
-                  : undefined
-              }
+            <SchoolProfileDialog
+              school={profileSchool}
+              selectedYearName={selectedYear?.name}
+              profileTab={profileTab}
+              onProfileTabChange={setProfileTab}
+              sections={profileSections}
+              loading={profileLoading}
+              canManage={canManage}
+              busy={busy}
+              onManageSections={(school) => void openSections(school)}
               onClose={() => setProfileSchool(null)}
-              size="lg"
-            >
-              {profileSchool && (
-                <div className="scag-school-profile">
-                  <nav
-                    className="scag-school-profile__tabs"
-                    aria-label="School profile sections"
-                  >
-                    {(["overview", "sections"] as const).map((item) => (
-                      <button
-                        key={item}
-                        type="button"
-                        className={profileTab === item ? "is-active" : ""}
-                        onClick={() => setProfileTab(item)}
-                      >
-                        {item[0].toUpperCase() + item.slice(1)}
-                      </button>
-                    ))}
-                  </nav>
-                  {profileLoading ? (
-                    <div className="scag-mobile-school-empty" role="status">
-                      Loading school information…
-                    </div>
-                  ) : (
-                    <>
-                      {profileTab === "overview" && (
-                        <div className="scag-school-profile__overview">
-                          <div>
-                            <span>Address</span>
-                            <strong>
-                              {profileSchool.school.address || "Not provided"}
-                            </strong>
-                          </div>
-                          <div>
-                            <span>Contact person</span>
-                            <strong>
-                              {profileSchool.school.contact_person ||
-                                "Not provided"}
-                            </strong>
-                          </div>
-                          <div>
-                            <span>Contact number</span>
-                            <strong>
-                              {profileSchool.school.contact_number ||
-                                "Not provided"}
-                            </strong>
-                          </div>
-                          <div>
-                            <span>Gown classification</span>
-                            <strong>
-                              {profileSchool.gown_classification} ·{" "}
-                              {profileSchool.gown_color}
-                            </strong>
-                          </div>
-                          <div>
-                            <span>Rental price per student</span>
-                            <strong>
-                              {profileSchool.rental_price == null
-                                ? "Not set"
-                                : `₱${Number(profileSchool.rental_price).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-                            </strong>
-                          </div>
-                          <div>
-                            <span>Sections</span>
-                            <strong>
-                              {
-                                profileSections.filter(
-                                  (section) => !section.archived_at,
-                                ).length
-                              }
-                            </strong>
-                          </div>
-                        </div>
-                      )}
-                      {profileTab === "sections" && (
-                        <div className="scag-school-profile__list">
-                          <div className="scag-school-profile__list-heading">
-                            <strong>Sections</strong>
-                            <Button
-                              disabled={
-                                !canManage ||
-                                busy ||
-                                Boolean(
-                                  profileSchool.archived_at ||
-                                  profileSchool.school.archived_at,
-                                )
-                              }
-                              onClick={() => void openSections(profileSchool)}
-                            >
-                              Manage sections
-                            </Button>
-                          </div>
-                          {profileSections.filter(
-                            (section) => !section.archived_at,
-                          ).length ? (
-                            profileSections
-                              .filter((section) => !section.archived_at)
-                              .map((section) => (
-                                <div
-                                  className="scag-school-profile__row"
-                                  key={section.id}
-                                >
-                                  <strong>{section.name}</strong>
-                                  <span>
-                                    Student roster, labels, and OCR are managed
-                                    inside this section in the Students
-                                    workspace.
-                                  </span>
-                                </div>
-                              ))
-                          ) : (
-                            <p className="scag-mobile-school-empty">
-                              No active sections have been added.
-                            </p>
-                          )}
-                        </div>
-                      )}
-                    </>
-                  )}
-                </div>
-              )}
-            </Modal>
-
-            <Modal
+            />
+            <AcademicYearDialog
               open={yearModalOpen}
-              title="Add academic year"
-              description="Choose the starting year. SCAG will automatically generate the following year."
+              yearValue={yearValue}
+              onYearValueChange={setYearValue}
+              copyFromYearId={copyFromYearId}
+              onCopyFromYearChange={setCopyFromYearId}
+              activeYears={activeYears}
+              busy={busy}
               onClose={() => setYearModalOpen(false)}
-            >
-              <form
-                className="schools-form"
-                onSubmit={(event) => void submitYear(event)}
-              >
-                <FormField
-                  label="Starting year"
-                  htmlFor="academic-year-number"
-                  hint="Enter the first year only, e.g. 2026."
-                >
-                  <Input
-                    id="academic-year-number"
-                    type="number"
-                    min="2000"
-                    max="2199"
-                    step="1"
-                    value={yearValue}
-                    onChange={(event) => setYearValue(event.target.value)}
-                    required
-                  />
-                </FormField>
-                <div className="schools-year-preview">
-                  <span className="eyebrow">ACADEMIC YEAR PREVIEW</span>
-                  <strong>
-                    {/^\d{4}$/.test(yearValue)
-                      ? `${yearValue}-${Number(yearValue) + 1}`
-                      : "Enter a valid starting year"}
-                  </strong>
-                  <small>This exact format will be saved automatically.</small>
-                </div>
-                <FormField
-                  label="Copy school setup from"
-                  htmlFor="copy-from-year"
-                  hint="Copies school assignments, gown classifications, and sections. Existing school records are reused."
-                >
-                  <Select
-                    id="copy-from-year"
-                    value={copyFromYearId}
-                    onChange={(event) => setCopyFromYearId(event.target.value)}
-                  >
-                    <option value="">Start with an empty year</option>
-                    {activeYears.map((year) => (
-                      <option key={year.id} value={year.id}>
-                        {year.name}
-                      </option>
-                    ))}
-                  </Select>
-                </FormField>
-                <div className="ui-modal__actions">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setYearModalOpen(false)}
-                  >
-                    Cancel
-                  </Button>
-                  <Button type="submit" disabled={busy}>
-                    {busy ? "Creating..." : "Create Year"}
-                  </Button>
-                </div>
-              </form>
-            </Modal>
+              onSubmit={submitYear}
+            />
           </>
         );
       })()}
@@ -1516,86 +1342,20 @@ export default function AcademicYearsSchoolsPage() {
         onSubmit={saveSchool}
         onNotify={notify}
       />
-      <Modal
-        open={Boolean(schoolInfoSchool)}
-        title="School Information"
-        description={schoolInfoSchool?.school.name ?? ""}
+      <SchoolInfoDialog
+        school={schoolInfoSchool}
+        canManage={canManage}
+        busy={busy}
         onClose={() => setSchoolInfoSchool(null)}
-        size="md"
-      >
-        {schoolInfoSchool && (
-          <div className="scag-school-info-modal">
-            <div className="scag-school-info-modal__grid">
-              <div>
-                <span>Contact person</span>
-                <strong>
-                  {schoolInfoSchool.school.contact_person || "Not provided"}
-                </strong>
-              </div>
-              <div>
-                <span>Contact number</span>
-                <strong>
-                  {schoolInfoSchool.school.contact_number || "Not provided"}
-                </strong>
-              </div>
-              <div>
-                <span>Gown</span>
-                <strong>
-                  {schoolInfoSchool.gown_classification} ·{" "}
-                  {schoolInfoSchool.gown_color}
-                </strong>
-              </div>
-              <div>
-                <span>Rental price</span>
-                <strong>
-                  {schoolInfoSchool.rental_price == null
-                    ? "Not set"
-                    : `₱${Number(schoolInfoSchool.rental_price).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-                </strong>
-              </div>
-            </div>
-            <div className="scag-school-info-modal__actions">
-              <Button
-                variant="outline"
-                disabled={
-                  !canManage ||
-                  busy ||
-                  Boolean(
-                    schoolInfoSchool.archived_at ||
-                    schoolInfoSchool.school.archived_at,
-                  )
-                }
-                onClick={() => {
-                  const row = schoolInfoSchool;
-                  if (!row) return;
-
-                  setSchoolInfoSchool(null);
-
-                  window.setTimeout(() => {
-                    openEditSchool(row);
-                  }, 230);
-                }}
-              >
-                Edit School
-              </Button>
-              <Button
-                variant={
-                  schoolInfoSchool.school.archived_at ? "outline" : "danger"
-                }
-                disabled={!canManage || busy}
-                onClick={() => {
-                  const row = schoolInfoSchool;
-                  setSchoolInfoSchool(null);
-                  if (row)
-                    void archiveSchool(row, Boolean(row.school.archived_at));
-                }}
-              >
-                {schoolInfoSchool.school.archived_at ? "Restore" : "Archive"}
-              </Button>
-            </div>
-          </div>
-        )}
-      </Modal>
+        onEdit={(row) => {
+          setSchoolInfoSchool(null);
+          window.setTimeout(() => openEditSchool(row), 230);
+        }}
+        onArchive={(row) => {
+          setSchoolInfoSchool(null);
+          void archiveSchool(row, Boolean(row.school.archived_at));
+        }}
+      />
     </div>
   );
 }

@@ -1,13 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
 import { Button } from "../../components/ui/Button";
 import { PageSkeleton } from "../../components/ui/AsyncState";
-import { db, useRows, useCurrentUser, loadSchoolYearOptions, PageHead, Field, TextInput, SelectInput, Table, Notice, type Row } from "./OperationsShared";
-
-const pad = (n: number) => String(n).padStart(2, "0");
-const dateKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const startOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
-const displayDate = (value: string) => new Date(`${value}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+import { db, useRows, useCurrentUser, loadSchoolYearOptions, PageHead, SelectInput, Table, Notice, type Row } from "./OperationsShared";
+import { CalendarDialogs } from "./calendar/CalendarDialogs";
+import { dateKey, startOfMonth, displayDate, buildMonthDays } from "./calendar/calendar.utils";
 
 export function CalendarPage() {
   const userId = useCurrentUser();
@@ -62,11 +58,7 @@ export function CalendarPage() {
     .sort((a, b) => String(a.event_date).localeCompare(String(b.event_date)) || String(a.title).localeCompare(String(b.title))),
     [visibleEvents, todayKey, weekEndKey]);
   const monthLabel = month.toLocaleDateString(undefined, { month: "long", year: "numeric" });
-  const days = useMemo(() => {
-    const first = startOfMonth(month); const offset = (first.getDay() + 6) % 7;
-    const from = new Date(first.getFullYear(), first.getMonth(), 1 - offset);
-    return Array.from({ length: 42 }, (_, i) => new Date(from.getFullYear(), from.getMonth(), from.getDate() + i));
-  }, [month]);
+  const days = useMemo(() => buildMonthDays(month), [month]);
   const schoolFor = (id: string) => years.find((y) => String(y.id) === String(id))?.schools?.name || "School";
   const typeFor = (id: string) => types.rows.find((t) => String(t.id) === String(id))?.name || "Event";
   const openDay = (date: Date) => { setSelectedDate(dateKey(date)); setModal("day"); setError(""); };
@@ -141,29 +133,30 @@ export function CalendarPage() {
 
     {tab === "types" && <><div className="calendar-type-toolbar"><h3>Manage event types</h3><Button onClick={() => { setEditingTypeId(null); setF({ name: "" }); setModal("type"); }}>＋ Add event type</Button></div><Table headers={["Event type", "Action"]}>{types.rows.map((t) => <tr key={t.id}><td>{t.name}</td><td><Button className="calendar-small-action" variant="outline" onClick={() => { setEditingTypeId(String(t.id)); setF({ name: t.name }); setError(""); setModal("type"); }}>Edit</Button></td></tr>)}</Table></>}
 
-    {modal && createPortal(<div className="scag-calendar-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) setModal(modal === "event" ? "day" : ""); }}>
-      {modal === "week" && <section className="scag-calendar-dialog" role="dialog" aria-modal="true" aria-labelledby="calendar-week-title">
-        <header className="scag-calendar-dialog-head"><div><span className="calendar-form-kicker">UPCOMING SCHEDULE</span><h2 id="calendar-week-title">Incoming events</h2><p>{displayDate(todayKey)} – {displayDate(weekEndKey)} · {incomingWeek.length} {incomingWeek.length === 1 ? "event" : "events"}</p></div><button type="button" className="scag-calendar-close" aria-label="Close" onClick={() => setModal("")}>×</button></header>
-        <div className="scag-calendar-event-list">{incomingWeek.length ? incomingWeek.map((ev) => <button type="button" className="calendar-week-event-row" key={ev.id} onClick={() => openDay(new Date(`${ev.event_date}T12:00:00`))}><span className="calendar-week-event-date">{new Date(`${ev.event_date}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric", weekday: "short" })}</span><span className="calendar-week-event-copy"><strong>{ev.title}</strong><small>{schoolFor(ev.school_academic_year_id)} · {typeFor(ev.event_type_id)}</small></span><span className="calendar-week-event-arrow">›</span></button>) : <div className="scag-calendar-empty">No incoming events in the next 7 days.</div>}</div>
-        <footer className="scag-calendar-dialog-actions"><Button variant="outline" onClick={() => setModal("")}>Close</Button></footer>
-      </section>}
-      {modal === "day" && <section className="scag-calendar-dialog" role="dialog" aria-modal="true" aria-labelledby="calendar-day-title">
-        <header className="scag-calendar-dialog-head"><div><span className="calendar-form-kicker">DAILY SCHEDULE</span><h2 id="calendar-day-title">{displayDate(selectedDate)}</h2><p>{selectedEvents.length} {selectedEvents.length === 1 ? "event" : "events"} scheduled</p></div><button type="button" className="scag-calendar-close" aria-label="Close" onClick={() => setModal("")}>×</button></header>
-        <div className="scag-calendar-event-list">{selectedEvents.length ? selectedEvents.map((ev) => <article className="scag-calendar-event-item" key={ev.id}><strong>{ev.title}</strong><span>{schoolFor(ev.school_academic_year_id)} · {typeFor(ev.event_type_id)}</span>{ev.remarks && <p>{ev.remarks}</p>}<div className="scag-calendar-event-actions"><Button type="button" variant="outline" onClick={() => openEditEvent(ev)}>Edit event</Button></div></article>) : <div className="scag-calendar-empty">No events scheduled for this date.</div>}</div>
-        <footer className="scag-calendar-dialog-actions"><Button variant="outline" onClick={() => setModal("")}>Close</Button><Button onClick={openEvent}>＋ Add event</Button></footer>
-      </section>}
-      {modal === "event" && <form className="scag-calendar-dialog" role="dialog" aria-modal="true" aria-labelledby="calendar-event-title" onSubmit={(e) => { e.preventDefault(); void save(); }}>
-        <header className="scag-calendar-dialog-head"><div><span className="calendar-form-kicker">{editingEventId ? "UPDATE SCHOOL EVENT" : "NEW SCHOOL EVENT"}</span><h2 id="calendar-event-title">{editingEventId ? "Edit event" : "Add event"}</h2><p>{displayDate(f.event_date || selectedDate)}</p></div><button type="button" className="scag-calendar-close" aria-label="Close" onClick={() => setModal("day")}>×</button></header>
-        <div className="scag-calendar-fields"><Field label="Date"><TextInput type="date" required value={f.event_date || selectedDate} onChange={(e) => set("event_date", e.target.value)} /></Field>
-          <Field label="Registered school (current academic year)"><SelectInput required value={f.school_academic_year_id || ""} onChange={(e) => set("school_academic_year_id", e.target.value)}><option value="">Select registered school</option>{currentYearSchools.map((y) => <option key={y.id} value={y.id}>{y.schools?.name}</option>)}</SelectInput></Field>
-          <Field label="Event type"><SelectInput required value={f.event_type_id || ""} onChange={(e) => set("event_type_id", e.target.value)}><option value="">Select event type</option>{types.rows.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</SelectInput></Field>
-          <div className="scag-calendar-title-preview"><span>Event title preview</span><strong>{f.school_academic_year_id && f.event_type_id ? generatedTitle : "Select a school and event type"}</strong></div>
-          <Field label="Remarks (optional)"><TextInput value={f.remarks || ""} onChange={(e) => set("remarks", e.target.value)} placeholder="Add useful notes" /></Field>
-          {error && <Notice>{error}</Notice>}
-        </div>
-        <footer className="scag-calendar-dialog-actions"><Button type="button" variant="outline" onClick={() => setModal("day")}>Back</Button><Button type="submit" disabled={busy}>{busy ? "Saving…" : editingEventId ? "Update event" : "Save event"}</Button></footer>
-      </form>}
-      {modal === "type" && <form className="scag-calendar-dialog" role="dialog" aria-modal="true" aria-labelledby="calendar-type-title" onSubmit={(e) => { e.preventDefault(); void save(); }}><header className="scag-calendar-dialog-head"><div><span className="calendar-form-kicker">CALENDAR SETTINGS</span><h2 id="calendar-type-title">{editingTypeId ? "Edit event type" : "Add event type"}</h2></div><button type="button" className="scag-calendar-close" aria-label="Close" onClick={() => { setModal(""); setEditingTypeId(null); }}>×</button></header><Field label="Event type name"><TextInput required autoFocus value={f.name || ""} onChange={(e) => set("name", e.target.value)} /></Field>{error && <Notice>{error}</Notice>}<footer className="scag-calendar-dialog-actions"><Button type="button" variant="outline" onClick={() => { setModal(""); setEditingTypeId(null); }}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? "Saving…" : editingTypeId ? "Update type" : "Save type"}</Button></footer></form>}
-    </div>, document.body)}
+    <CalendarDialogs
+      modal={modal}
+      busy={busy}
+      onModalChange={setModal}
+      incomingWeek={incomingWeek}
+      todayKey={todayKey}
+      weekEndKey={weekEndKey}
+      selectedDate={selectedDate}
+      selectedEvents={selectedEvents}
+      schoolFor={schoolFor}
+      typeFor={typeFor}
+      onOpenDay={openDay}
+      onOpenEvent={openEvent}
+      onOpenEditEvent={openEditEvent}
+      editingEventId={editingEventId}
+      editingTypeId={editingTypeId}
+      form={f}
+      onFieldChange={set}
+      generatedTitle={generatedTitle}
+      currentYearSchools={currentYearSchools}
+      eventTypes={types.rows}
+      error={error}
+      onSave={() => void save()}
+      onCloseType={() => { setModal(""); setEditingTypeId(null); }}
+    />
   </section>;
 }

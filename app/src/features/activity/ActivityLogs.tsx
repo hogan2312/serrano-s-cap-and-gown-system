@@ -8,92 +8,10 @@ import { Select } from "../../components/ui/Select";
 import type { ActivityLog } from "../../types/permissions";
 import { queryKeys } from "../../lib/query/queryKeys";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
+import { ActivityChangeDetails } from "./components/ActivityChangeDetails";
+import { activitySummary, readable, shortReference } from "./activity.utils";
 
 type ActorProfile = { id: string; display_name: string | null; username: string | null };
-
-function readable(value: string) {
-  return value.replaceAll("_", " ").replace(/\s+/g, " ").trim().replace(/\b\w/g, (letter) => letter.toUpperCase());
-}
-
-function shortReference(value: string | null) {
-  if (!value) return "—";
-  return `#${value.replaceAll("-", "").slice(0, 8).toUpperCase()}`;
-}
-
-const HIDDEN_AUDIT_KEYS = /password|token|secret|credential|hash|salt|otp|private.?key/i;
-
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-function displayValue(value: unknown, actorNames: Record<string, string> = {}): string {
-  if (value === null || value === undefined || value === "") return "Empty";
-  if (typeof value === "boolean") return value ? "Yes" : "No";
-  if (typeof value === "string") {
-    if (UUID_PATTERN.test(value)) return actorNames[value] || `Linked record #${value.replaceAll("-", "").slice(0, 8).toUpperCase()}`;
-    // Render audit timestamps in a compact, human-readable local format.
-    if (/^(?:\\d{4}-\\d{2}-\\d{2})T/.test(value)) {
-      const date = new Date(value);
-      if (!Number.isNaN(date.getTime())) return date.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
-    }
-    return value;
-  }
-  if (typeof value === "object") {
-    try { return JSON.stringify(value); } catch { return "Updated value"; }
-  }
-  return String(value);
-}
-
-function fieldLabel(key: string) {
-  return readable(key);
-}
-
-function getChanges(log: ActivityLog, actorNames: Record<string, string> = {}) {
-  const before = log.before_data ?? {};
-  const after = log.after_data ?? {};
-  const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])]
-    .filter((key) => !HIDDEN_AUDIT_KEYS.test(key))
-    .sort();
-
-  if (log.action === "insert") {
-    return keys.filter((key) => key in after).map((key) => ({ key, label: fieldLabel(key), from: "Not set", to: displayValue(after[key], actorNames), kind: "added" as const }));
-  }
-  if (log.action === "delete") {
-    return keys.filter((key) => key in before).map((key) => ({ key, label: fieldLabel(key), from: displayValue(before[key], actorNames), to: "Removed", kind: "removed" as const }));
-  }
-  return keys.filter((key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]))
-    .map((key) => ({ key, label: fieldLabel(key), from: displayValue(before[key]), to: displayValue(after[key], actorNames), kind: "changed" as const }));
-}
-
-function activitySummary(log: ActivityLog, actorNames: Record<string, string> = {}) {
-  const changes = getChanges(log, actorNames);
-  if (changes.length) return changes.slice(0, 2).map((change) => `${change.label}: ${change.from} → ${change.to}`).join(" · ");
-  if (log.action === "insert") return "New record created";
-  if (log.action === "delete") return "Record deleted";
-  if (log.action === "archive") return "Record archived";
-  if (log.action === "restore") return "Record restored";
-  return "Action recorded; no field-level details were stored.";
-}
-
-function ChangeDetails({ log, actorNames }: { log: ActivityLog; actorNames: Record<string, string> }) {
-  const changes = getChanges(log, actorNames);
-  const hasSnapshot = Boolean(log.before_data || log.after_data);
-  if (!hasSnapshot || changes.length === 0) {
-    return <p className="activity-no-diff">{activitySummary(log, actorNames)}</p>;
-  }
-  return (
-    <details className="activity-change-details">
-      <summary><span>{changes.length} {changes.length === 1 ? "change" : "changes"}</span><span className="activity-details-hint">View exact changes</span></summary>
-      <div className="activity-change-list">
-        {changes.map((change) => (
-          <div className={`activity-change-row activity-change-row--${change.kind}`} key={change.key}>
-            <strong>{change.label}</strong>
-            <div><span className="activity-change-from">{change.from}</span><span className="activity-change-arrow">→</span><span className="activity-change-to">{change.to}</span></div>
-          </div>
-        ))}
-      </div>
-    </details>
-  );
-}
-
 
 export default function ActivityLogsPage() {
   const activityQuery = useQuery({
@@ -223,7 +141,7 @@ export default function ActivityLogsPage() {
                   <td><span className="activity-user">{log.actor_id ? actors[log.actor_id] ?? "User" : "System"}</span></td>
                   <td><span className="activity-action">{readable(log.action)}</span></td>
                   <td><span className="activity-module">{log.entity_type === "school_students" ? "Students" : readable(log.entity_type)}</span></td>
-                  <td><ChangeDetails log={log} actorNames={actors} /></td>
+                  <td><ActivityChangeDetails log={log} actorNames={actors} /></td>
                   <td><span className="activity-reference" title={log.entity_id ?? "No linked record"}>{shortReference(log.entity_id)}</span></td>
                 </tr>
               ))}
@@ -236,7 +154,7 @@ export default function ActivityLogsPage() {
               <div className="activity-mobile-card__top"><span className="activity-action">{readable(log.action)}</span><time dateTime={log.occurred_at}>{new Date(log.occurred_at).toLocaleDateString()} · {new Date(log.occurred_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time></div>
               <strong>{log.actor_id ? actors[log.actor_id] ?? "User" : "System"}</strong>
               <span className="activity-mobile-card__module">{log.entity_type === "school_students" ? "Students" : readable(log.entity_type)}</span>
-              <ChangeDetails log={log} actorNames={actors} />
+              <ActivityChangeDetails log={log} actorNames={actors} />
               {log.entity_id && <small className="activity-reference">Reference {shortReference(log.entity_id)}</small>}
             </article>
           ))}
