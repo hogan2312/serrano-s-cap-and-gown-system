@@ -1,14 +1,16 @@
 // Pure defaults and error formatting for school management.
 import type { SchoolForm } from "./schools.types";
+import { getAppConfig } from "../../lib/appConfig";
 
+// Getters so each new form picks up the current System Settings defaults.
 export const emptySchoolForm: SchoolForm = {
   name: "",
   address: "",
   contact_person: "",
   contact_number: "",
-  gown_classification: "ANY",
-  gown_color: "BLACK",
-  graduation_level: "GRADE_12",
+  get gown_classification() { return getAppConfig().business.default_classification; },
+  get gown_color() { return getAppConfig().business.default_gown_color; },
+  get graduation_level() { return getAppConfig().business.default_graduation_level; },
   rental_price: "",
 };
 

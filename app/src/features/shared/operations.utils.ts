@@ -1,9 +1,10 @@
 import { getSupabaseClient } from "../../lib/supabase";
+import { formatDate, formatMoney } from "../../lib/appConfig";
 
 export type Row = Record<string, any>;
 export const db = () => getSupabaseClient();
-export const money = (n: any) => `₱${Number(n || 0).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-export const dateText = (v: any) => v ? new Date(v).toLocaleDateString() : "—";
+export const money = (n: any) => formatMoney(n);
+export const dateText = (v: any) => formatDate(v);
 export type SchoolYearOption = Row & { legacy_id: string; school_year_id: string; student_count: number };
 
 /**

@@ -1,3 +1,4 @@
+import { getAppConfig } from "../../../lib/appConfig";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
 import { Button } from "../../../components/ui/Button";
 import { FormField } from "../../../components/ui/FormField";
@@ -206,8 +207,9 @@ export function SchoolFormModal({
                 }
                 required
               >
-                <option value="BLACK">Black gown</option>
-                <option value="WHITE">White gown</option>
+                {(["BLACK", "WHITE"] as const)
+                  .filter((color) => color === form.gown_color || getAppConfig().business.gown_colors.includes(color))
+                  .map((color) => <option key={color} value={color}>{color === "BLACK" ? "Black gown" : "White gown"}</option>)}
               </Select>
             </FormField>
             <FormField

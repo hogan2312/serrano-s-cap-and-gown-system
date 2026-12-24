@@ -21,6 +21,12 @@ const RolesPage = lazy(() => import("../features/roles/RolesPage"));
 const ActivityLogsPage = lazy(
   () => import("../features/activity/ActivityLogs"),
 );
+const SystemSettingsPage = lazy(
+  () => import("../features/settings/SystemSettingsPage"),
+);
+const BackupManagementPage = lazy(
+  () => import("../features/backups/BackupManagementPage"),
+);
 const InventoryPage = lazy(() => import("../features/inventory/InventoryPage"));
 const PayrollPage = lazy(() =>
   import("../features/shared/PayrollPage").then((m) => ({
@@ -51,6 +57,7 @@ import { ToastProvider } from "./ui/ToastProvider";
 import { PageSkeleton } from "./ui/AsyncState";
 import { PageNotFound } from "./PageNotFound";
 import { usePermissions } from "../hooks/usePermissions";
+import { useAppSettings } from "../hooks/useAppSettings";
 import { navigation, type Page } from "../types/navigation";
 import type { PermissionCode } from "../types/permissions";
 
@@ -69,6 +76,10 @@ function pageFromPath(pathname: string): Page | null {
     "/user-management": "users",
     "/activity": "activity",
     "/activity-logs": "activity",
+    "/settings": "settings",
+    "/system-settings": "settings",
+    "/backups": "backups",
+    "/backup-management": "backups",
     "/inventory": "inventory",
     "/finance": "finance",
     "/finance/payments": "finance",
@@ -131,6 +142,8 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
   const { hasPermission, loading: permissionsLoading } = usePermissions(
     session.user.id,
   );
+  // Pages format money and dates from these, so load them before rendering.
+  const settingsLoading = useAppSettings().isLoading;
   const canReadFinance = !permissionsLoading && hasPermission("finance.read");
   const isAdmin =
     !permissionsLoading &&
@@ -158,6 +171,8 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
       "salary-advances": "finance.read",
       users: "system.manage_users",
       activity: "audit.read",
+      settings: "system.manage_configuration",
+      backups: "recovery.manage",
     };
     const required = requiredPermission[resolvedPage];
     if (required && !hasPermission(required)) {
@@ -193,6 +208,10 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
         );
       case "activity":
         return <ActivityLogsPage />;
+      case "settings":
+        return <SystemSettingsPage />;
+      case "backups":
+        return <BackupManagementPage />;
       case "inventory":
         return <InventoryPage />;
       case "finance":
@@ -281,7 +300,7 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
                   <PageSkeleton variant={page === "calendar" ? "calendar" : page === "schools" || page === "inventory" ? "cards" : "table"} label={`Loading ${page.replace(/-/g, " ")}`} />
                 }
               >
-                {renderPage()}
+                {settingsLoading ? <PageSkeleton label="Loading settings" /> : renderPage()}
               </Suspense>
             </div>
           </main>

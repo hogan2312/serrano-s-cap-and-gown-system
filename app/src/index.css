@@ -48,3 +48,6 @@
 /* School directory, detail modal and animated mobile navigation refinement. */
 @import "./styles/schools-and-mobile-nav-refinement.css";
 @import "./styles/schools-canvas-background-fix.css";
+
+/* System Settings and Backup Management. */
+@import "./styles/admin-modules.css";

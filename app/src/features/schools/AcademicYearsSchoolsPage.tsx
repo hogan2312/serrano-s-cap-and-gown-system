@@ -23,6 +23,7 @@ import type {
   SchoolForm,
 } from "./schools.types";
 import { emptySchoolForm, errorMessage } from "./schools.utils";
+import { getAppConfig } from "../../lib/appConfig";
 import { createSchoolTableColumns } from "./schoolTableColumns";
 import { SchoolFormModal } from "./components/SchoolFormModal";
 import { SchoolWorkspace } from "./components/SchoolWorkspace";
@@ -89,7 +90,7 @@ export default function AcademicYearsSchoolsPage() {
 
   const [schoolModalOpen, setSchoolModalOpen] = useState(false);
   const [schoolFormStep, setSchoolFormStep] = useState<1 | 2 | 3>(1);
-  const [schoolForm, setSchoolForm] = useState<SchoolForm>(emptySchoolForm);
+  const [schoolForm, setSchoolForm] = useState<SchoolForm>(() => ({ ...emptySchoolForm }));
   const [editingSchoolYear, setEditingSchoolYear] = useState<SchoolYear | null>(
     null,
   );
@@ -350,7 +351,7 @@ export default function AcademicYearsSchoolsPage() {
       : new Date().getFullYear();
     setYearValue(String(suggestedYear));
     const previous = [...activeYears].sort((a, b) => b.year - a.year)[0];
-    setCopyFromYearId(previous?.id ?? "");
+    setCopyFromYearId(getAppConfig().general.copy_previous_year ? previous?.id ?? "" : "");
     setYearModalOpen(true);
   }
 
@@ -479,7 +480,7 @@ export default function AcademicYearsSchoolsPage() {
     }
     setEditingSchoolYear(null);
     setSchoolFormStep(1);
-    setSchoolForm(emptySchoolForm);
+    setSchoolForm({ ...emptySchoolForm });
     // Each graduation-level entry is its own school record so its address and
     // contact details can differ even when the school name is identical.
     setSchoolModalOpen(true);

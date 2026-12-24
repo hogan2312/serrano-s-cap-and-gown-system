@@ -1,3 +1,4 @@
+import { formatMoney } from "../../lib/appConfig";
 import { useEffect, useMemo, useState } from "react";
 import { useSupabaseQuery } from "../../hooks/useSupabaseQuery";
 import { ErrorState, LoadingState } from "../../components/ui/AsyncState";
@@ -14,7 +15,7 @@ type DashboardData = {
   academicYearLabel: string;
 };
 const emptyData: DashboardData = { schools: 0, students: 0, available: 0, rented: 0, billed: 0, paid: 0, due: 0, events: [], academicYearLabel: "Academic year not set" };
-const money = (value: number) => new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", maximumFractionDigits: 2 }).format(value);
+const money = (value: number) => formatMoney(value);
 const localDateKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
 export function Dashboard() {

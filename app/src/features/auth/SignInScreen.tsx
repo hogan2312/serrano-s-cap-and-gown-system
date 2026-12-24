@@ -3,6 +3,7 @@ import type { Session } from "@supabase/supabase-js";
 import { supabase } from "../../lib/supabase";
 import emblem from "../../assets/serranos-emblem.webp";
 import "../../styles/login.css";
+import { useBranding } from "../../hooks/useAppSettings";
 
 export interface SignInScreenProps {
   onSignIn: (session: Session) => void;
@@ -19,6 +20,7 @@ export function SignInScreen({
   const passwordId = useId();
   const errorId = useId();
 
+  const branding = useBranding();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -57,16 +59,16 @@ export function SignInScreen({
   return (
     <main className="scg-auth scg-auth--animated" aria-labelledby="scg-auth-title">
       <div className="scg-auth__frame">
-        <aside className="scg-auth__rail" aria-label="Serrano's Cap and Gown">
+        <aside className="scg-auth__rail" aria-label={branding.app_name}>
           <div className="scg-auth__brand scg-auth__enter scg-auth__enter--1">
             <img
-              src={logoSrc}
-              alt="Serrano's Cap and Gown"
+              src={branding.logo || logoSrc}
+              alt={branding.app_name}
               className="scg-auth__logo"
               width={40}
               height={40}
             />
-            <span className="scg-auth__brand-name">Serrano&apos;s Cap and Gown</span>
+            <span className="scg-auth__brand-name">{branding.app_name}</span>
           </div>
 
           <div className="scg-auth__statement scg-auth__enter scg-auth__enter--2">
@@ -88,13 +90,13 @@ export function SignInScreen({
             <header className="scg-auth__header scg-auth__enter scg-auth__enter--1">
               <div className="scg-auth__mobile-brand">
                 <img
-                  src={logoSrc}
-                  alt="Serrano's Cap and Gown"
+                  src={branding.logo || logoSrc}
+                  alt={branding.app_name}
                   className="scg-auth__logo scg-auth__logo--mobile"
                   width={36}
                   height={36}
                 />
-                <span>Serrano&apos;s Cap and Gown</span>
+                <span>{branding.app_name}</span>
               </div>
               <h1 id="scg-auth-title">Sign in</h1>
               <p>Use your account email and password to continue.</p>

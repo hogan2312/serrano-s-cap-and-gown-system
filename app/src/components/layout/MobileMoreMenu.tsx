@@ -1,6 +1,5 @@
 import type { Page } from "../../types/navigation";
 import type { PermissionCode } from "../../types/permissions";
-import { useNotifications } from "../ui/ToastProvider";
 
 interface MobileMoreMenuProps {
   open: boolean;
@@ -21,16 +20,14 @@ export function MobileMoreMenu({
   userDisplayName,
   userRoleLabel,
 }: MobileMoreMenuProps) {
-  const { notify } = useNotifications();
-
   if (!open) return null;
 
   const canReadOperations = hasPermission("operations.read") || isAdmin;
   const canReadReports = hasPermission("reports.read") || isAdmin;
   const canManageUsers = hasPermission("system.manage_users") || isAdmin;
   const canReadAudit = hasPermission("audit.read") || isAdmin;
-  const canManageConfig = hasPermission("system.manage_configuration") || isAdmin;
-  const canManageRecovery = hasPermission("recovery.manage") || isAdmin;
+  const canManageConfig = hasPermission("system.manage_configuration");
+  const canManageRecovery = hasPermission("recovery.manage");
 
   const hasAnyAdminItem =
     isAdmin ||
@@ -39,15 +36,10 @@ export function MobileMoreMenu({
     canManageConfig ||
     canManageRecovery;
 
-  const go = (page: Page, toastLabel?: string) => {
+  const go = (page: Page) => {
     onClose();
     onNavigate(page);
-    if (toastLabel) {
-      notify(toastLabel, { type: "success" });
-    }
   };
-
-
 
   return (
     <>
@@ -114,21 +106,15 @@ export function MobileMoreMenu({
               {canManageConfig && (
                 <MenuRow
                   label="System Settings"
-                  subtitle="Configuration (Phase 6)"
-                  onClick={() => {
-                    onClose();
-                    notify("System Settings screen is scheduled for Phase 6.", { type: "info" });
-                  }}
+                  subtitle="Branding, business options & security"
+                  onClick={() => go("settings")}
                 />
               )}
               {canManageRecovery && (
                 <MenuRow
                   label="Backup Management"
-                  subtitle="Recovery & backups (Phase 6)"
-                  onClick={() => {
-                    onClose();
-                    notify("Backup Management screen is scheduled for Phase 6.", { type: "info" });
-                  }}
+                  subtitle="Backups, verification & restore"
+                  onClick={() => go("backups")}
                 />
               )}
             </section>

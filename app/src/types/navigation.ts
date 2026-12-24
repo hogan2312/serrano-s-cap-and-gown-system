@@ -1,6 +1,6 @@
 export type Page =
   | "dashboard" | "schools" | "inventory"
-  | "students" | "finance" | "employees" | "salary-setup" | "payroll" | "salary-advances" | "calendar" | "users" | "activity" | "reports" | "more";
+  | "students" | "finance" | "employees" | "salary-setup" | "payroll" | "salary-advances" | "calendar" | "users" | "activity" | "settings" | "backups" | "reports" | "more";
 
 export const navigation: Array<{ id: Page; label: string; icon: string; group?: string }> = [
   { id: "dashboard", label: "Dashboard", icon: "▦" },
@@ -16,4 +16,6 @@ export const navigation: Array<{ id: Page; label: string; icon: string; group?: 
   { id: "salary-advances", label: "Salary Advances", icon: "↗", group: "Human Resources" },
   { id: "users", label: "User Management", icon: "♟", group: "Administration" },
   { id: "activity", label: "Activity Logs", icon: "◷", group: "Administration" },
+  { id: "settings", label: "System Settings", icon: "⚙", group: "Administration" },
+  { id: "backups", label: "Backup Management", icon: "⛁", group: "Administration" },
 ];

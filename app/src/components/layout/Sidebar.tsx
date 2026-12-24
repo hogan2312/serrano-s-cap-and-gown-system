@@ -35,6 +35,8 @@ const pagePermission: Partial<Record<Page, PermissionCode>> = {
   "salary-advances": "finance.read",
   users: "system.manage_users",
   activity: "audit.read",
+  settings: "system.manage_configuration",
+  backups: "recovery.manage",
 };
 
 export function Sidebar({ page, isOnline, mobileOpen, onNavigate, onClose }: Props) {
