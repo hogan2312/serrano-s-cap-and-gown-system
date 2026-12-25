@@ -36,7 +36,7 @@
   background: linear-gradient(145deg, #fffefa 0%, #f8f4fa 100%);
   box-shadow: var(--scag-clay-up);
 }
-.workspace-content :is(.data-table-mobile-card, .ops-table-mobile-card, .activity-mobile-card, .finance-mobile-record, .inventory-mobile-item, .scag-mobile-card, .scag-mobile-school-card, .scag-school-section-card) {
+.workspace-content :is(.data-table-mobile-card, .ops-table-mobile-card, .activity-mobile-card, .finance-mobile-record, .inventory-mobile-item, .scag-mobile-card, .scag-mobile-school-card) {
   min-width: 0;
   border: 1px solid rgb(255 255 255 / 92%);
   border-radius: 15px;
@@ -101,7 +101,7 @@
 }
 
 /* Route tabs and segmented controls */
-.workspace-content :is(.finance-tabs, .finance-route-tabs, .inventory-view-tabs, .ops-tabs, .scag-school-profile__tabs, .ui-tabs, .route-tabs) {
+.workspace-content :is(.scag-school-profile__tabs, .ui-tabs, .route-tabs) {
   gap: 5px;
   padding: 5px;
   border: 1px solid #e6deeb;
@@ -109,12 +109,12 @@
   background: linear-gradient(145deg, #eee8f3, #faf8fb);
   box-shadow: var(--scag-clay-down);
 }
-.workspace-content :is(.finance-tabs, .finance-route-tabs, .inventory-view-tabs, .ops-tabs, .scag-school-profile__tabs, .ui-tabs, .route-tabs) :is(button, a, [role=tab]) {
+.workspace-content :is(.scag-school-profile__tabs, .ui-tabs, .route-tabs) :is(button, a, [role=tab]) {
   border-radius: 10px;
   color: #655a70;
   transition: color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
-.workspace-content :is(.finance-tabs, .finance-route-tabs, .inventory-view-tabs, .ops-tabs, .scag-school-profile__tabs, .ui-tabs, .route-tabs) :is(.active, [aria-selected=true], [aria-current=page]) {
+.workspace-content :is(.scag-school-profile__tabs, .ui-tabs, .route-tabs) :is(.active, [aria-selected=true], [aria-current=page]) {
   color: #fff;
   background: linear-gradient(145deg, #624979, #382448);
   box-shadow: 2px 3px 8px rgb(56 36 72 / 18%);
@@ -190,10 +190,10 @@
   .workspace-content { min-width: 0; }
   .workspace-content :is(.data-table-mobile-card, .ops-table-mobile-card, .activity-mobile-card, .finance-mobile-record, .inventory-mobile-item, .scag-mobile-card, .scag-mobile-school-card) { padding: 14px; }
   .workspace-content :is(button, .ui-button, .scag-mobile-action, .scag-mobile-chip-btn, .scag-select__trigger) { min-height: 42px; }
-  .workspace-content :is(.finance-tabs, .finance-route-tabs, .inventory-view-tabs, .ops-tabs, .scag-school-profile__tabs, .ui-tabs, .route-tabs) {
+  .workspace-content :is(.scag-school-profile__tabs, .ui-tabs, .route-tabs) {
     max-width: 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none;
   }
-  .workspace-content :is(.finance-tabs, .finance-route-tabs, .inventory-view-tabs, .ops-tabs, .scag-school-profile__tabs, .ui-tabs, .route-tabs)::-webkit-scrollbar { display: none; }
+  .workspace-content :is(.scag-school-profile__tabs, .ui-tabs, .route-tabs)::-webkit-scrollbar { display: none; }
   .workspace-content :is(.data-table-mobile-field, .ops-table-mobile-field) {
     grid-template-columns: minmax(82px, .36fr) minmax(0, 1fr); gap: 8px;
   }
@@ -234,7 +234,7 @@
 .workspace-content :is(.students-upload-zone, .activity-filter-field, .reports-control-grid) {
   color: #40334f;
 }
-.workspace-content :is(.finance-tab-count, .users-count) {
+.workspace-content :is(.users-count) {
   color: #73551d;
   background: var(--scag-gold-soft);
   border: 1px solid #eadbb8;

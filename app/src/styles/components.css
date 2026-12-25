@@ -44,9 +44,6 @@
 .ops-stats article{padding:18px;border:1px solid var(--scag-border);border-radius:14px;background:#fff;box-shadow:var(--scag-shadow)}
 .ops-stats article span{display:block;color:var(--scag-muted);font-size:12px;font-weight:600}
 .ops-stats article strong{display:block;margin-top:8px;color:var(--scag-navy);font-size:24px;letter-spacing:-.03em}
-.ops-tabs{display:flex;gap:6px;overflow-x:auto;padding:5px;border:1px solid var(--scag-border);border-radius:12px;background:#fff}
-.ops-tabs button{flex:0 0 auto;padding:9px 14px;border:0;border-radius:8px;background:transparent;color:#69758e;font-size:12px;font-weight:700;cursor:pointer}
-.ops-tabs button.active{background:var(--scag-navy);color:#fff;box-shadow:0 2px 6px rgba(32,43,80,.16)}
 .ops-table-wrap{width:100%;overflow:auto;border:1px solid var(--scag-border);border-radius:13px;background:#fff;box-shadow:var(--scag-shadow)}
 .ops-table{width:100%;border-collapse:collapse;min-width:650px}
 .ops-table th,.ops-table td{padding:13px 15px;border-bottom:1px solid #edf0f5;text-align:left;font-size:12px;white-space:nowrap}
@@ -160,7 +157,6 @@
 .workspace-content .ops-page { display: grid; gap: 20px; }
 .workspace-content .ops-page > .ui-page-header { margin-bottom: 22px; }
 .workspace-content .ops-page .ops-stats { margin-bottom: 18px; }
-.workspace-content .ops-page .ops-tabs { margin-bottom: 16px; }
 .workspace-content .ops-page .ops-table-wrap + .ops-subheading,
 .workspace-content .ops-page .ops-subheading + .ops-table-wrap { margin-top: 14px; }
 .workspace-content .users-page .page-heading,

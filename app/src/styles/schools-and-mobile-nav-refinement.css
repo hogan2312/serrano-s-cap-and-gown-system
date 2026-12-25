@@ -200,20 +200,6 @@
   background: transparent;
   box-shadow: none;
 }
-.schools-page .schools-tabs {
-  position: relative;
-  z-index: 2;
-  isolation: isolate;
-  touch-action: manipulation;
-}
-.schools-page .schools-tabs > button {
-  position: relative;
-  z-index: 1;
-  min-height: 44px;
-  touch-action: manipulation;
-  pointer-events: auto;
-  -webkit-tap-highlight-color: transparent;
-}
 .schools-page .scag-school-workspace__primary-actions button {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;

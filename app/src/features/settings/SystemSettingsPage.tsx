@@ -28,7 +28,7 @@ export default function SystemSettingsPage() {
           <p className="muted">Manage SCAG’s global configuration.</p>
         </div>
       </div>
-      <AnimatedTabs tabs={TABS} value={tab} onChange={setTab} />
+      <AnimatedTabs tabs={TABS} value={tab} onChange={setTab} label="Settings sections" />
       {settings.isPending ? <LoadingState label="Loading settings…" />
         : settings.isError || !general || !business ? (
           <ErrorState message={settings.error?.message ?? "Settings are not set up yet. Run the System Settings migration."} onRetry={() => void settings.refetch()} />

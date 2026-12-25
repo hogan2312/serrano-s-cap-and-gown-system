@@ -24,10 +24,6 @@
 .schools-page-heading > div:first-child > p:last-child { margin:0; color:var(--text-muted,#777083); }
 .schools-page .eyebrow { color:#8b6b16; font-size:11px; font-weight:800; letter-spacing:.09em; }
 .schools-toolbar-actions { display:flex; align-items:center; flex-wrap:wrap; gap:9px; }
-.schools-tabs { display:flex; gap:7px; margin:22px 0 16px; padding:5px; width:max-content; max-width:100%; border:1px solid #e9e2f0; border-radius:12px; background:#faf8fc; }
-.schools-tabs button { display:flex; align-items:center; gap:9px; border:0; border-radius:8px; padding:10px 16px; background:transparent; color:#665b73; font-size:13px; font-weight:700; cursor:pointer; }
-.schools-tabs button.is-active { background:#fff; color:#603b91; box-shadow:0 2px 7px rgb(35 20 50 / 9%); }
-.schools-tabs button span { display:inline-flex; min-width:21px; height:21px; align-items:center; justify-content:center; border-radius:20px; padding:0 6px; background:#eee7f6; color:#674397; font-size:11px; }
 .schools-alert { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin:0 0 15px; padding:12px 14px; border:1px solid; border-radius:10px; font-size:13px; line-height:1.5; overflow-wrap:anywhere; }
 .schools-alert--success { border-color:#bfe5ce; background:#f0fbf4; color:#21633b; }
 .schools-alert--danger { border-color:#f0c6c6; background:#fff5f5; color:#982e2e; }
@@ -81,8 +77,6 @@ button.schools-form-progress__step { cursor:pointer; }
   .schools-section-form__actions { justify-content:flex-end; }
   .schools-year-filter { align-items:stretch; flex-direction:column; }
   .schools-year-filter .ui-select { width:100%; }
-  .schools-tabs { width:100%; }
-  .schools-tabs button { flex:1; justify-content:center; padding:10px 8px; }
 }
 
 .schools-year-preview {
@@ -106,9 +100,6 @@ button.schools-form-progress__step { cursor:pointer; }
 .ops-stats article{padding:18px;border:1px solid var(--scag-border);border-radius:14px;background:#fff;box-shadow:var(--scag-shadow)}
 .ops-stats article span{display:block;color:var(--scag-muted);font-size:12px;font-weight:600}
 .ops-stats article strong{display:block;margin-top:8px;color:var(--scag-navy);font-size:24px;letter-spacing:-.03em}
-.ops-tabs{display:flex;gap:6px;overflow-x:auto;padding:5px;border:1px solid var(--scag-border);border-radius:12px;background:#fff}
-.ops-tabs button{flex:0 0 auto;padding:9px 14px;border:0;border-radius:8px;background:transparent;color:#69758e;font-size:12px;font-weight:700;cursor:pointer}
-.ops-tabs button.active{background:var(--scag-navy);color:#fff;box-shadow:0 2px 6px rgba(32,43,80,.16)}
 .ops-table-wrap{width:100%;overflow:auto;border:1px solid var(--scag-border);border-radius:13px;background:#fff;box-shadow:var(--scag-shadow)}
 .ops-table{width:100%;border-collapse:collapse;min-width:650px}
 .ops-table th,.ops-table td{padding:13px 15px;border-bottom:1px solid #edf0f5;text-align:left;font-size:12px;white-space:nowrap}
@@ -235,17 +226,9 @@ button.schools-form-progress__step { cursor:pointer; }
 
 /* Separate finance records into focused, switchable sections. */
 .finance-records-section { display: grid; gap: 12px; min-width: 0; }
-.finance-tabs { display: flex; align-items: stretch; gap: 6px; padding: 6px; width: fit-content; max-width: 100%; overflow-x: auto; border: 1px solid #e9e3ef; border-radius: 13px; background: #f8f6fa; }
-.finance-tab { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 40px; padding: 9px 14px; border: 0; border-radius: 9px; background: transparent; color: #71677b; font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background .18s ease, color .18s ease, box-shadow .18s ease; }
-.finance-tab:hover { color: #281542; background: #fff; }
-.finance-tab.is-active { color: #fff; background: #281542; box-shadow: 0 3px 10px rgb(40 21 66 / 14%); }
-.finance-tab-count { display: inline-grid; min-width: 22px; height: 22px; padding: 0 6px; place-items: center; border-radius: 999px; background: rgb(40 21 66 / 8%); color: inherit; font-size: 11px; }
-.finance-tab.is-active .finance-tab-count { background: rgb(255 255 255 / 18%); }
 .finance-records-panel { min-height: 230px; }
 .finance-records-panel .finance-panel-heading { align-items: center; }
 @media(max-width:600px) {
-  .finance-tabs { width: 100%; }
-  .finance-tab { flex: 1 0 auto; padding-inline: 10px; font-size: 12px; }
   .finance-records-panel .finance-panel-heading { align-items: flex-start; flex-direction: column; }
 }
 .inventory-page {
@@ -632,7 +615,6 @@ button.schools-form-progress__step { cursor:pointer; }
 .school-management-flow span.is-current { border-color:var(--color-primary, #7650a8); color:var(--color-primary, #7650a8); background:var(--surface, #fff); }
 .school-management-panel { min-width:0; }
 .school-management-panel .page-heading { padding-top:0; }
-.school-management-panel .schools-tabs { margin-top:4px; }
 @media (max-width:760px) {
   .school-management-intro { align-items:flex-start; flex-direction:column; }
   .school-management-flow { justify-content:flex-start; }
@@ -693,7 +675,6 @@ button.schools-form-progress__step { cursor:pointer; }
 .payroll-balance-hint { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid #e8e0f0; border-radius: 10px; background: #faf8fc; }
 .payroll-balance-hint span { color: #71677b; font-size: 12px; }
 .payroll-balance-hint strong { color: #281542; }
-.payroll-page .finance-tabs { width: 100%; overflow-x: auto; }
 .payroll-page .finance-form > label { display: grid; gap: 7px; color: #51465e; font-size: 13px; font-weight: 650; }
 @media (max-width: 760px) {
   .payroll-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width: 100%; }
@@ -708,7 +689,6 @@ button.schools-form-progress__step { cursor:pointer; }
   .payroll-row-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
   .payroll-row-actions button { width: 100%; min-width: 0; white-space: normal; }
   .payroll-tabs { width: 100%; }
-  .payroll-tabs .finance-tab { flex: 0 0 auto; }
 }
 @media (max-width: 420px) {
   .payroll-actions { grid-template-columns: minmax(0,1fr); }
@@ -720,13 +700,6 @@ button.schools-form-progress__step { cursor:pointer; }
 
 
 /* Inventory segmented views: one page, independently filtered table states. */
-.inventory-view-tabs { display:flex; gap:8px; width:100%; margin:0 0 14px; padding:5px; border:1px solid #e9e3f0; border-radius:12px; background:#fff; overflow-x:auto; }
-.inventory-view-tabs button { display:flex; align-items:center; justify-content:center; gap:9px; flex:1 0 auto; min-height:42px; padding:9px 16px; border:1px solid transparent; border-radius:9px; background:transparent; color:#625970; font:inherit; font-size:13px; font-weight:750; white-space:nowrap; cursor:pointer; }
-.inventory-view-tabs button span { display:inline-flex; align-items:center; justify-content:center; min-width:23px; height:23px; padding:0 6px; border-radius:999px; background:#f0ecf5; color:#655477; font-size:11px; }
-.inventory-view-tabs button.is-active { border-color:#e2d5f0; background:#f6f0fb; color:#4d3269; box-shadow:0 1px 2px rgba(38,20,55,.06); }
-.inventory-view-tabs button.is-active span { background:#6c4a89; color:#fff; }
-.inventory-view-tabs button:focus-visible { outline:3px solid rgba(108,74,137,.25); outline-offset:2px; }
-@media (max-width:600px) { .inventory-view-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; } .inventory-view-tabs button { flex-direction:column; gap:4px; min-width:0; padding:8px 5px; font-size:11px; white-space:normal; text-align:center; } .inventory-view-tabs button span { min-width:20px; height:20px; } }
 
 /* Payroll year selector */
 .payroll-year-filter { display: flex; align-items: center; gap: 10px; min-width: 190px; color: #51465e; font-size: 13px; font-weight: 700; }
@@ -756,17 +729,12 @@ button.schools-form-progress__step { cursor:pointer; }
   gap: 9px;
 }
 .inventory-heading-actions { flex: 0 0 auto; }
-.finance-route-tabs { margin: 0 0 18px; width: max-content; }
-.finance-route-tabs .finance-tab { text-decoration: none; }
-.finance-route-tabs .finance-tab-count { margin-left: 2px; }
 @media (max-width: 760px) {
   .schools-panel-actions { width: 100%; justify-content: space-between; }
   .schools-panel-actions > .ui-button { flex: 1 1 100%; }
   .inventory-section-title { align-items: flex-start; flex-direction: column; }
   .inventory-heading-actions { width: 100%; }
   .inventory-heading-actions .ui-button { flex: 1 1 0; }
-  .finance-route-tabs { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .finance-route-tabs .finance-tab { min-width: 0; white-space: normal; line-height: 1.25; padding: 9px 7px; }
   .users-accounts-heading__actions { width: 100%; justify-content: space-between; }
 }
 

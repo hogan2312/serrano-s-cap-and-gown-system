@@ -59,15 +59,6 @@
 /* 12. Phone header: title was indented for a menu button that is hidden. */
 
 /* 13. Phone Finance tabs: three equal columns instead of being cut off. */
-@media (max-width: 620px) {
-  .workspace-content .finance-tabs.finance-route-tabs {
-    display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; overflow: visible;
-  }
-  .workspace-content .finance-route-tabs .finance-tab {
-    min-width: 0 !important; width: auto !important; padding-inline: 4px; white-space: normal;
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; line-height: 1.25; text-align: center;
-  }
-}
 
 /* 14. Form fields need space between them so each label belongs to its own box. */
 .user-form .user-form__grid { display: grid !important; gap: 14px !important; }

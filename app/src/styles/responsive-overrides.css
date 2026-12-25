@@ -218,9 +218,6 @@ body { overflow-x: clip; }
   .inventory-mobile-list { display: grid; gap: 10px; }
   .finance-mobile-records { padding-top: 2px; }
   .inventory-mobile-list { padding: 2px 0; }
-  .finance-tabs { overflow-x: auto; scrollbar-width: none; }
-  .finance-tabs::-webkit-scrollbar { display: none; }
-  .finance-tab { flex: 0 0 auto; white-space: nowrap; }
   .finance-panel-heading { align-items: flex-start; }
 }
 
@@ -515,18 +512,12 @@ html, body, #root { overflow-x: clip; }
 /* Increment 08 — compact mobile Finance and Calendar experiences. */
 @media (max-width: 767px) {
   .finance-page { gap: 14px; }
-  .finance-route-tabs { display: flex; gap: 7px; overflow-x: auto; max-width: 100%; padding: 3px 1px 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-  .finance-route-tabs::-webkit-scrollbar { display: none; }
-  .finance-route-tabs .finance-tab { flex: 0 0 auto; min-height: 42px; white-space: nowrap; }
   .finance-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
   .finance-summary-card { min-width: 0; padding: 13px; }
   .finance-summary-card strong { font-size: clamp(1rem, 4.5vw, 1.35rem); overflow-wrap: anywhere; }
   .finance-overview-grid { grid-template-columns: minmax(0, 1fr); gap: 11px; }
   .finance-panel-heading { align-items: flex-start; flex-wrap: wrap; gap: 10px; }
   .finance-panel-heading > button { width: 100%; min-height: 44px; }
-  .calendar-page .ops-tabs { display: flex; gap: 6px; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
-  .calendar-page .ops-tabs::-webkit-scrollbar { display: none; }
-  .calendar-page .ops-tabs button { flex: 0 0 auto; white-space: nowrap; min-height: 42px; }
   .calendar-toolbar { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
   .calendar-toolbar > div:first-child { flex: 1 1 100%; }
   .calendar-nav { width: 100%; display: grid; grid-template-columns: 1fr 44px 44px; }
@@ -598,50 +589,39 @@ html, body, #root { overflow-x: clip; }
 .dashboard-redesign > .panel,
 .dashboard-shortcut-grid > .dashboard-shortcut,
 .school-management-panel > .academic-years-schools-page > :is(header, section, .panel, .card, .data-table-card),
-.scag-school-section-grid > .scag-school-section-card-wrap,
 .scag-school-workspace__heading,
 .calendar-page :is(.calendar-toolbar, .calendar-grid, .calendar-sidebar, .calendar-event-card, .calendar-events-table, .panel, .card),
 .workspace-content :is(.panel, .ui-card, .data-table-card, .finance-panel, .finance-summary-card, .inventory-mobile-item, .finance-mobile-record, .payroll-summary-card, .metric-card, .summary-card, .stat-card, .dashboard-widget, .report-card, .calendar-event-card, .student-card, .employee-card, .user-card) {
   animation: scag-component-pop-in 440ms cubic-bezier(.16, 1, .3, 1) both;
   transform-origin: var(--scag-origin, center top);
 }
-.dashboard-shortcut-grid > .dashboard-shortcut:nth-child(2),
-.scag-school-section-grid > .scag-school-section-card-wrap:nth-child(2) { animation-delay: 45ms; }
-.dashboard-shortcut-grid > .dashboard-shortcut:nth-child(3),
-.scag-school-section-grid > .scag-school-section-card-wrap:nth-child(3) { animation-delay: 90ms; }
-.dashboard-shortcut-grid > .dashboard-shortcut:nth-child(4),
-.scag-school-section-grid > .scag-school-section-card-wrap:nth-child(4) { animation-delay: 135ms; }
-.dashboard-shortcut-grid > .dashboard-shortcut:nth-child(5),
-.scag-school-section-grid > .scag-school-section-card-wrap:nth-child(5) { animation-delay: 180ms; }
-.dashboard-shortcut-grid > .dashboard-shortcut:nth-child(6),
-.scag-school-section-grid > .scag-school-section-card-wrap:nth-child(6) { animation-delay: 225ms; }
+.dashboard-shortcut-grid > .dashboard-shortcut:nth-child(2) { animation-delay: 45ms; }
+.dashboard-shortcut-grid > .dashboard-shortcut:nth-child(3) { animation-delay: 90ms; }
+.dashboard-shortcut-grid > .dashboard-shortcut:nth-child(4) { animation-delay: 135ms; }
+.dashboard-shortcut-grid > .dashboard-shortcut:nth-child(5) { animation-delay: 180ms; }
+.dashboard-shortcut-grid > .dashboard-shortcut:nth-child(6) { animation-delay: 225ms; }
 @keyframes scag-component-pop-in {
   0% { opacity: 0; transform: translateY(12px) scale(.975); }
   72% { opacity: 1; transform: translateY(-2px) scale(1.006); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dashboard-redesign > .dashboard-hero, .dashboard-redesign > .dashboard-shortcuts,
-  .dashboard-redesign > .content-grid > .panel, .dashboard-redesign > .panel,
-  .dashboard-shortcut-grid > .dashboard-shortcut, .school-management-panel :is(.schools-page-heading, .schools-panel, .schools-tabs, .schools-current-year, .schools-year-filter, .scag-mobile-school-card, .scag-school-profile, .scag-school-workspace__heading),
-  .scag-school-section-grid > .scag-school-section-card-wrap, .scag-school-workspace__heading,
-  .calendar-page :is(.calendar-toolbar, .calendar-grid, .calendar-sidebar, .calendar-event-card, .calendar-events-table, .calendar-overview-card, .calendar-filter-bar, .calendar-type-toolbar, .calendar-main, .panel, .card),
-  .workspace-content :is(.panel, .ui-card, .data-table-card, .finance-panel, .finance-summary-card, .inventory-mobile-item, .finance-mobile-record, .payroll-summary-card, .metric-card, .summary-card, .stat-card, .dashboard-widget, .report-card, .calendar-event-card, .student-card, .employee-card, .user-card) { animation: none !important; }
+  .dashboard-redesign > .dashboard-hero, .dashboard-redesign > .dashboard-shortcuts, .dashboard-redesign > .content-grid > .panel, .dashboard-redesign > .panel, .dashboard-shortcut-grid > .dashboard-shortcut, .school-management-panel :is(.schools-page-heading, .schools-panel, .schools-current-year, .schools-year-filter, .scag-mobile-school-card, .scag-school-profile, .scag-school-workspace__heading), .scag-school-workspace__heading, .calendar-page :is(.calendar-toolbar, .calendar-grid, .calendar-sidebar, .calendar-event-card, .calendar-events-table, .calendar-overview-card, .calendar-filter-bar, .calendar-type-toolbar, .calendar-main, .panel, .card), .workspace-content :is(.panel, .ui-card, .data-table-card, .finance-panel, .finance-summary-card, .inventory-mobile-item, .finance-mobile-record, .payroll-summary-card, .metric-card, .summary-card, .stat-card, .dashboard-widget, .report-card, .calendar-event-card, .student-card, .employee-card, .user-card) { animation: none !important; }
 }
 
 /* Universal component entrance rhythm — keep the application shell fixed;
    animate visible content units independently across every module. */
-.workspace-content :is(.dashboard-hero, .dashboard-shortcuts, .dashboard-shortcut, .schools-page-heading, .schools-panel, .schools-tabs, .schools-current-year, .schools-year-filter, .scag-mobile-school-card, .scag-school-section-card-wrap, .scag-school-workspace__heading, .scag-school-profile, .calendar-overview-card, .calendar-filter-bar, .calendar-type-toolbar, .calendar-main, .calendar-toolbar, .calendar-grid, .calendar-sidebar, .calendar-events-table, .calendar-event-card, .finance-overview-card, .finance-summary-card, .finance-panel, .inventory-toolbar, .inventory-item-card, .inventory-mobile-item, .employee-toolbar, .employee-card, .payroll-summary-card, .student-card, .student-list-toolbar, .user-card, .report-card, .activity-log-card, .notification-card, .data-table-card, .table-container, .table-toolbar, .pagination, .form-section, .form-card, .filter-panel, .empty-state, [data-scag-animate="component"]) {
+.workspace-content :is(.dashboard-hero, .dashboard-shortcuts, .dashboard-shortcut, .schools-page-heading, .schools-panel, .schools-current-year, .schools-year-filter, .scag-mobile-school-card, .scag-school-workspace__heading, .scag-school-profile, .calendar-overview-card, .calendar-filter-bar, .calendar-type-toolbar, .calendar-main, .calendar-toolbar, .calendar-grid, .calendar-sidebar, .calendar-events-table, .calendar-event-card, .finance-overview-card, .finance-summary-card, .finance-panel, .inventory-toolbar, .inventory-item-card, .inventory-mobile-item, .employee-toolbar, .employee-card, .payroll-summary-card, .student-card, .student-list-toolbar, .user-card, .report-card, .activity-log-card, .notification-card, .data-table-card, .table-container, .table-toolbar, .pagination, .form-section, .form-card, .filter-panel, .empty-state, [data-scag-animate="component"]) {
   animation: scag-component-pop-in 440ms cubic-bezier(.16, 1, .3, 1) both;
   transform-origin: var(--scag-origin, center top);
 }
-.workspace-content :is(.dashboard-shortcut, .scag-school-section-card-wrap, .scag-mobile-school-card, .calendar-event-card, .finance-summary-card, .inventory-item-card, .employee-card, .student-card, .user-card)
+.workspace-content :is(.dashboard-shortcut, .scag-mobile-school-card, .calendar-event-card, .finance-summary-card, .inventory-item-card, .employee-card, .student-card, .user-card)
   :is(button, a, [role="button"]) { -webkit-tap-highlight-color: transparent; }
-.workspace-content :is(.dashboard-shortcut, .scag-school-section-card-wrap, .scag-mobile-school-card, .calendar-event-card, .finance-summary-card, .inventory-item-card, .employee-card, .student-card, .user-card):nth-child(2) { animation-delay: 35ms; }
-.workspace-content :is(.dashboard-shortcut, .scag-school-section-card-wrap, .scag-mobile-school-card, .calendar-event-card, .finance-summary-card, .inventory-item-card, .employee-card, .student-card, .user-card):nth-child(3) { animation-delay: 70ms; }
-.workspace-content :is(.dashboard-shortcut, .scag-school-section-card-wrap, .scag-mobile-school-card, .calendar-event-card, .finance-summary-card, .inventory-item-card, .employee-card, .student-card, .user-card):nth-child(4) { animation-delay: 105ms; }
+.workspace-content :is(.dashboard-shortcut, .scag-mobile-school-card, .calendar-event-card, .finance-summary-card, .inventory-item-card, .employee-card, .student-card, .user-card):nth-child(2) { animation-delay: 35ms; }
+.workspace-content :is(.dashboard-shortcut, .scag-mobile-school-card, .calendar-event-card, .finance-summary-card, .inventory-item-card, .employee-card, .student-card, .user-card):nth-child(3) { animation-delay: 70ms; }
+.workspace-content :is(.dashboard-shortcut, .scag-mobile-school-card, .calendar-event-card, .finance-summary-card, .inventory-item-card, .employee-card, .student-card, .user-card):nth-child(4) { animation-delay: 105ms; }
 @media (prefers-reduced-motion: reduce) {
-  .workspace-content :is(.dashboard-hero, .dashboard-shortcuts, .dashboard-shortcut, .schools-page-heading, .schools-panel, .schools-tabs, .schools-current-year, .schools-year-filter, .scag-mobile-school-card, .scag-school-section-card-wrap, .scag-school-workspace__heading, .scag-school-profile, .calendar-overview-card, .calendar-filter-bar, .calendar-type-toolbar, .calendar-main, .calendar-toolbar, .calendar-grid, .calendar-sidebar, .calendar-events-table, .calendar-event-card, .finance-overview-card, .finance-summary-card, .finance-panel, .inventory-toolbar, .inventory-item-card, .inventory-mobile-item, .employee-toolbar, .employee-card, .payroll-summary-card, .student-card, .student-list-toolbar, .user-card, .report-card, .activity-log-card, .notification-card, .data-table-card, .table-container, .table-toolbar, .pagination, .form-section, .form-card, .filter-panel, .empty-state, [data-scag-animate="component"]) { animation: none !important; }
+  .workspace-content :is(.dashboard-hero, .dashboard-shortcuts, .dashboard-shortcut, .schools-page-heading, .schools-panel, .schools-current-year, .schools-year-filter, .scag-mobile-school-card, .scag-school-workspace__heading, .scag-school-profile, .calendar-overview-card, .calendar-filter-bar, .calendar-type-toolbar, .calendar-main, .calendar-toolbar, .calendar-grid, .calendar-sidebar, .calendar-events-table, .calendar-event-card, .finance-overview-card, .finance-summary-card, .finance-panel, .inventory-toolbar, .inventory-item-card, .inventory-mobile-item, .employee-toolbar, .employee-card, .payroll-summary-card, .student-card, .student-list-toolbar, .user-card, .report-card, .activity-log-card, .notification-card, .data-table-card, .table-container, .table-toolbar, .pagination, .form-section, .form-card, .filter-panel, .empty-state, [data-scag-animate="component"]) { animation: none !important; }
 }
 
 /* Activity audit detail: readable field-by-field diffs and component entrances. */

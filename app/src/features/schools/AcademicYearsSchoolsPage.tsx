@@ -1,3 +1,4 @@
+import { AnimatedTabs } from "../../components/ui/AnimatedTabs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { FormEvent } from "react";
@@ -1029,33 +1030,15 @@ export default function AcademicYearsSchoolsPage() {
               </div>
             </header>
 
-            <nav className="schools-tabs" aria-label="Academic setup sections">
-              <button
-                type="button"
-                className={tab === "years" ? "is-active" : ""}
-                role="tab"
-                aria-selected={tab === "years"}
-                onClick={() => setTab("years")}
-              >
-                Academic Years <span>{activeYears.length}</span>
-              </button>
-              <button
-                type="button"
-                className={tab === "schools" ? "is-active" : ""}
-                role="tab"
-                aria-selected={tab === "schools"}
-                onClick={() => setTab("schools")}
-              >
-                Schools{" "}
-                <span>
-                  {
-                    schoolYears.filter(
-                      (row) => !row.archived_at && !row.school.archived_at,
-                    ).length
-                  }
-                </span>
-              </button>
-            </nav>
+            <AnimatedTabs
+              label="Academic setup sections"
+              value={tab}
+              onChange={(id) => setTab(id as typeof tab)}
+              tabs={[
+                { id: "years", label: "Academic Years", count: activeYears.length },
+                { id: "schools", label: "Schools", count: schoolYears.filter((row) => !row.archived_at && !row.school.archived_at).length },
+              ]}
+            />
 
             {tab === "years" ? (
               <section className="schools-panel">

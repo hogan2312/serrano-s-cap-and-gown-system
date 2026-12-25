@@ -26,7 +26,6 @@
 }
 
 .workspace-content > .page-container.schools-page > .schools-page-heading,
-.workspace-content > .page-container.schools-page > .schools-tabs,
 .workspace-content > .page-container.schools-page > .schools-panel,
 .workspace-content > .page-container.schools-page > .scag-school-workspace {
   max-width: none;
@@ -60,7 +59,6 @@
   }
 
   .workspace-content > .page-container.schools-page > .schools-page-heading,
-  .workspace-content > .page-container.schools-page > .schools-tabs,
   .workspace-content > .page-container.schools-page > .schools-panel,
   .workspace-content > .page-container.schools-page > .scag-school-workspace {
     border-radius: 0;

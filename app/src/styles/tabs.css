@@ -1,0 +1,26 @@
+/* Every tab bar in the app (components/ui/AnimatedTabs). Matches the bottom navigation. */
+.workspace-content .scag-tabs {
+  position: relative; display: inline-flex; align-self: flex-start; justify-self: start; width: fit-content; max-width: 100%; gap: 4px; margin: 0 0 18px; padding: 6px;
+  border: 1px solid #fff; border-radius: 22px; background: linear-gradient(145deg, #fffefd, #ede6f3);
+  box-shadow: 0 8px 18px rgb(67 51 88 / 14%), inset 3px 3px 7px #fff, inset -4px -5px 10px rgb(91 66 112 / 12%);
+}
+.workspace-content .scag-tabs__indicator {
+  position: absolute; top: 0; left: 0; border-radius: 16px; background: linear-gradient(145deg, #62467b, #3c264e);
+  box-shadow: 3px 5px 10px rgb(56 36 72 / 30%), inset 2px 3px 5px rgb(255 255 255 / 26%), inset -3px -4px 8px rgb(20 8 32 / 34%);
+  transition: transform 260ms cubic-bezier(.3, 1.25, .5, 1), width 260ms cubic-bezier(.3, 1.25, .5, 1);
+}
+.workspace-content .scag-tabs__tab {
+  position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 42px; margin: 0; padding: 6px 18px; border: 0; border-radius: 16px; background: transparent; box-shadow: none;
+  color: #65567a; font-size: 13px; font-weight: 700; line-height: 1.25; text-align: center; cursor: pointer; transition: color 180ms;
+}
+.workspace-content .scag-tabs__tab[aria-current="page"] { color: #fff; }
+.workspace-content .scag-tabs__count {
+  display: inline-grid; place-items: center; min-width: 21px; height: 21px; padding: 0 5px;
+  border-radius: 999px; background: #fff; color: #49345f; font-size: 11px;
+}
+@media (max-width: 720px) {
+  .workspace-content .scag-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; box-sizing: border-box; }
+  .workspace-content .scag-tabs__tab { flex-direction: column; gap: 3px; min-width: 0; padding: 5px 3px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .workspace-content .scag-tabs__indicator { transition: none; } }

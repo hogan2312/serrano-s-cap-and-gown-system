@@ -1,3 +1,4 @@
+import { AnimatedTabs } from "../../components/ui/AnimatedTabs";
 import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSupabaseQuery } from "../../hooks/useSupabaseQuery";
@@ -303,11 +304,16 @@ export default function InventoryPage() {
         <p className="scag-mobile-inventory-note">Low-stock alerts and request tracking will appear here once their threshold and request workflows are connected to the verified database fields.</p>
       </section>
 
-      <div className="inventory-view-tabs" role="tablist" aria-label="Inventory condition views">
-        <button type="button" role="tab" aria-selected={activeTab === "ready"} className={activeTab === "ready" ? "is-active" : ""} onClick={() => { setActiveTab("ready"); setPage(1); }}>Ready-to-Use <span>{items.filter((item) => item.available_quantity > 0).length}</span></button>
-        <button type="button" role="tab" aria-selected={activeTab === "repair"} className={activeTab === "repair" ? "is-active" : ""} onClick={() => { setActiveTab("repair"); setPage(1); }}>Needs Repair <span>{items.filter((item) => item.needs_repair_quantity > 0).length}</span></button>
-        <button type="button" role="tab" aria-selected={activeTab === "damaged"} className={activeTab === "damaged" ? "is-active" : ""} onClick={() => { setActiveTab("damaged"); setPage(1); }}>Damaged <span>{items.filter((item) => item.damaged_quantity > 0).length}</span></button>
-      </div>
+      <AnimatedTabs
+        label="Inventory condition views"
+        value={activeTab}
+        onChange={(id) => { setActiveTab(id as typeof activeTab); setPage(1); }}
+        tabs={[
+          { id: "ready", label: "Ready-to-Use", count: items.filter((item) => item.available_quantity > 0).length },
+          { id: "repair", label: "Needs Repair", count: items.filter((item) => item.needs_repair_quantity > 0).length },
+          { id: "damaged", label: "Damaged", count: items.filter((item) => item.damaged_quantity > 0).length },
+        ]}
+      />
 
       <div className="inventory-filter-panel" aria-label="Inventory filters">
         <label>

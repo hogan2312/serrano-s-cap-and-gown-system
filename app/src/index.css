@@ -58,3 +58,7 @@
 /* App header and bottom navigation. */
 @import "./styles/shell-header.css";
 @import "./styles/shell-bottom-nav.css";
+
+/* Shared tab bar, section cards and event rows. */
+@import "./styles/tabs.css";
+@import "./styles/lists.css";

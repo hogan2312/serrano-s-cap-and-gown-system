@@ -104,32 +104,32 @@ export function SchoolWorkspace({
       {loading ? (
         <div className="scag-mobile-school-empty" role="status">Loading sections…</div>
       ) : (
-        <div className="scag-school-section-grid">
+        <ul className="section-list">
           {sections.filter((item) => showArchived || !item.archived_at).map((item) => (
-            <div className="scag-school-section-card-wrap" key={item.id}>
-              <button
-                type="button"
-                className="scag-school-section-card"
-                disabled={Boolean(item.archived_at)}
-                onClick={() => onOpenSection(item)}
-              >
-                <span className="scag-school-section-card__icon" aria-hidden="true">▤</span>
-                <strong>{item.name}</strong>
-                <small>{item.archived_at ? "Archived section" : "Open student workspace"}</small>
-                <span className="scag-school-section-card__arrow" aria-hidden="true">→</span>
+            <li className={`section-card${item.archived_at ? " is-archived" : ""}`} key={item.id}>
+              <button type="button" className="section-card__open" disabled={Boolean(item.archived_at)} onClick={() => onOpenSection(item)}>
+                <span className="section-card__icon" aria-hidden="true">▤</span>
+                <span className="section-card__text">
+                  <strong>{item.name}</strong>
+                  <small>{item.archived_at ? "Archived" : "View students"}</small>
+                </span>
               </button>
               {canManage && (
-                <div className="scag-school-section-actions">
-                  <button type="button" disabled={busy || Boolean(item.archived_at)} onClick={() => onEditSection(item)}>Edit</button>
-                  <button type="button" disabled={busy} onClick={() => onArchiveSection(item)}>{item.archived_at ? "Restore" : "Archive"}</button>
+                <div className="section-card__actions">
+                  <button type="button" title="Edit section" aria-label={`Edit ${item.name}`} disabled={busy || Boolean(item.archived_at)} onClick={() => onEditSection(item)}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4" /></svg>
+                  </button>
+                  <button type="button" className={item.archived_at ? undefined : "is-danger"} title={item.archived_at ? "Restore section" : "Archive section"} aria-label={`${item.archived_at ? "Restore" : "Archive"} ${item.name}`} disabled={busy} onClick={() => onArchiveSection(item)}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">{item.archived_at ? <path d="M5 9h9a5 5 0 0 1 0 10H9M8 5 4 9l4 4" /> : <path d="M4 5h16v4H4zM6 9v10h12V9M10 13h4" />}</svg>
+                  </button>
                 </div>
               )}
-            </div>
+            </li>
           ))}
           {!sections.some((item) => showArchived || !item.archived_at) && (
-            <div className="scag-mobile-school-empty">No sections have been added for this school yet.</div>
+            <li className="scag-mobile-school-empty">No sections have been added for this school yet.</li>
           )}
-        </div>
+        </ul>
       )}
 
       <Modal

@@ -90,17 +90,17 @@ body { background: var(--color-background, #f5f2f7); color: var(--scag-navy-ink)
 .workspace-content :is(label, .form-field__label) { color: #4a3b59; }
 
 /* Tabs and segmented route controls */
-.workspace-content :is(.ops-tabs, .ui-tabs, .tabs, .route-tabs, [role="tablist"]) {
+.workspace-content :is(.ui-tabs, .tabs, .route-tabs, [role="tablist"]) {
   border: 1px solid #e8e0ed;
   border-radius: 14px;
   background: linear-gradient(145deg, #eee8f3, #faf8fb);
   box-shadow: var(--scag-clay-inset);
 }
-.workspace-content :is(.ops-tabs, .ui-tabs, .tabs, .route-tabs, [role="tablist"]) :is(button, [role="tab"], a) {
+.workspace-content :is(.ui-tabs, .tabs, .route-tabs, [role="tablist"]) :is(button, [role="tab"], a) {
   border-radius: 10px;
   color: #62566f;
 }
-.workspace-content :is(.ops-tabs, .ui-tabs, .tabs, .route-tabs, [role="tablist"]) :is(.active, [aria-selected="true"]) {
+.workspace-content :is(.ui-tabs, .tabs, .route-tabs, [role="tablist"]) :is(.active, [aria-selected="true"]) {
   color: #fff;
   background: linear-gradient(145deg, #624979, var(--scag-plum-deep));
   box-shadow: 2px 3px 7px rgb(56 36 72 / 18%);

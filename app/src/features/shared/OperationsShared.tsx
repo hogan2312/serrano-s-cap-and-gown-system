@@ -11,7 +11,7 @@ export function PageHead({ title, subtitle, action }: {title:string;subtitle:str
 export function Field({label,children}:{label:string;children:ReactNode}) { return <label className="ui-form-field"><span>{label}</span>{children}</label>; }
 export function TextInput(props: InputHTMLAttributes<HTMLInputElement>) { return <input className="ui-input" {...props}/>; }
 export function SelectInput({children,...props}:SelectHTMLAttributes<HTMLSelectElement>) { return <CustomSelect className="ui-select" {...props}>{children}</CustomSelect>; }
-export function Table({headers,children,pageSize: initialPageSize=10}:{headers:string[];children:ReactNode;pageSize?:number}) {
+export function Table({headers,children,pageSize: initialPageSize=10,renderMobile}:{headers:string[];children:ReactNode;pageSize?:number;renderMobile?:(rowIndex:number)=>ReactNode}) {
   const [page,setPage] = useState(1);
   const [pageSize,setPageSize] = useState(initialPageSize);
   const rows = useMemo(() => Children.toArray(children), [children]);
@@ -26,6 +26,7 @@ export function Table({headers,children,pageSize: initialPageSize=10}:{headers:s
     </div>
     <div className="ops-table-mobile-cards" aria-label="Records">
       {rows.length ? visibleRows.map((row, index) => {
+        if (renderMobile) return renderMobile((page-1)*pageSize+index);
         const cells = isValidElement(row) ? Children.toArray((row.props as { children?: ReactNode }).children) : [];
         return <article className="ops-table-mobile-card" key={isValidElement(row) ? String(row.key ?? index) : index}>
           {headers.map((header, cellIndex) => {

@@ -14,7 +14,6 @@
 .calendar-page .calendar-filter-bar,
 .calendar-page .calendar-overview-card,
 .calendar-page .calendar-main--full,
-.calendar-page .ops-tabs,
 .calendar-page .ops-table-section {
   border: 1px solid rgb(255 255 255 / 88%);
   background: linear-gradient(145deg, #fff 0%, #f8f5fb 100%);
@@ -110,9 +109,6 @@
   .calendar-page .calendar-type-toolbar { align-items: center; padding: 12px 14px; border: 1px solid #eee7f2; border-radius: 15px; background: linear-gradient(145deg, #fff, #f7f2f9); box-shadow: var(--scag-clay-shadow-raised); }
   .calendar-page .calendar-type-toolbar h3 { color: var(--scag-clay-plum); }
   .calendar-page .calendar-type-toolbar .ui-button { border-radius: 12px; box-shadow: 3px 3px 8px rgb(52 32 68 / 15%), -2px -2px 7px rgb(255 255 255 / 25%); }
-  .calendar-page .ops-tabs { gap: 5px; padding: 6px; }
-  .calendar-page .ops-tabs button { border-radius: 11px; }
-  .calendar-page .ops-tabs button.active { background: linear-gradient(145deg, #5a426f, #3e2853); box-shadow: inset 1px 1px 2px rgb(255 255 255 / 20%), 3px 3px 8px rgb(52 32 68 / 18%); }
 }
 
 /* All mobile record cards use the SCAG palette and a consistent raised / inset treatment. */

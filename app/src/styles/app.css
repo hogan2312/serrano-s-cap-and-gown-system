@@ -199,7 +199,6 @@ button { -webkit-tap-highlight-color: transparent; }
 .workspace-content .ops-page > * + * { margin-top: 0; }
 .workspace-content .ops-page { gap: 0; }
 .workspace-content .ops-stats { margin: 0 0 20px; }
-.workspace-content .ops-tabs { margin: 0 0 16px; }
 .workspace-content .ops-subheading { margin: 4px 0 10px; }
 .workspace-content .users-toolbar { margin: 0 0 16px; }
 .workspace-content .activity-page .data-table,
@@ -228,7 +227,6 @@ button { -webkit-tap-highlight-color: transparent; }
   .workspace-content .ops-stats { gap: 10px; }
   .workspace-content .ops-stats article { min-width: 0; padding: 13px; }
   .workspace-content .ops-stats article strong { font-size: 20px; overflow-wrap: anywhere; }
-  .workspace-content .ops-tabs { max-width: 100%; }
   .workspace-content .students-year-bar { align-items: stretch; }
   .workspace-content .students-year-bar .ui-select { width: 100%; max-width: 100%; }
 }
@@ -343,11 +341,6 @@ body {
 
   .workspace-content :is(.students-card-grid, .students-section-grid) {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .workspace-content :is(.schools-tabs, .ops-tabs) {
-    max-width: 100%;
-    overflow-x: auto;
   }
 
   .workspace-content :is(.schools-toolbar, .inventory-filter-bar, .users-toolbar) {

@@ -1,0 +1,30 @@
+/* School sections */
+.section-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.section-card {
+  display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 12px 8px 8px; border: 1px solid #fff; border-radius: 22px;
+  background: linear-gradient(145deg, #fffefd, #f2edf7);
+  box-shadow: 0 8px 18px rgb(67 51 88 / 12%), inset 3px 3px 6px #fff, inset -3px -4px 9px rgb(91 66 112 / 10%);
+}
+.workspace-content .section-card__open { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; min-height: 56px; padding: 4px; border: 0; border-radius: 16px; background: transparent; box-shadow: none; color: #382448; text-align: left; cursor: pointer; }
+.workspace-content .section-card__open:disabled { cursor: default; }
+.section-card__icon { display: grid; flex: 0 0 44px; place-items: center; height: 44px; border-radius: 15px; background: #fff; color: #49345f; font-size: 18px; box-shadow: 3px 4px 9px rgb(67 51 88 / 14%), inset -2px -2px 5px rgb(91 66 112 / 10%); }
+.section-card__text { display: grid; gap: 3px; min-width: 0; }
+.section-card__text strong { overflow-wrap: anywhere; font-size: 14px; }
+.section-card__text small { color: #655a72; font-size: 12px; }
+.section-card.is-archived { opacity: .72; }
+.section-card__actions { display: flex; gap: 8px; }
+.workspace-content .section-card__actions button { display: grid; place-items: center; width: 40px; height: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 14px; background: #fff; color: #49345f; cursor: pointer; box-shadow: 3px 4px 9px rgb(67 51 88 / 14%), inset -2px -2px 5px rgb(91 66 112 / 10%); }
+.workspace-content .section-card__actions button.is-danger { color: #a9263b; }
+.workspace-content .section-card__actions button:disabled { opacity: .4; cursor: default; }
+.section-card__actions svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Calendar events table on phones */
+.event-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid #fff; border-radius: 18px; background: #fffefd; box-shadow: 0 6px 14px rgb(67 51 88 / 11%), inset -3px -3px 7px rgb(91 66 112 / 8%); }
+.event-row > div { display: grid; gap: 4px; min-width: 0; }
+.event-row strong { color: #382448; font-size: 13.5px; overflow-wrap: anywhere; }
+.event-row time { color: #655a72; font-size: 12px; }
+.event-row > button { flex-shrink: 0; min-height: 40px; }
+.event-details { display: grid; gap: 14px; margin: 0 0 18px; }
+.event-details dt { color: #655a72; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.event-details dd { margin: 3px 0 0; color: #382448; overflow-wrap: anywhere; }
+.workspace-content .calendar-small-action { min-width: 64px; white-space: nowrap; }

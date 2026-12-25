@@ -1,7 +1,6 @@
 /* System Settings and Backup Management — SCAG plum, navy, gold and clay. */
 .admin-module-page { display: grid; gap: 18px; min-width: 0; align-content: start; color: var(--scag-navy-ink, #263449); }
 .admin-module-page .page-heading { margin-bottom: 0; }
-.admin-module-page > .scag-tabs { max-width: 100%; overflow-x: auto; justify-self: start; }
 .admin-stack { display: grid; gap: 18px; min-width: 0; }
 .admin-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
 .workspace-content .admin-module-page :is(.admin-card, .backup-stats > .ui-card) {
@@ -58,10 +57,6 @@
 }
 
 /* Segmented tabs and progress bar */
-.admin-module-page > .scag-tabs { display: flex; gap: 4px; padding: 5px; border-radius: 16px; background: var(--scag-lavender, #f2edf7); box-shadow: var(--scag-clay-down); }
-.admin-module-page > .scag-tabs .scag-tabs__tab { flex: none; min-height: 40px; padding: 8px 16px; border: 0; border-radius: 12px; background: transparent; color: var(--scag-plum, #49345f); font-weight: 700; font-size: 13px; cursor: pointer; }
-.admin-module-page > .scag-tabs .scag-tabs__tab[aria-selected="true"] { background: var(--scag-plum, #49345f); color: #fff; box-shadow: var(--scag-clay-up-sm); }
-.admin-module-page > .scag-tabs .scag-tabs__indicator { display: none; }
 .workspace-content .admin-module-page .page-heading > .admin-actions { flex: 0 0 auto; flex-direction: row; height: auto; align-items: center; }
 .workspace-content .admin-module-page .page-heading > .admin-actions > button { height: 44px; }
 .backup-progress progress { appearance: none; border: 0; border-radius: 999px; overflow: hidden; background: var(--scag-lavender, #f2edf7); }

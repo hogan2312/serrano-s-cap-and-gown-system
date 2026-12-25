@@ -1,3 +1,5 @@
+import { Modal } from "../../components/ui/Modal";
+import { AnimatedTabs } from "../../components/ui/AnimatedTabs";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "../../components/ui/Button";
 import { PageSkeleton } from "../../components/ui/AsyncState";
@@ -19,6 +21,7 @@ export function CalendarPage() {
   const [f, setF] = useState<Row>({});
   const [editingEventId, setEditingEventId] = useState<string | null>(null);
   const [editingTypeId, setEditingTypeId] = useState<string | null>(null);
+  const [viewing, setViewing] = useState<Row | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [referenceError, setReferenceError] = useState("");
@@ -61,6 +64,7 @@ export function CalendarPage() {
   const days = useMemo(() => buildMonthDays(month), [month]);
   const schoolFor = (id: string) => years.find((y) => String(y.id) === String(id))?.schools?.name || "School";
   const typeFor = (id: string) => types.rows.find((t) => String(t.id) === String(id))?.name || "Event";
+  const tableEvents = [...visibleEvents].sort((a, b) => String(b.event_date).localeCompare(String(a.event_date)));
   const openDay = (date: Date) => { setSelectedDate(dateKey(date)); setModal("day"); setError(""); };
   const openEvent = () => { setEditingEventId(null); setF({ event_date: selectedDate, school_academic_year_id: "", event_type_id: "", remarks: "" }); setError(""); setModal("event"); };
   const openEditEvent = (event: Row) => {
@@ -105,7 +109,7 @@ export function CalendarPage() {
   return <section className="page-container ops-page calendar-page">
     {referenceError && <Notice>{`Reference data: ${referenceError}`}</Notice>}
     <PageHead title="Calendar" subtitle="Plan graduations and important school activities." />
-    <div className="ops-tabs"><button className={tab === "events" ? "active" : ""} onClick={() => setTab("events")}>Calendar</button><button className={tab === "table" ? "active" : ""} onClick={() => setTab("table")}>Events table</button><button className={tab === "types" ? "active" : ""} onClick={() => setTab("types")}>Event types</button></div>
+    <AnimatedTabs label="Calendar views" value={tab} onChange={setTab} tabs={[{ id: "events", label: "Calendar" }, { id: "table", label: "Events table" }, { id: "types", label: "Event types" }]} />
     {(tab === "events" || tab === "table") && <div className="calendar-filter-bar" aria-label="Filter calendar events">
       <label><span>School</span><SelectInput value={schoolFilter} onChange={(e) => setSchoolFilter(e.target.value)}><option value="all">All current-year schools</option>{currentYearSchools.map((school) => <option key={school.id} value={school.id}>{school.schools?.name || "School"}</option>)}</SelectInput></label>
       <label><span>Event type</span><SelectInput value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}><option value="all">All event types</option>{types.rows.map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}</SelectInput></label>
@@ -129,10 +133,24 @@ export function CalendarPage() {
         </button>; })}
       </div>
     </div>}
-    {tab === "table" && <><div className="calendar-type-toolbar"><h3>Events</h3><span>{visibleEvents.length} shown</span></div><Table headers={["Date", "Event", "School", "Event type", "Remarks", "Action"]}>{[...visibleEvents].sort((a,b) => String(b.event_date).localeCompare(String(a.event_date))).map((ev) => <tr key={ev.id}><td>{displayDate(ev.event_date)}</td><td><strong>{ev.title}</strong></td><td>{schoolFor(ev.school_academic_year_id)}</td><td>{typeFor(ev.event_type_id)}</td><td>{ev.remarks || "—"}</td><td><Button className="calendar-small-action" variant="outline" onClick={() => { setSelectedDate(ev.event_date); openEditEvent(ev); }}>Edit</Button></td></tr>)}</Table></>}
+    {tab === "table" && <><div className="calendar-type-toolbar"><h3>Events</h3><span>{visibleEvents.length} shown</span></div><Table headers={["Date", "Event", "School", "Event type", "Remarks", "Action"]} renderMobile={(index) => { const ev = tableEvents[index]; return <article className="event-row" key={ev.id}><div><strong>{ev.title}</strong><time dateTime={ev.event_date}>{displayDate(ev.event_date)}</time></div><Button variant="outline" aria-label={`View ${ev.title}`} onClick={() => setViewing(ev)}>View</Button></article>; }}>{tableEvents.map((ev) => <tr key={ev.id}><td>{displayDate(ev.event_date)}</td><td><strong>{ev.title}</strong></td><td>{schoolFor(ev.school_academic_year_id)}</td><td>{typeFor(ev.event_type_id)}</td><td>{ev.remarks || "—"}</td><td><Button className="calendar-small-action" variant="outline" onClick={() => { setSelectedDate(ev.event_date); openEditEvent(ev); }}>Edit</Button></td></tr>)}</Table></>}
 
     {tab === "types" && <><div className="calendar-type-toolbar"><h3>Manage event types</h3><Button onClick={() => { setEditingTypeId(null); setF({ name: "" }); setModal("type"); }}>＋ Add event type</Button></div><Table headers={["Event type", "Action"]}>{types.rows.map((t) => <tr key={t.id}><td>{t.name}</td><td><Button className="calendar-small-action" variant="outline" onClick={() => { setEditingTypeId(String(t.id)); setF({ name: t.name }); setError(""); setModal("type"); }}>Edit</Button></td></tr>)}</Table></>}
 
+    <Modal open={Boolean(viewing)} title={viewing?.title ?? "Event"} onClose={() => setViewing(null)}>
+      {viewing && <>
+        <dl className="event-details">
+          <div><dt>Date</dt><dd>{displayDate(viewing.event_date)}</dd></div>
+          <div><dt>School</dt><dd>{schoolFor(viewing.school_academic_year_id)}</dd></div>
+          <div><dt>Event type</dt><dd>{typeFor(viewing.event_type_id)}</dd></div>
+          <div><dt>Remarks</dt><dd>{viewing.remarks || "—"}</dd></div>
+        </dl>
+        <div className="ui-modal__actions">
+          <Button type="button" variant="outline" onClick={() => setViewing(null)}>Close</Button>
+          <Button type="button" onClick={() => { setSelectedDate(viewing.event_date); openEditEvent(viewing); setViewing(null); }}>Edit event</Button>
+        </div>
+      </>}
+    </Modal>
     <CalendarDialogs
       modal={modal}
       busy={busy}
