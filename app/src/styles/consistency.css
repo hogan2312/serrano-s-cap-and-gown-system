@@ -1,22 +1,21 @@
 /* SCAG shared component standards: table surfaces, pagination and auth. */
-.workspace-content :is(.data-table-card,.activity-table-card,.inventory-table-card,.ops-table-wrap,.reports-table-wrap,.table-card){
+.workspace-content :is(.data-table-card, .activity-table-card, .inventory-table-card, .ops-table-wrap, .reports-table-wrap, .table-card){
   min-width:0; overflow:hidden; border:1px solid var(--scag-border); border-radius:14px; background:#fff; box-shadow:0 3px 14px rgb(27 39 72 / 4%);
 }
-.workspace-content :is(.data-table-scroll,.activity-table-scroll,.inventory-table-wrap,.ops-table-wrap,.reports-table-wrap,.table-responsive,.table-wrap){
+.workspace-content :is(.data-table-scroll, .activity-table-scroll, .inventory-table-wrap, .ops-table-wrap, .reports-table-wrap, .table-responsive, .table-wrap){
   width:100%; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain;
 }
-.workspace-content :is(.ui-table,.data-table,.activity-table,.inventory-table,.ops-table,.reports-table,table){width:100%; border-collapse:separate; border-spacing:0; margin:0;}
-.workspace-content :is(.ui-table,.data-table,.activity-table,.inventory-table,.ops-table,.reports-table,table) thead th{
+.workspace-content :is(.ui-table, .data-table, .activity-table, .inventory-table, .ops-table, .reports-table, table){width:100%; border-collapse:separate; border-spacing:0; margin:0;}
+.workspace-content :is(.ui-table, .data-table, .activity-table, .inventory-table, .ops-table, .reports-table, table) thead th{
   padding:13px 16px; background:#f6f7fb; color:#66718a; border-bottom:1px solid #e8ebf2; font-size:10px; font-weight:750; letter-spacing:.065em; line-height:1.4; text-transform:uppercase; white-space:nowrap;
 }
-.workspace-content :is(.ui-table,.data-table,.activity-table,.inventory-table,.ops-table,.reports-table,table) tbody td{
+.workspace-content :is(.ui-table, .data-table, .activity-table, .inventory-table, .ops-table, .reports-table, table) tbody td{
   padding:13px 16px; color:#34405a; border-bottom:1px solid #edf0f5; font-size:12px; line-height:1.5; vertical-align:middle;
 }
-.workspace-content :is(.ui-table,.data-table,.activity-table,.inventory-table,.ops-table,.reports-table,table) tbody tr:last-child td{border-bottom:0;}
-.workspace-content :is(.ui-table,.data-table,.activity-table,.inventory-table,.ops-table,.reports-table,table) tbody tr:hover td{background:#fafbfe;}
-.workspace-content :is(.ui-table,.data-table,.activity-table,.inventory-table,.ops-table,.reports-table,table) .ui-table__empty,
-.workspace-content :is(.ops-no-records,.activity-empty){padding:38px 16px; text-align:center; color:var(--scag-muted);}
-.workspace-content :is(.data-table-footer,.activity-table-footer){display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:13px 16px; border-top:1px solid #edf0f5; background:#fff;}
+.workspace-content :is(.ui-table, .data-table, .activity-table, .inventory-table, .ops-table, .reports-table, table) tbody tr:last-child td{border-bottom:0;}
+.workspace-content :is(.ui-table, .data-table, .activity-table, .inventory-table, .ops-table, .reports-table, table) tbody tr:hover td{background:#fafbfe;}
+.workspace-content :is(.ui-table, .data-table, .activity-table, .inventory-table, .ops-table, .reports-table, table) .ui-table__empty,.workspace-content :is(.ops-no-records, .activity-empty){padding:38px 16px; text-align:center; color:var(--scag-muted);}
+.workspace-content :is(.data-table-footer, .activity-table-footer){display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:13px 16px; border-top:1px solid #edf0f5; background:#fff;}
 .workspace-content .data-table-summary{color:#7b8498; font-size:11px;}
 .workspace-content .data-table-summary strong{color:#34405a; font-weight:700;}
 .workspace-content .data-table-controls{display:flex; align-items:center; flex-wrap:wrap; gap:14px;}
@@ -59,4 +58,4 @@
 .sign-in-card .form-error small{display:block; margin-top:4px;}
 .sign-in-footnote{margin:25px 0 0; padding-top:16px; border-top:1px solid #edf0f5; color:var(--color-text-muted-on-light); font-size:10px; line-height:1.5; text-align:center;}
 @media(max-width:560px){.sign-in-screen{padding:18px 14px;}.sign-in-card{padding:27px 22px; border-radius:16px;}.sign-in-brand{margin-bottom:26px;}}
-@media(max-width:620px){.workspace-content :is(.data-table-footer,.activity-table-footer){align-items:flex-start; flex-direction:column;}.workspace-content .data-table-controls{width:100%; justify-content:space-between;}.workspace-content .data-table-pagination{width:100%; justify-content:flex-end;}}
+@media(max-width:620px){.workspace-content :is(.data-table-footer, .activity-table-footer){align-items:flex-start; flex-direction:column;}.workspace-content .data-table-controls{width:100%; justify-content:space-between;}.workspace-content .data-table-pagination{width:100%; justify-content:flex-end;}}

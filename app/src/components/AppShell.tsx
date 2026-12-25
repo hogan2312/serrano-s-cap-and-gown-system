@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
 
@@ -116,13 +116,8 @@ function pageFromPath(pathname: string): Page | null {
 export function AppShell({ session, isOnline, onSignOut }: Props) {
   const location = useLocation();
   const navigate = useNavigate();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), []);
-
   // All navigation controls must update React Router through this single path.
   const navigateToPage = useCallback((nextPage: Page) => {
-    setMobileMenuOpen(false);
     navigate(pagePath(nextPage));
   }, [navigate]);
 
@@ -188,8 +183,6 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
       case "more":
         return (
           <MobileMoreMenu
-            open
-            onClose={() => {}}
             onNavigate={navigateToPage}
             hasPermission={hasPermission}
             isAdmin={isAdmin}
@@ -246,22 +239,8 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
   return (
     <ToastProvider>
       <div className="app-shell">
-        {mobileMenuOpen && (
-          <button
-            type="button"
-            className="sidebar-scrim is-visible"
-            aria-label="Close navigation menu"
-            onClick={closeMobileMenu}
-          />
-        )}
-        <Sidebar
-          page={page}
-          isOnline={isOnline}
-          mobileOpen={mobileMenuOpen}
-          onNavigate={navigateToPage}
-          onClose={closeMobileMenu}
-        />
-        <div className={`workspace${mobileMenuOpen ? " is-pushed" : ""}`}>
+        <Sidebar page={page} isOnline={isOnline} onNavigate={navigateToPage} />
+        <div className="workspace">
           <AppTopBar
             pageLabel={
               !resolvedPage
@@ -270,20 +249,11 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
                     ? "Roles & Permissions"
                     : page === "more" ? "More" : navigation.find((item) => item.id === page)?.label ?? "SCAG")
             }
-            onMenuClick={() => setMobileMenuOpen((open) => !open)}
-            menuOpen={mobileMenuOpen}
-            pushed={mobileMenuOpen}
             userId={session.user.id}
             email={email}
             onSignOut={onSignOut}
           />
-          <main
-            className="workspace-main scag-has-mobile-nav"
-            inert={mobileMenuOpen}
-            style={{
-              paddingBottom: "calc(72px + env(safe-area-inset-bottom, 0px))",
-            }}
-          >
+          <main className="workspace-main">
             {!isOnline && (
               <div className="network-banner" role="status">
                 You’re offline. Cached app files may be available, but changes
@@ -304,7 +274,6 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
               </Suspense>
             </div>
           </main>
-
         </div>
         {/* Keep mobile navigation outside the workspace so transforms and
             scrolling containers cannot trap its fixed positioning. */}
@@ -320,7 +289,6 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
             else if (tab === "more") navigateToPage("more");
           }}
         />
-
       </div>
     </ToastProvider>
   );

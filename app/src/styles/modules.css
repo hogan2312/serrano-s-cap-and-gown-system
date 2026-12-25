@@ -585,7 +585,7 @@ button.schools-form-progress__step { cursor:pointer; }
   font-size: 13px;
   cursor: pointer;
 }
-.sidebar-close, .sidebar-scrim { display: none; }
+.sidebar-close { display: none; }
 
 @media (max-width: 1024px) {
   .app-sidebar {
@@ -595,18 +595,6 @@ button.schools-form-progress__step { cursor:pointer; }
     box-shadow: 12px 0 35px rgb(15 23 42 / 20%);
   }
   .app-sidebar.is-open { transform: translateX(0); }
-  .sidebar-scrim {
-    position: fixed;
-    inset: 0;
-    z-index: 299;
-    display: block;
-    border: 0;
-    background: rgb(15 23 42 / 48%);
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity .2s ease, visibility .2s ease;
-  }
-  .sidebar-scrim.is-visible { opacity: 1; visibility: visible; }
   .sidebar-close {
     display: grid;
     flex: 0 0 34px;
@@ -623,7 +611,7 @@ button.schools-form-progress__step { cursor:pointer; }
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .app-sidebar, .sidebar-scrim { transition: none; }
+  .app-sidebar { transition: none; }
 }
 .app-nav-entry { min-width:0; }
 .app-nav-group-label { margin: 17px 10px 6px; color:#a997bf; font-size:10px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; }
@@ -635,20 +623,9 @@ button.schools-form-progress__step { cursor:pointer; }
 .app-sidebar__mobile-tools { display:flex; justify-content:flex-end; min-height:0; }
 .app-sidebar__mobile-tools .sidebar-close { display:none; }
 .app-sidebar__footer { gap:12px; }
-.app-profile-menu--sidebar { width:100%; min-width:0; }
-.app-profile-menu--sidebar .app-profile { width:100%; max-width:none; min-width:0; justify-content:flex-start; padding:9px 8px; border:1px solid rgb(255 255 255 / 13%); border-radius:11px; background:rgb(255 255 255 / 6%); color:#fff; }
-.app-profile-menu--sidebar .app-profile__avatar { background:#d6b65d; color:#281542; }
-.app-profile-menu--sidebar .app-profile__text { flex:1; min-width:0; }
-.app-profile-menu--sidebar .app-profile__text strong { color:#fff; }
-.app-profile-menu--sidebar .app-profile__text small { color:#cbbde2; }
-.app-profile-menu--sidebar .app-profile__chevron { flex:0 0 auto; color:#d7cce8; }
-.app-profile-menu--sidebar .app-profile-menu__panel { top:auto; right:0; bottom:calc(100% + 9px); left:0; width:100%; box-sizing:border-box; }
 @media (max-width:1024px) {
   .app-sidebar__mobile-tools { min-height:34px; margin-bottom:8px; }
   .app-sidebar__mobile-tools .sidebar-close { display:grid; }
-}
-@media (max-width:760px) {
-  .app-profile-menu--sidebar .app-profile__text { display:block; }
 }
 
 /* School management: focused, separated work areas */

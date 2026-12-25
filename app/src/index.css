@@ -52,5 +52,9 @@
 /* System Settings and Backup Management. */
 @import "./styles/admin-modules.css";
 
-/* UI fixes: must stay last. */
+/* Cross-page UI fixes. */
 @import "./styles/ui-fixes.css";
+
+/* App header and bottom navigation. */
+@import "./styles/shell-header.css";
+@import "./styles/shell-bottom-nav.css";

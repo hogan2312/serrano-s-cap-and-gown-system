@@ -2,8 +2,6 @@ import type { Page } from "../../types/navigation";
 import type { PermissionCode } from "../../types/permissions";
 
 interface MobileMoreMenuProps {
-  open: boolean;
-  onClose: () => void;
   onNavigate: (page: Page) => void;
   hasPermission: (permission: PermissionCode) => boolean;
   isAdmin: boolean;
@@ -12,16 +10,12 @@ interface MobileMoreMenuProps {
 }
 
 export function MobileMoreMenu({
-  open,
-  onClose,
   onNavigate,
   hasPermission,
   isAdmin,
   userDisplayName,
   userRoleLabel,
 }: MobileMoreMenuProps) {
-  if (!open) return null;
-
   const canReadOperations = hasPermission("operations.read") || isAdmin;
   const canReadReports = hasPermission("reports.read") || isAdmin;
   const canManageUsers = hasPermission("system.manage_users") || isAdmin;
@@ -36,13 +30,7 @@ export function MobileMoreMenu({
     canManageConfig ||
     canManageRecovery;
 
-  const go = (page: Page) => {
-    onClose();
-    onNavigate(page);
-  };
-
   return (
-    <>
       <section className="scag-mobile-more-page scag-component-pop-in" aria-label="More navigation">
         <div className="scag-mobile-more-page__intro scag-pop-item" style={{ "--pop-index": 0 } as React.CSSProperties}>
           <span className="scag-mobile-more-page__eyebrow">SCAG WORKSPACE</span>
@@ -52,19 +40,19 @@ export function MobileMoreMenu({
         </div>
           {canReadOperations && (
             <section className="scag-mobile-more-group scag-pop-item" aria-label="Operations" style={{ "--pop-index": 1 } as React.CSSProperties}>
-              <div style={{ fontSize: "0.72rem", fontWeight: 700, opacity: 0.7, marginBottom: "6px" }}>
+              <div className="scag-mobile-more-group__title">
                 OPERATIONS
               </div>
               <MenuRow
                 label="Inventory"
                 subtitle="Stock overview, movements & requests"
-                onClick={() => go("inventory")}
+                onClick={() => onNavigate("inventory")}
               />
               {canReadReports && (
                 <MenuRow
                   label="Reports"
                   subtitle="Summaries & exports"
-                  onClick={() => go("reports")}
+                  onClick={() => onNavigate("reports")}
                 />
               )}
             </section>
@@ -72,7 +60,7 @@ export function MobileMoreMenu({
 
           {hasAnyAdminItem && (
             <section className="scag-mobile-more-group scag-pop-item" aria-label="Administration" style={{ "--pop-index": 2 } as React.CSSProperties}>
-              <div style={{ fontSize: "0.72rem", fontWeight: 700, opacity: 0.7, marginBottom: "6px" }}>
+              <div className="scag-mobile-more-group__title">
                 ADMINISTRATION
               </div>
               {isAdmin && (
@@ -80,12 +68,12 @@ export function MobileMoreMenu({
                   <MenuRow
                     label="Human Resources"
                     subtitle="Employees, salary setup, payroll & advances"
-                    onClick={() => go("employees")}
+                    onClick={() => onNavigate("employees")}
                   />
                   <MenuRow
                     label="Payroll Settlements"
                     subtitle="Review & settle payroll periods"
-                    onClick={() => go("payroll")}
+                    onClick={() => onNavigate("payroll")}
                   />
                 </>
               )}
@@ -93,36 +81,34 @@ export function MobileMoreMenu({
                 <MenuRow
                   label="User Management"
                   subtitle="Accounts, roles & overrides"
-                  onClick={() => go("users")}
+                  onClick={() => onNavigate("users")}
                 />
               )}
               {canReadAudit && (
                 <MenuRow
                   label="Activity Logs"
                   subtitle="Audit trail & history"
-                  onClick={() => go("activity")}
+                  onClick={() => onNavigate("activity")}
                 />
               )}
               {canManageConfig && (
                 <MenuRow
                   label="System Settings"
                   subtitle="Branding, business options & security"
-                  onClick={() => go("settings")}
+                  onClick={() => onNavigate("settings")}
                 />
               )}
               {canManageRecovery && (
                 <MenuRow
                   label="Backup Management"
                   subtitle="Backups, verification & restore"
-                  onClick={() => go("backups")}
+                  onClick={() => onNavigate("backups")}
                 />
               )}
             </section>
           )}
 
       </section>
-
-    </>
   );
 }
 

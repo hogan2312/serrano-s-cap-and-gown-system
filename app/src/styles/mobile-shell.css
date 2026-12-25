@@ -2,43 +2,6 @@
 .scag-mobile-dashboard-wrap { display: none; }
 .scag-desktop-dashboard { display: block; }
 
-.scag-mobile-bottom-nav {
-  position: fixed !important;
-  inset-inline: 0 !important;
-  bottom: 0 !important;
-  z-index: 1200 !important;
-  display: grid;
-  min-height: calc(64px + env(safe-area-inset-bottom, 0px));
-  padding: 5px max(6px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(6px, env(safe-area-inset-left, 0px));
-  background: var(--surface-bg, #fff);
-  border-top: 1px solid var(--border-subtle, #e5e7eb);
-  box-shadow: 0 -5px 20px rgb(35 20 55 / 8%);
-  box-sizing: border-box;
-  transform: none !important;
-}
-
-.scag-mobile-nav-item {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-height: 48px;
-  padding: 8px 4px;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  color: var(--text-muted, #6b7280);
-  font-weight: 500;
-  font-size: 0.75rem;
-}
-
-.scag-mobile-nav-item.is-active {
-  color: var(--brand-primary, #6d28d9);
-  font-weight: 600;
-}
-
 .scag-mobile-dashboard {
   display: flex;
   flex-direction: column;
@@ -87,7 +50,7 @@
   color: #ffffff;
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1024px) {
   .scag-mobile-dashboard-wrap { display: none !important; }
   .scag-desktop-dashboard { display: block !important; width: 100%; }
   .scag-mobile-dashboard { padding: 2px 0 18px; }
@@ -97,27 +60,15 @@
   .scag-mobile-kpi-grid .scag-mobile-card > div:last-child { overflow-wrap: anywhere; }
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1024px) {
   /* Mobile uses bottom navigation and the More sheet, never the desktop sidebar. */
-  .app-sidebar,
-  .sidebar-scrim,
-  .mobile-menu-trigger { display: none !important; }
-  .workspace,
-  .app-topbar { margin-left: 0 !important; left: 0 !important; width: 100% !important; }
-  .workspace-main.scag-has-mobile-nav {
-    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
-  }
-  .scag-mobile-bottom-nav { display: grid !important; }
+  .app-sidebar { display: none !important; }
+  .workspace { margin-left: 0 !important; left: 0 !important; width: 100% !important; }
 }
 
-@media (min-width: 1024px) {
-  .scag-mobile-bottom-nav,
+@media (min-width: 1025px) {
   .scag-mobile-sheet-backdrop {
     display: none !important;
-  }
-
-  .workspace-main.scag-has-mobile-nav {
-    padding-bottom: 0 !important;
   }
 }
 /* Mobile multi-page student roster capture */
@@ -225,61 +176,10 @@
   .scag-pwa-update__actions { display: grid; grid-template-columns: 1fr 1fr; }
   .scag-pwa-update__actions button { min-height: 46px; }
 }
-@media (min-width: 1024px) { .scag-pwa-update { bottom: 18px; } }
-@media (prefers-reduced-motion: reduce) { .scag-mobile-nav-item, .scag-mobile-school-card__chevron { transition: none !important; } }
+@media (min-width: 1025px) { .scag-pwa-update { bottom: 18px; } }
+@media (prefers-reduced-motion: reduce) { .scag-mobile-school-card__chevron { transition: none !important; } }
 
 /* SCAG mobile navigation: compact floating dock, always horizontal. */
-@media (max-width: 1023px) {
-  .scag-mobile-bottom-nav {
-    position: fixed !important;
-    left: max(12px, env(safe-area-inset-left, 0px)) !important;
-    right: max(12px, env(safe-area-inset-right, 0px)) !important;
-    bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
-    width: auto !important;
-    min-height: 68px !important;
-    height: 68px !important;
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: stretch !important;
-    justify-content: space-around !important;
-    gap: 4px !important;
-    padding: 7px !important;
-    border: 1px solid rgb(255 255 255 / 16%) !important;
-    border-radius: 22px !important;
-    background: linear-gradient(135deg, #241238 0%, #43205f 55%, #512878 100%) !important;
-    box-shadow: 0 12px 34px rgb(31 14 49 / 30%), inset 0 1px 0 rgb(255 255 255 / 12%) !important;
-    box-sizing: border-box !important;
-    transform: none !important;
-  }
-  .scag-mobile-nav-item {
-    flex: 1 1 0 !important;
-    min-width: 0 !important;
-    min-height: 52px !important;
-    height: 52px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 2px !important;
-    padding: 5px 2px !important;
-    border: 0 !important;
-    border-radius: 15px !important;
-    background: transparent !important;
-    color: #e9dff4 !important;
-    font-size: .68rem !important;
-    font-weight: 650 !important;
-    line-height: 1.1 !important;
-    white-space: nowrap !important;
-  }
-  .scag-mobile-nav-item.is-active {
-    background: linear-gradient(145deg, #fff 0%, #f0e8f8 100%) !important;
-    color: #39204f !important;
-    box-shadow: 0 3px 12px rgb(12 4 22 / 22%), inset 0 1px 0 #fff !important;
-  }
-  .scag-mobile-nav-icon { display: block; font-size: 1.12rem; line-height: 1.1; font-weight: 800; }
-  .scag-mobile-nav-label { display: block; font-size: .66rem; letter-spacing: .01em; }
-  .workspace-main.scag-has-mobile-nav { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
-}
 
 .scag-mobile-more-page { display: grid; gap: 18px; max-width: 760px; margin: 0 auto; padding: 4px 0 22px; }
 .scag-mobile-more-page__intro { padding: 20px; border-radius: 20px; color: #fff; background: radial-gradient(circle at 90% 0%, #8053a7 0, transparent 38%), linear-gradient(135deg, #28163d, #553078); box-shadow: 0 10px 28px rgb(42 22 62 / 15%); }
@@ -296,7 +196,7 @@
 
 
 /* Mobile dashboard intentionally reuses the desktop dashboard composition. */
-@media (max-width: 1023px) {
+@media (max-width: 1024px) {
   .scag-mobile-dashboard-wrap { display: none !important; }
   .scag-desktop-dashboard { display: block !important; width: 100%; }
   .scag-desktop-dashboard .dashboard-hero { align-items: flex-start; flex-direction: column; gap: 14px; padding: 20px 17px; border-radius: 17px; }
@@ -326,21 +226,6 @@
 }
 
 /* Branded mobile header: layered purple surface, monogram and clear page hierarchy. */
-@media (max-width: 1023px) {
-  .app-topbar {
-    min-height: 72px !important; padding: max(10px, env(safe-area-inset-top)) 15px 11px !important;
-    gap: 11px !important; border: 0 !important; border-radius: 0 !important;
-    color: #fff !important; background: radial-gradient(circle at 82% -30%, rgb(190 151 220 / 35%), transparent 42%), linear-gradient(115deg, #241333 0%, #422253 58%, #59316e 100%) !important;
-    box-shadow: 0 8px 22px rgb(39 20 57 / 17%) !important;
-  }
-  .app-topbar__page { display: grid; gap: 3px; min-width: 0; padding-left: 43px; position: relative; }
-  .app-topbar__page::before { content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%); display: block; width: 34px; height: 34px; border-radius: 0; background: url("/serranos-emblem.webp") center / contain no-repeat; }
-  .app-topbar__eyebrow { display: block !important; color: #d9c7e6 !important; font-size: 8px !important; line-height: 1.2; letter-spacing: .13em !important; font-weight: 800 !important; }
-  .app-topbar__current { padding: 0 !important; border: 0 !important; color: #fff !important; font-size: 16px !important; font-weight: 750 !important; line-height: 1.2; }
-  .app-topbar__right { margin-left: auto !important; }
-  .app-topbar .notification-trigger { width: 40px; height: 40px; border: 1px solid rgb(255 255 255 / 24%); border-radius: 13px; color: #fff; background: rgb(255 255 255 / 12%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%); }
-  .app-topbar .notification-count { border-color: #422253; }
-}
 
 /* Student roster capture queue improvements */
 .scag-mobile-ocr-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -389,44 +274,10 @@
 
 
 /* Slice 4 — application shell ergonomics and responsive navigation. */
-.app-topbar {
-  position: fixed;
-  top: 0;
-  left: var(--sidebar-width, 258px);
-  right: 0;
-  z-index: 1000;
-  min-height: 68px;
-  background: color-mix(in srgb, var(--surface-bg, #fff) 92%, transparent);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-}
 .app-sidebar { z-index: 1100; }
-.sidebar-scrim { z-index: 1050; }
-.scag-mobile-bottom-nav {
-  grid-template-columns: repeat(var(--scag-nav-count, 5), minmax(0, 1fr));
-  min-height: calc(64px + env(safe-area-inset-bottom, 0px));
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-.scag-mobile-nav-item { min-width: 0; min-height: 48px; border-radius: 10px; transition: color 140ms ease, background-color 140ms ease, transform 140ms ease; }
-.scag-mobile-nav-item:active { transform: scale(.96); }
-.scag-mobile-nav-item:focus-visible { outline: 2px solid var(--focus-ring, #7650a8); outline-offset: -2px; }
-.scag-mobile-nav-item.is-active { background: color-mix(in srgb, var(--brand-primary, #68449a) 9%, transparent); }
-.scag-mobile-nav-icon { display: block; font-size: 1.2rem; line-height: 1.1; font-weight: 800; }
-.scag-mobile-nav-label { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .68rem; line-height: 1.2; }
-@media (max-width: 1023px) {
-  .app-topbar { left: 0; min-height: 62px; padding-top: max(8px, env(safe-area-inset-top, 0px)); }
+@media (max-width: 1024px) {
   .workspace { margin-left: 0; padding-top: calc(62px + env(safe-area-inset-top, 0px)); }
-  .app-sidebar, .sidebar-scrim, .mobile-menu-trigger { display: none !important; }
-  .workspace-main.scag-has-mobile-nav { padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important; }
-  .scag-mobile-bottom-nav { display: grid !important; }
-}
-@media (min-width: 1024px) {
-  .scag-mobile-bottom-nav { display: none !important; }
-  .workspace-main.scag-has-mobile-nav { padding-bottom: 0 !important; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .scag-mobile-nav-item { transition: none !important; }
-  .scag-mobile-nav-item:active { transform: none; }
+  .app-sidebar { display: none !important; }
 }
 
 
@@ -478,7 +329,7 @@
 
 
 /* Mobile homepage: use the dedicated compact dashboard, not desktop-only widgets. */
-@media (max-width: 1023px) {
+@media (max-width: 1024px) {
   .scag-mobile-dashboard-wrap { display: block !important; width: 100%; min-width: 0; }
   .scag-desktop-dashboard { display: none !important; }
   .scag-mobile-dashboard { gap: 14px; padding: 2px 0 18px; }
@@ -515,18 +366,8 @@
 }
 
 /* Mobile dashboard polish — colorful, tactile clay surfaces with a clear event grid. */
-@media (max-width: 1023px) {
+@media (max-width: 1024px) {
   /* Keep the notification affordance unmistakable against either header variant. */
-  .app-topbar .notification-center { position: relative; flex: 0 0 auto; }
-  .app-topbar .notification-trigger {
-    display: grid !important; place-items: center !important; width: 42px !important; height: 42px !important;
-    border: 1px solid #e7d9f2 !important; border-radius: 15px !important;
-    color: #4c2866 !important; background: linear-gradient(145deg, #fff, #eee5f6) !important;
-    box-shadow: 5px 5px 11px rgb(25 12 39 / 16%), -4px -4px 10px rgb(255 255 255 / 88%), inset 0 1px 0 #fff !important;
-    opacity: 1 !important; visibility: visible !important;
-  }
-  .app-topbar .notification-trigger svg { width: 20px; height: 20px; stroke: currentColor; }
-  .app-topbar .notification-count { top: -5px !important; right: -5px !important; min-width: 18px; height: 18px; border: 2px solid #fff !important; background: #e45d87 !important; color: #fff !important; font-size: 10px !important; }
 
   .scag-mobile-dashboard { gap: 16px !important; }
   .scag-mobile-dashboard > header.scag-mobile-card {

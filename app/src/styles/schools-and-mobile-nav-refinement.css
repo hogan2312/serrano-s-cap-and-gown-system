@@ -171,63 +171,8 @@
   }
   .scag-school-workspace__primary-actions > * { flex: 1 1 135px; }
   .scag-school-info-modal__grid { gap: 11px; padding: 12px; }
-  .scag-mobile-bottom-nav {
-    position: fixed !important;
-    inset-inline: 10px !important;
-    bottom: max(9px, env(safe-area-inset-bottom, 0px)) !important;
-    width: auto !important;
-    min-height: 68px !important;
-    padding: 7px 7px !important;
-    display: grid !important;
-    grid-template-columns: repeat(var(--scag-nav-count, 5), minmax(0, 1fr));
-    align-items: stretch;
-    overflow: hidden;
-    border: 1px solid rgb(255 255 255 / 25%) !important;
-    border-radius: 23px !important;
-    background: linear-gradient(145deg, #482657 0%, #291438 100%) !important;
-    box-shadow: 0 9px 24px rgb(38 20 53 / 28%), inset 1px 1px 0 rgb(255 255 255 / 18%), inset -2px -2px 7px rgb(0 0 0 / 16%) !important;
-    -webkit-backdrop-filter: blur(18px);
-    backdrop-filter: blur(18px);
-  }
-  .scag-mobile-nav-indicator {
-    position: absolute;
-    z-index: 0;
-    top: 6px;
-    bottom: 6px;
-    left: 7px;
-    width: calc((100% - 14px) / var(--scag-nav-count, 5));
-    border: 1px solid rgb(255 255 255 / 85%);
-    border-radius: 17px;
-    background: linear-gradient(145deg, #fff, #f1eaf6);
-    box-shadow: 4px 5px 12px rgb(15 7 24 / 22%), inset 2px 2px 4px rgb(255 255 255 / 95%), inset -2px -2px 5px rgb(89 57 111 / 10%);
-    transform: translateX(calc(var(--scag-active-index, 0) * 100%));
-    transition: transform 420ms cubic-bezier(.22, 1.25, .36, 1);
-    pointer-events: none;
-  }
-  .scag-mobile-nav-item {
-    z-index: 1;
-    min-width: 0;
-    min-height: 52px !important;
-    padding: 5px 2px !important;
-    gap: 3px !important;
-    color: rgb(255 255 255 / 88%) !important;
-    background: transparent !important;
-    border: 0 !important;
-    border-radius: 17px !important;
-    transition: color .22s ease, transform .2s ease !important;
-  }
-  .scag-mobile-nav-item.is-active {
-    color: #432451 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-  }
-  .scag-mobile-nav-icon { font-size: 1.08rem; line-height: 1.15; }
-  .scag-mobile-nav-label { font-size: .68rem; line-height: 1.1; font-weight: 700; }
-  .scag-mobile-nav-item:active { transform: scale(.92); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .scag-mobile-nav-indicator,
-  .scag-mobile-nav-item,
   .scag-mobile-school-card { transition: none !important; }
 }
 

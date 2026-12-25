@@ -1,0 +1,40 @@
+/* Bottom navigation (phones and tablets). This is the only file that styles it. */
+.scag-mobile-bottom-nav { display: none; }
+
+@media (max-width: 1024px) {
+  .app-shell .workspace-main { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important; }
+
+  .scag-mobile-bottom-nav {
+    position: fixed; z-index: 1000; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    left: 50%; transform: translateX(-50%);
+    display: grid; grid-template-columns: repeat(var(--scag-nav-count), minmax(0, 1fr));
+    width: min(520px, calc(100% - 20px)); padding: 7px; border: 1px solid #fff; border-radius: 28px;
+    background: linear-gradient(145deg, #fffefd 0%, #ede6f3 100%);
+    box-shadow: 0 14px 30px rgb(67 51 88 / 26%), inset 3px 3px 7px #fff, inset -5px -6px 12px rgb(91 66 112 / 15%);
+  }
+  .scag-mobile-nav-indicator {
+    position: absolute; top: 7px; bottom: 7px; left: 7px;
+    width: calc((100% - 14px) / var(--scag-nav-count));
+    transform: translateX(calc(var(--scag-active-index) * 100%));
+    transition: transform 260ms cubic-bezier(.3, 1.25, .5, 1);
+    border-radius: 21px; background: linear-gradient(145deg, #62467b, #3c264e);
+    box-shadow: 4px 6px 12px rgb(56 36 72 / 32%), inset 2px 3px 5px rgb(255 255 255 / 26%), inset -3px -4px 8px rgb(20 8 32 / 34%);
+  }
+  .scag-mobile-nav-item {
+    position: relative; z-index: 1; display: grid; justify-items: center; align-content: center; gap: 3px;
+    min-width: 0; min-height: 52px; padding: 0 2px; border: 0; border-radius: 21px; background: transparent;
+    color: #65567a; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color 180ms;
+  }
+  .scag-mobile-nav-item.is-active { color: #fff; }
+  .scag-mobile-nav-item:active .scag-mobile-nav-icon { transform: scale(.88); }
+  .scag-mobile-nav-icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 140ms; }
+  .scag-mobile-nav-label { max-width: 100%; overflow: hidden; font-size: 10.5px; font-weight: 700; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+  .scag-mobile-nav-item:focus-visible { outline: 3px solid #8a6d1d; outline-offset: -3px; }
+  .scag-mobile-nav-item.is-active:focus-visible { outline-color: #ecd99a; }
+
+  /* Hide the bar while a dialog is open. */
+  body:has([role="dialog"][aria-modal="true"]) .scag-mobile-bottom-nav { visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scag-mobile-nav-indicator, .scag-mobile-nav-icon { transition: none; }
+}

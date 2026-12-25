@@ -149,7 +149,7 @@
     background: linear-gradient(145deg, #fff 0%, #eee7f3 100%);
     box-shadow: var(--scag-clay-shadow-raised);
   }
-  .mobile-more-page :is(.mobile-more-hero, .more-hero, .mobile-workspace-card) :is(h1,h2,h3,strong,p,span) {
+  .mobile-more-page :is(.mobile-more-hero, .more-hero, .mobile-workspace-card) :is(h1, h2, h3, strong, p, span) {
     color: inherit; opacity: 1;
   }
 }

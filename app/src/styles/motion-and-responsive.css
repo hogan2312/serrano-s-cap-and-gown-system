@@ -33,14 +33,11 @@ body,
 @media (pointer: coarse), (max-width: 768px) {
   .ui-button,
   .scag-select__trigger,
-  .mobile-menu-trigger,
-  .notification-trigger,
   .pagination-btn,
   .data-table-pagination button,
   .data-table-mobile-more,
   .ui-modal__close,
   .scag-select__clear,
-  .notification-panel__actions button,
   .confirm-dialog__actions button {
     min-width: var(--hit-target-min);
     min-height: var(--hit-target-min);

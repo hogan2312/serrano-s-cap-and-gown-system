@@ -9,62 +9,41 @@
 }
 
 /* Native text controls and common SCAG form fields */
-:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea,
-  .ui-input, .ui-select, .ui-textarea, .scag-select__trigger, .scag-select__search,
-  .activity-filter-field, .confirm-dialog__field, .students-native-picker__input,
-  .scg-auth__field, .sign-in-field, .scag-mobile-search-field) {
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea, .ui-input, .ui-select, .ui-textarea, .scag-select__trigger, .scag-select__search, .activity-filter-field, .confirm-dialog__field, .students-native-picker__input, .scg-auth__field, .sign-in-field, .scag-mobile-search-field) {
   border-color: var(--scag-clay-control-border);
   box-shadow: var(--scag-clay-control-shadow);
   transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
 }
 
-:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea,
-  .ui-input, .ui-select, .ui-textarea, .scag-select__trigger, .scag-select__search,
-  .activity-filter-field, .confirm-dialog__field, .students-native-picker__input,
-  .scg-auth__field, .sign-in-field, .scag-mobile-search-field):focus,
-:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea,
-  .ui-input, .ui-select, .ui-textarea, .scag-select__trigger, .scag-select__search,
-  .activity-filter-field, .confirm-dialog__field, .students-native-picker__input,
-  .scg-auth__field, .sign-in-field, .scag-mobile-search-field):focus-visible {
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea, .ui-input, .ui-select, .ui-textarea, .scag-select__trigger, .scag-select__search, .activity-filter-field, .confirm-dialog__field, .students-native-picker__input, .scg-auth__field, .sign-in-field, .scag-mobile-search-field):focus, :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea, .ui-input, .ui-select, .ui-textarea, .scag-select__trigger, .scag-select__search, .activity-filter-field, .confirm-dialog__field, .students-native-picker__input, .scg-auth__field, .sign-in-field, .scag-mobile-search-field):focus-visible {
   outline: none;
   border-color: rgba(103, 67, 128, .52);
   box-shadow: var(--scag-clay-control-shadow), var(--scag-clay-focus);
 }
 
 /* Form group surfaces: preserve their current padding and layout. */
-:where(.form-card, .form-section, .finance-form, .inventory-form, .ops-form,
-  .schools-form, .schools-section-form, .students-form, .user-form, .calendar-event-form) {
+:where(.form-card, .form-section, .finance-form, .inventory-form, .ops-form, .schools-form, .schools-section-form, .students-form, .user-form, .calendar-event-form) {
   border-color: rgba(91, 62, 111, .10);
 }
 
 /* Raised tactile buttons. Keep semantic colors from the existing design system. */
-:where(button, .ui-button, .button-primary, .button-secondary, .primary-button,
-  .secondary-button, .btn-primary, .btn-secondary, .btn-danger,
-  .auth-link-button, .scg-auth__link-btn, .scg-install-banner__btn,
-  .scg-install-banner__btn--primary, .scg-install-banner__btn--ghost,
-  .password-visibility-toggle, .sign-in-password-toggle, .calendar-form-close) {
+:where(button, .ui-button, .button-primary, .button-secondary, .primary-button, .secondary-button, .btn-primary, .btn-secondary, .btn-danger, .auth-link-button, .scg-auth__link-btn, .scg-install-banner__btn, .scg-install-banner__btn--primary, .scg-install-banner__btn--ghost, .password-visibility-toggle, .sign-in-password-toggle, .calendar-form-close) {
   transition: transform .16s ease, box-shadow .18s ease, filter .18s ease, background-color .18s ease;
 }
 
-:where(.ui-button, .button-primary, .button-secondary, .primary-button,
-  .secondary-button, .btn-primary, .btn-secondary, .btn-danger,
-  .scg-install-banner__btn--primary, .scg-install-banner__btn--ghost) {
+:where(.ui-button, .button-primary, .button-secondary, .primary-button, .secondary-button, .btn-primary, .btn-secondary, .btn-danger, .scg-install-banner__btn--primary, .scg-install-banner__btn--ghost) {
   box-shadow: var(--scag-clay-raised-shadow);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  :where(.ui-button, .button-primary, .button-secondary, .primary-button,
-    .secondary-button, .btn-primary, .btn-secondary, .btn-danger,
-    .scg-install-banner__btn--primary, .scg-install-banner__btn--ghost):hover {
+  :where(.ui-button, .button-primary, .button-secondary, .primary-button, .secondary-button, .btn-primary, .btn-secondary, .btn-danger, .scg-install-banner__btn--primary, .scg-install-banner__btn--ghost):hover {
     transform: translateY(-1px);
     filter: saturate(1.035);
     box-shadow: 4px 5px 10px rgba(66, 42, 81, .13), -3px -3px 8px rgba(255,255,255,.9);
   }
 }
 
-:where(.ui-button, .button-primary, .button-secondary, .primary-button,
-  .secondary-button, .btn-primary, .btn-secondary, .btn-danger,
-  .scg-install-banner__btn--primary, .scg-install-banner__btn--ghost):active {
+:where(.ui-button, .button-primary, .button-secondary, .primary-button, .secondary-button, .btn-primary, .btn-secondary, .btn-danger, .scg-install-banner__btn--primary, .scg-install-banner__btn--ghost):active {
   transform: translateY(1px) scale(.985);
   box-shadow: inset 2px 2px 5px rgba(45, 28, 58, .13), inset -2px -2px 5px rgba(255,255,255,.18);
 }

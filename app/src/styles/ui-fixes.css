@@ -6,17 +6,8 @@
 .workspace-content :is(.page-heading, .ui-page-header) .eyebrow { color: #7a6012 !important; }
 
 /* 2. Desktop header: title line and notification bell were white on white. */
-@media (min-width: 761px) {
-  .app-topbar .app-topbar__eyebrow { color: #7a6012 !important; }
-  .app-topbar .notification-trigger,
-  .app-topbar .notification-trigger svg { color: #49345f !important; }
-  .app-topbar .notification-trigger { border: 1px solid #e5dbea; border-radius: 12px; background: #fffefa; box-shadow: 3px 3px 8px rgb(67 51 88 / 10%); }
-}
 
 /* 3. Mobile header: the title was indented by the hidden menu button's column. */
-@media (max-width: 760px) {
-  .app-topbar .app-topbar__page { grid-column: 1 / span 2; min-width: 0; }
-}
 
 /* 4. Dashboard greeting: white text had been left on a near-white card. */
 .workspace-content .dashboard-page.dashboard-redesign .dashboard-hero {
@@ -49,8 +40,7 @@
 .app-shell :is(button, a, input, select, textarea, [tabindex]):focus-visible {
   outline: 3px solid #8a6d1d !important; outline-offset: 2px;
 }
-.app-sidebar :is(button, a):focus-visible,
-.app-shell .scag-mobile-bottom-nav :is(button, a):focus-visible { outline-color: #ecd99a !important; }
+.app-sidebar :is(button, a):focus-visible { outline-color: #ecd99a !important; }
 
 /* 9. Comfortable touch targets for small text links. */
 .workspace-content .dashboard-page :is(.dashboard-calendar-grid) a { display: inline-flex; align-items: center; min-height: 36px; }
@@ -67,9 +57,6 @@
 }
 
 /* 12. Phone header: title was indented for a menu button that is hidden. */
-@media (max-width: 760px) {
-  .app-shell .app-topbar .app-topbar__page { padding-left: 0 !important; }
-}
 
 /* 13. Phone Finance tabs: three equal columns instead of being cut off. */
 @media (max-width: 620px) {

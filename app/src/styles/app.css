@@ -279,46 +279,17 @@ body {
   max-width: 100%;
 }
 
-.workspace-content :is(
-  .dashboard-page,
-  .schools-page,
-  .students-page,
-  .inventory-page,
-  .users-page,
-  .roles-page,
-  .activity-page,
-  .ops-page,
-  .page-container,
-  .panel,
-  .ui-card
-) {
+.workspace-content :is(.dashboard-page, .schools-page, .students-page, .inventory-page, .users-page, .roles-page, .activity-page, .ops-page, .page-container, .panel, .ui-card) {
   width: 100%;
   max-width: 100%;
   min-width: 0;
 }
 
-.workspace-content :is(
-  .metric-grid,
-  .content-grid,
-  .ops-stats,
-  .students-card-grid,
-  .students-section-grid,
-  .inventory-metrics
-) {
+.workspace-content :is(.metric-grid, .content-grid, .ops-stats, .students-card-grid, .students-section-grid, .inventory-metrics) {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.workspace-content :is(
-  .page-heading,
-  .ui-page-header,
-  .panel-heading,
-  .students-panel-heading,
-  .students-school-summary,
-  .students-year-bar,
-  .students-list-toolbar,
-  .users-toolbar,
-  .activity-filters
-) {
+.workspace-content :is(.page-heading, .ui-page-header, .panel-heading, .students-panel-heading, .students-school-summary, .students-year-bar, .students-list-toolbar, .users-toolbar, .activity-filters) {
   min-width: 0;
   max-width: 100%;
 }
@@ -327,15 +298,7 @@ body {
   max-width: 100%;
 }
 
-.workspace-content :is(
-  .ops-table-wrap,
-  .inventory-table-wrap,
-  .data-table-wrap,
-  .data-table-scroll,
-  .activity-table-scroll,
-  .students-preview-table,
-  .table-wrap
-) {
+.workspace-content :is(.ops-table-wrap, .inventory-table-wrap, .data-table-wrap, .data-table-scroll, .activity-table-scroll, .students-preview-table, .table-wrap) {
   width: 100%;
   max-width: 100%;
   min-width: 0;
