@@ -24,6 +24,6 @@ dist-ssr
 *.sw?
 
 # Local database backups contain private business/student records
-backups/
+
 *.dump
 *.sql.bak

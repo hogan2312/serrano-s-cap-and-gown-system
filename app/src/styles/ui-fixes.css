@@ -1,0 +1,90 @@
+/* SCAG UI fixes. Keep this as the LAST import in index.css.
+   Each block repairs a conflict between earlier stylesheets. */
+
+/* 1. Small headings were pale lavender (a surface colour) on a light page. */
+.workspace-content .eyebrow,
+.workspace-content :is(.page-heading, .ui-page-header) .eyebrow { color: #7a6012 !important; }
+
+/* 2. Desktop header: title line and notification bell were white on white. */
+@media (min-width: 761px) {
+  .app-topbar .app-topbar__eyebrow { color: #7a6012 !important; }
+  .app-topbar .notification-trigger,
+  .app-topbar .notification-trigger svg { color: #49345f !important; }
+  .app-topbar .notification-trigger { border: 1px solid #e5dbea; border-radius: 12px; background: #fffefa; box-shadow: 3px 3px 8px rgb(67 51 88 / 10%); }
+}
+
+/* 3. Mobile header: the title was indented by the hidden menu button's column. */
+@media (max-width: 760px) {
+  .app-topbar .app-topbar__page { grid-column: 1 / span 2; min-width: 0; }
+}
+
+/* 4. Dashboard greeting: white text had been left on a near-white card. */
+.workspace-content .dashboard-page.dashboard-redesign .dashboard-hero {
+  background: radial-gradient(circle at 88% 8%, rgb(197 164 93 / 26%), transparent 30%),
+    linear-gradient(135deg, #49345f 0%, #382448 72%, #5a426d 100%) !important;
+}
+.workspace-content .dashboard-page.dashboard-redesign .dashboard-hero :is(h1, p, span) { color: #fff !important; }
+.workspace-content .dashboard-page.dashboard-redesign .dashboard-hero .dashboard-hero__eyebrow { color: #ecd99a !important; }
+.workspace-content .dashboard-page .dashboard-shortcuts { margin-bottom: 18px; }
+@media (min-width: 761px) { .workspace-content .dashboard-page .dashboard-hero { margin-bottom: 18px !important; } }
+
+/* 5. Sidebar logo sat in a grey box. */
+.app-sidebar .app-sidebar__brand-header { background: transparent !important; }
+
+/* 6. Search and filter fields drew a box inside a box, behind their labels. */
+.workspace-content :is(.activity-search-wrap, .inventory-filter-panel__search) {
+  background: transparent !important; box-shadow: none !important; outline: 0 !important;
+}
+.workspace-content :is(.activity-search-wrap, .inventory-filter-panel__search) input {
+  border: 1px solid #d8cce0 !important; background: #fffefa !important;
+}
+.workspace-content .calendar-filter-bar .scag-select :is(select, button) {
+  border: 0 !important; background-color: transparent !important; box-shadow: none !important;
+}
+
+/* 7. Readable secondary text. */
+.workspace-content :is(.muted, .helper-text, .page-heading p, small) { color: #655a72; }
+
+/* 8. One clear keyboard focus ring everywhere. */
+.app-shell :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid #8a6d1d !important; outline-offset: 2px;
+}
+.app-sidebar :is(button, a):focus-visible,
+.app-shell .scag-mobile-bottom-nav :is(button, a):focus-visible { outline-color: #ecd99a !important; }
+
+/* 9. Comfortable touch targets for small text links. */
+.workspace-content .dashboard-page :is(.dashboard-calendar-grid) a { display: inline-flex; align-items: center; min-height: 36px; }
+
+/* 10. Tabs that do not fit on a phone scroll instead of being cut off. */
+@media (max-width: 620px) {
+  .workspace-content [role="tablist"] { max-width: 100%; overflow-x: auto; scrollbar-width: thin; }
+  .workspace-content [role="tablist"] > * { flex-shrink: 0; }
+}
+
+/* 11. Respect the device's reduced-motion setting. */
+@media (prefers-reduced-motion: reduce) {
+  .app-shell *, .app-shell *::before, .app-shell *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* 12. Phone header: title was indented for a menu button that is hidden. */
+@media (max-width: 760px) {
+  .app-shell .app-topbar .app-topbar__page { padding-left: 0 !important; }
+}
+
+/* 13. Phone Finance tabs: three equal columns instead of being cut off. */
+@media (max-width: 620px) {
+  .workspace-content .finance-tabs.finance-route-tabs {
+    display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; overflow: visible;
+  }
+  .workspace-content .finance-route-tabs .finance-tab {
+    min-width: 0 !important; width: auto !important; padding-inline: 4px; white-space: normal;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; line-height: 1.25; text-align: center;
+  }
+}
+
+/* 14. Form fields need space between them so each label belongs to its own box. */
+.user-form .user-form__grid { display: grid !important; gap: 14px !important; }
+
+/* 15. Sign-in: headline was dark purple on dark purple; stray shade behind labels. */
+.scg-auth__headline { color: #fff !important; }
+.scg-auth__field, .scg-auth__label-row { background: transparent !important; box-shadow: none !important; }

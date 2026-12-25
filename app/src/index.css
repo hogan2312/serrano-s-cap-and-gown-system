@@ -51,3 +51,6 @@
 
 /* System Settings and Backup Management. */
 @import "./styles/admin-modules.css";
+
+/* UI fixes: must stay last. */
+@import "./styles/ui-fixes.css";
