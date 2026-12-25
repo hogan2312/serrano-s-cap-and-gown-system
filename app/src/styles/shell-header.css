@@ -1,7 +1,11 @@
 /* App header, notification panel and account menu. This is the only file that styles them. */
 :root { --shell-header-h: 84px; }
 
-.app-shell .workspace { padding-top: var(--shell-header-h) !important; }
+.app-shell .workspace {
+  padding-top: var(--shell-header-h) !important;
+  /* Any of these would make the fixed header scroll away with the page. */
+  transform: none !important; will-change: auto !important; filter: none !important;
+}
 
 /* The header floats as a clay bar on every screen size. */
 .app-topbar {
@@ -11,10 +15,22 @@
   box-shadow: 0 10px 24px rgb(67 51 88 / 14%), inset 3px 3px 6px #fff, inset -4px -5px 10px rgb(91 66 112 / 11%);
 }
 .app-topbar__brand { display: none; }
-.app-topbar__page { display: grid; min-width: 0; gap: 2px; line-height: 1.2; }
+.app-topbar__titles { display: grid; min-width: 0; line-height: 1.2; }
+.app-topbar__layer { display: grid; grid-area: 1 / 1; align-content: center; gap: 2px; min-width: 0; transition: opacity 180ms, transform 220ms; }
 .app-topbar__eyebrow, .app-topbar__current { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app-topbar__eyebrow { color: #7a6012; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .app-topbar__current { color: #382448; font-family: Fraunces, Georgia, serif; font-size: 18px; font-weight: 700; }
+.app-topbar__page { opacity: 0; transform: translateY(10px); pointer-events: none; }
+.app-topbar.is-scrolled .app-topbar__page { opacity: 1; transform: none; }
+.app-topbar.is-scrolled .app-topbar__home { opacity: 0; transform: translateY(-10px); }
+/* The sidebar already shows the business name on desktop. */
+@media (min-width: 1025px) {
+  .app-topbar__home { visibility: hidden; }
+  .app-topbar { transition: background-color 180ms, border-color 180ms, box-shadow 180ms; }
+  /* An empty bar looks odd at the top of a page: show it only once it has a title. */
+  .app-topbar:not(.is-scrolled) { border-color: transparent; background: transparent; box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) { .app-topbar__layer { transition: none; } }
 .app-topbar__right { display: flex; flex-shrink: 0; align-items: center; gap: 10px; margin-left: auto; }
 
 /* Raised clay buttons: bell and account */
@@ -72,7 +88,7 @@
 @media (min-width: 1025px) {
   :root { --sidebar-width: 260px; }
   .app-shell .app-sidebar { box-sizing: border-box; width: var(--sidebar-width) !important; min-width: 0; }
-  .app-shell .workspace { margin-left: var(--sidebar-width) !important; transform: none !important; will-change: auto !important; }
+  .app-shell .workspace { margin-left: var(--sidebar-width) !important; }
 }
 
 /* Phones and tablets: full width, with the logo. */

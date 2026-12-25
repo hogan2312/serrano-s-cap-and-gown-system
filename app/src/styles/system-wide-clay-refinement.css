@@ -33,7 +33,7 @@ body { background: var(--color-background, #f5f2f7); color: var(--scag-navy-ink)
   background: linear-gradient(145deg, var(--scag-offwhite), #f8f4fa);
   box-shadow: var(--scag-clay-raised);
 }
-.workspace-content :is(.finance-summary-card, .scag-mobile-card, .inventory-mobile-item, .finance-mobile-record, .data-table-mobile-card, .ops-table-mobile-card) {
+.workspace-content :is(.scag-mobile-card, .inventory-mobile-item, .finance-mobile-record, .data-table-mobile-card, .ops-table-mobile-card) {
   border: 1px solid rgb(255 255 255 / 90%);
   border-radius: 15px;
   background: linear-gradient(145deg, #fffefa, #f6f1f8);

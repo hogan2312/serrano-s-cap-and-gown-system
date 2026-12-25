@@ -7,7 +7,7 @@ import { DataTable } from "../../components/ui/DataTable";
 import { ErrorState } from "../../components/ui/AsyncState";
 import { Input } from "../../components/ui/Input";
 import { StatusBadge } from "../../components/ui/StatusBadge";
-import { useNotifications } from "../../components/ui/ToastProvider";
+import { useNotifications } from "../../lib/toast";
 import { settingsKey, useAppSettings } from "../../hooks/useAppSettings";
 import { formatDateTime } from "../../lib/appConfig";
 import { errorText, rpc } from "../settings/settings.api";

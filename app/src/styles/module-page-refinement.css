@@ -88,13 +88,6 @@
 .inventory-page .inventory-attention-section { border-color: #e8d7b6; background: linear-gradient(145deg, #fffefa, #fbf5e9); }
 
 /* Finance and payroll: restrained financial hierarchy and readable records. */
-.finance-page .finance-summary-card, .payroll-page .finance-summary-card {
-  border: 1px solid #e7deec;
-  border-radius: 16px;
-  background: linear-gradient(145deg, #fffefa, #f5f0f8);
-  box-shadow: var(--scag-clay-up-sm);
-}
-.finance-page .finance-summary-card :is(strong, b), .payroll-page .finance-summary-card :is(strong, b) { color: #30263b; }
 .finance-page .finance-legend, .finance-page .finance-balance-row { color: #51465e; }
 .finance-page .finance-records-panel, .payroll-page .payroll-panel { min-width: 0; }
 .finance-page .finance-mobile-record, .payroll-page .finance-mobile-record { padding: 14px; }

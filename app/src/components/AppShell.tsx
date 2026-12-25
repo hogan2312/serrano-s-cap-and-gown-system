@@ -53,7 +53,6 @@ import { Sidebar } from "./layout/Sidebar";
 import { AppTopBar } from "./layout/AppTopBar";
 import { MobileBottomNav, pageToMobileTab } from "./layout/MobileBottomNav";
 import { MobileMoreMenu } from "./layout/MobileMoreMenu";
-import { ToastProvider } from "./ui/ToastProvider";
 import { PageSkeleton } from "./ui/AsyncState";
 import { PageNotFound } from "./PageNotFound";
 import { usePermissions } from "../hooks/usePermissions";
@@ -237,7 +236,6 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
   }
 
   return (
-    <ToastProvider>
       <div className="app-shell">
         <Sidebar page={page} isOnline={isOnline} onNavigate={navigateToPage} />
         <div className="workspace">
@@ -290,6 +288,5 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
           }}
         />
       </div>
-    </ToastProvider>
   );
 }

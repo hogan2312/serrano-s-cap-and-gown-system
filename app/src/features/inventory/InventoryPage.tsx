@@ -1,3 +1,4 @@
+import { notify } from "../../lib/toast";
 import { AnimatedTabs } from "../../components/ui/AnimatedTabs";
 import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -14,7 +15,7 @@ import { TablePagination } from "../../components/ui/TablePagination";
 import { Skeleton } from "../../components/ui/Skeleton";
 import { queryKeys } from "../../lib/query/queryKeys";
 import { InventoryDialogs } from "./components/InventoryDialogs";
-import type { ItemType, Condition, InventoryItem, ModalKind, Notice, CategoryFilter, PendingConfirmation } from "./inventory.types";
+import type { ItemType, Condition, InventoryItem, ModalKind, CategoryFilter, PendingConfirmation } from "./inventory.types";
 import { itemLabel, itemDetails, errorMessage, filterInventoryItems, summarizeInventory } from "./inventory.utils";
 
 export default function InventoryPage() {
@@ -44,7 +45,6 @@ export default function InventoryPage() {
   const items = inventoryQuery.data ?? [];
   const loading = inventoryQuery.isPending;
   const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState<Notice>(null);
   const [modal, setModal] = useState<ModalKind>(null);
   const [pendingConfirmation, setPendingConfirmation] = useState<PendingConfirmation>(null);
   const [page, setPage] = useState(1);
@@ -68,15 +68,10 @@ export default function InventoryPage() {
   const [remarks, setRemarks] = useState("");
   const [fromCondition, setFromCondition] = useState<Condition>("good");
   const [toCondition, setToCondition] = useState<Condition>("needs_repair");
-  useEffect(() => {
-    if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(null), 4500);
-    return () => window.clearTimeout(timer);
-  }, [notice]);
 
   useEffect(() => {
     if (!inventoryQuery.isError) return;
-    setNotice({ kind: "error", text: errorMessage(inventoryQuery.error) });
+    notify(errorMessage(inventoryQuery.error), { type: "danger" });
   }, [inventoryQuery.isError, inventoryQuery.error]);
 
   const gowns = useMemo(
@@ -134,7 +129,6 @@ export default function InventoryPage() {
 
   async function submit(action: () => Promise<void>, success: string) {
     setSaving(true);
-    setNotice(null);
     try {
       await action();
       resetModal();
@@ -142,9 +136,9 @@ export default function InventoryPage() {
         queryClient.invalidateQueries({ queryKey: queryKeys.inventory.items }),
         queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all }),
       ]);
-      setNotice({ kind: "success", text: success });
+      notify(success);
     } catch (error) {
-      setNotice({ kind: "error", text: errorMessage(error) });
+      notify(errorMessage(error), { type: "danger" });
     } finally {
       setSaving(false);
     }
@@ -196,15 +190,15 @@ export default function InventoryPage() {
     event.preventDefault();
     const adjustment = Number(delta);
     if (!selectedItem) {
-      setNotice({ kind: "error", text: "Select an inventory item first." });
+      notify("Select an inventory item first.", { type: "danger" });
       return;
     }
     if (!Number.isInteger(adjustment) || adjustment === 0) {
-      setNotice({ kind: "error", text: "Enter a non-zero whole-number adjustment." });
+      notify("Enter a non-zero whole-number adjustment.", { type: "danger" });
       return;
     }
     if (!remarks.trim()) {
-      setNotice({ kind: "error", text: "Provide a reason for the stock adjustment." });
+      notify("Provide a reason for the stock adjustment.", { type: "danger" });
       return;
     }
     setPendingConfirmation("adjust");
@@ -214,11 +208,11 @@ export default function InventoryPage() {
     event.preventDefault();
     const requestedQuantity = Number(quantity);
     if (!selectedItem || !Number.isInteger(requestedQuantity) || requestedQuantity < 1 || requestedQuantity > sourceQuantity) {
-      setNotice({ kind: "error", text: "Enter a valid quantity within the selected condition's available amount." });
+      notify("Enter a valid quantity within the selected condition's available amount.", { type: "danger" });
       return;
     }
     if (fromCondition === toCondition) {
-      setNotice({ kind: "error", text: "Choose a different destination condition." });
+      notify("Choose a different destination condition.", { type: "danger" });
       return;
     }
     setPendingConfirmation("condition");
@@ -278,17 +272,6 @@ export default function InventoryPage() {
         </div>
       </header>
 
-      {notice && (
-        <div
-          className={`inventory-notice inventory-notice--${notice.kind}`}
-          role={notice.kind === "error" ? "alert" : "status"}
-        >
-          <span>{notice.text}</span>
-          <button onClick={() => setNotice(null)} aria-label="Dismiss">
-            ×
-          </button>
-        </div>
-      )}
 
       <section className="scag-mobile-inventory-overview" aria-label="Inventory overview">
         <div className="scag-mobile-inventory-summary">

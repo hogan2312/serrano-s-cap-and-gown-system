@@ -8,6 +8,7 @@ import { queryClient } from "./lib/query/queryClient";
 import App from "./app/App.tsx";
 import PWAUpdatePrompt from "./components/PWAUpdatePrompt";
 import PWAInstallPrompt from "./components/PWAInstallPrompt";
+import { Toaster } from "./components/ui/Toaster";
 
 window.addEventListener("error", (event) => {
   console.error(
@@ -26,6 +27,7 @@ createRoot(document.getElementById("root")!).render(
         <App />
         <PWAUpdatePrompt />
         <PWAInstallPrompt />
+        <Toaster />
       </BrowserRouter>
     </QueryClientProvider>
   </StrictMode>,

@@ -189,12 +189,8 @@ button.schools-form-progress__step { cursor:pointer; }
 .calendar-week-event-arrow{color:#8b93a2;font-size:22px}
 .finance-page { display: grid; gap: 20px; min-width: 0; }
 .finance-actions { display: flex; flex-wrap: wrap; gap: 9px; }
-.finance-summary-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; }
-.finance-summary-card,.finance-panel { min-width: 0; border: 1px solid #e9e3ef; border-radius: 16px; background: #fff; box-shadow: 0 8px 24px rgb(40 21 66 / 4%); }
-.finance-summary-card { display: grid; gap: 5px; padding: 14px 16px; }
-.finance-summary-card span { color: #766b83; font-size: 13px; font-weight: 700; }
-.finance-summary-card strong { color: #281542; font-size: clamp(19px,1.7vw,25px); overflow-wrap: anywhere; }
-.finance-summary-card small,.finance-panel-heading p,.finance-balance-row small { color: #8a8094; font-size: 11px; }
+.finance-panel { min-width: 0; border: 1px solid #e9e3ef; border-radius: 16px; background: #fff; box-shadow: 0 8px 24px rgb(40 21 66 / 4%); }
+.finance-panel-heading p,.finance-balance-row small { color: #8a8094; font-size: 11px; }
 .finance-overview-grid { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 14px; }
 .finance-panel { padding: 20px; }
 .finance-panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
@@ -220,9 +216,8 @@ button.schools-form-progress__step { cursor:pointer; }
 .finance-page .ops-table-wrap { max-width: 100%; overflow-x: auto; }
 .finance-page .ops-table { min-width: 680px; }
 .finance-section-actions { display: flex; gap: 8px; }
-@media(max-width:1000px) { .finance-summary-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media(max-width:760px) { .finance-overview-grid { grid-template-columns: minmax(0,1fr); }.finance-panel { padding: 15px; }.finance-chart-layout { gap: 20px; }.finance-donut { flex-basis: 145px; width:145px;height:145px; }.finance-donut>div { width:105px;height:105px; }.finance-legend { min-width: 0; }.finance-actions { width:100%; }.finance-actions button { flex:1; } }
-@media(max-width:420px) { .finance-chart-layout { flex-direction: column; }.finance-legend { width:100%; }.finance-summary-card { padding: 13px; } }
+@media(max-width:420px) { .finance-chart-layout { flex-direction: column; }.finance-legend { width:100%; } }
 
 /* Separate finance records into focused, switchable sections. */
 .finance-records-section { display: grid; gap: 12px; min-width: 0; }
@@ -308,36 +303,6 @@ button.schools-form-progress__step { cursor:pointer; }
   padding: 30px !important;
   color: #888197 !important;
 }
-.inventory-notice {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: center;
-  padding: 12px 15px;
-  border-radius: 10px;
-  margin-bottom: 16px;
-  font-size: 13px;
-}
-.inventory-notice button {
-  flex: 0 0 28px;
-  width: 28px;
-  height: 28px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  font-size: 20px;
-  cursor: pointer;
-}
-.inventory-notice--success {
-  color: #17623d;
-  background: #eaf8f0;
-  border: 1px solid #b9e4ca;
-}
-.inventory-notice--error {
-  color: #8b2929;
-  background: #fff0f0;
-  border: 1px solid #f0c5c5;
-}
 .inventory-form {
   display: grid;
   gap: 15px;
@@ -354,9 +319,6 @@ button.schools-form-progress__step { cursor:pointer; }
   justify-content: flex-end;
   gap: 9px;
   margin-top: 8px;
-}
-.inventory-page .data-table-footer {
-  margin-top: 12px;
 }
 .inventory-page .ui-button {
   white-space: nowrap;
@@ -694,7 +656,6 @@ button.schools-form-progress__step { cursor:pointer; }
   .payroll-actions { grid-template-columns: minmax(0,1fr); }
   .payroll-actions > button:last-child:nth-child(odd) { grid-column: auto; }
   .payroll-row-actions { grid-template-columns: minmax(0,1fr); }
-  .payroll-page .finance-summary-grid { grid-template-columns: minmax(0,1fr); }
 }
 .inventory-attention-page { margin-top: 0; }
 

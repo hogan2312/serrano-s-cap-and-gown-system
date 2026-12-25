@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { useNotifications } from "../../components/ui/ToastProvider";
+import { useNotifications } from "../../lib/toast";
 import { Select } from "../../components/ui/Select";
 import { getSupabaseClient } from "../../lib/supabase";
 

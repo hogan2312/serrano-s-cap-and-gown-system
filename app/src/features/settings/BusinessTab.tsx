@@ -9,7 +9,7 @@ import { FormField } from "../../components/ui/FormField";
 import { Input } from "../../components/ui/Input";
 import { Select } from "../../components/ui/Select";
 import { StatusBadge } from "../../components/ui/StatusBadge";
-import { useNotifications } from "../../components/ui/ToastProvider";
+import { useNotifications } from "../../lib/toast";
 import type { SettingsSection } from "../../hooks/useAppSettings";
 import type { BusinessSettings, GownColor } from "../../lib/appConfig";
 import { errorText, rpc } from "./settings.api";

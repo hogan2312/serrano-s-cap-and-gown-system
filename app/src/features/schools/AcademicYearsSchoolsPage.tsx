@@ -10,7 +10,7 @@ import { FormField } from "../../components/ui/FormField";
 import { Input } from "../../components/ui/Input";
 import { Select } from "../../components/ui/Select";
 import { StatusBadge } from "../../components/ui/StatusBadge";
-import { Toast } from "../../components/ui/Toast";
+import { notify as toast } from "../../lib/toast";
 import { usePermissions } from "../../hooks/usePermissions";
 import { getSupabaseClient } from "../../lib/supabase";
 import { queryKeys } from "../../lib/query/queryKeys";
@@ -50,11 +50,6 @@ export default function AcademicYearsSchoolsPage() {
   const [sections, setSections] = useState<SchoolSection[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<{
-    id: number;
-    text: string;
-    type: "success" | "danger";
-  } | null>(null);
   const [confirmation, setConfirmation] = useState<ConfirmationRequest | null>(
     null,
   );
@@ -128,9 +123,7 @@ export default function AcademicYearsSchoolsPage() {
     });
   }, [schoolYears, selectedYearId, showArchived, schoolSearch]);
 
-  const notify = (text: string, type: "success" | "danger" = "success") =>
-    setNotice({ id: Date.now() + Math.random(), text, type });
-  const dismissNotice = useCallback(() => setNotice(null), []);
+  const notify = (text: string, type: "success" | "danger" = "success") => toast(text, { type });
 
   function confirmRequestedAction() {
     if (!confirmation || busy) return;
@@ -944,14 +937,6 @@ export default function AcademicYearsSchoolsPage() {
 
   return (
     <div className="page-container schools-page">
-      {notice && (
-        <Toast
-          id={notice.id}
-          message={notice.text}
-          type={notice.type}
-          onDismiss={dismissNotice}
-        />
-      )}
       {(() => {
         // Keep the previous workspace from flashing while mobile navigation
         // resolves the destination school or section from its URL.

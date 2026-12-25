@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useNotifications } from "../../components/ui/ToastProvider";
+import { useNotifications } from "../../lib/toast";
 import { settingsKey } from "../../hooks/useAppSettings";
 import { errorText, rpc } from "./settings.api";
 

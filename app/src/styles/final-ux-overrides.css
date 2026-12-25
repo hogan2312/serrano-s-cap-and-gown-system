@@ -27,34 +27,8 @@ html, body, #root { width: 100%; max-width: 100%; overflow-x: clip !important; }
 .workspace-content :is(.data-table-mobile-field__value, .finance-mobile-record, .inventory-mobile-item, .ops-table-wrap) { overflow-wrap: anywhere; }
 
 /* Compact, consistent pagination. */
-.workspace-content .data-table-footer { gap: 8px; padding: 10px 14px; }
-.workspace-content .data-table-controls { gap: 12px; }
-.workspace-content .data-table-pagination { gap: 4px; }
-.workspace-content .data-table-pagination button {
-  width: 32px; min-width: 32px; height: 32px; min-height: 32px; border-radius: 9px;
-  font-size: 16px; transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
-}
-.workspace-content .data-table-pagination button:active { transform: scale(.92); }
-.pagination-mobile-label { display: none; }
 
 /* Mobile pagination uses only previous / next and a compact page count. */
-@media (max-width: 620px) {
-  .workspace-content .data-table-footer { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; }
-  .workspace-content .data-table-summary { font-size: 10px; }
-  .workspace-content .data-table-controls { width: auto; flex: 0 0 auto; justify-content: flex-end; }
-  .workspace-content .data-table-page-size { display: none; }
-  .workspace-content .data-table-pagination { width: auto; margin: 0; justify-content: flex-end; gap: 7px; }
-  .workspace-content .data-table-pagination .pagination-edge { display: none; }
-  .workspace-content .data-table-pagination button { width: 36px; min-width: 36px; height: 36px; min-height: 36px; }
-  .pagination-desktop-label { display: none; }
-  .pagination-mobile-label { display: inline; font-weight: 700; color: #4b4058; }
-  .workspace-content .data-table-pagination .pagination-page-label { padding: 0 2px; font-size: 11px; white-space: nowrap; }
-}
-@media (max-width: 390px) {
-  .workspace-content .data-table-summary { max-width: 42%; line-height: 1.35; }
-  .workspace-content .data-table-footer { padding-inline: 9px; }
-  .workspace-content .data-table-pagination { gap: 4px; }
-}
 
 /* Mobile skeleton cards mirror the final mobile table layout. */
 .data-table-mobile-skeletons { display: grid; gap: 10px; }
@@ -118,16 +92,6 @@ html, body, #root { max-width:100%; width:100%; overflow-x:clip; }
   .workspace-content .data-table-scroll { overflow:hidden !important; }
   .workspace-content .data-table-card--mobile-table .data-table-scroll { display:none; }
   .workspace-content .data-table-mobile-list { display:grid; }
-  .workspace-content .data-table-footer { display:grid; grid-template-columns:minmax(0,1fr); gap:9px; padding:10px 11px; }
-  .workspace-content .data-table-summary { max-width:none; font-size:11px; }
-  .workspace-content .data-table-controls { display:flex; justify-content:space-between; align-items:center; width:100%; gap:8px; }
-  .workspace-content .data-table-page-size { display:none; }
-  .workspace-content .data-table-pagination { display:flex; align-items:center; justify-content:flex-end; gap:6px; width:100%; }
-  .workspace-content .data-table-pagination .pagination-edge { display:none; }
-  .workspace-content .data-table-pagination button { width:36px; min-width:36px; height:36px; min-height:36px; }
-  .workspace-content .data-table-pagination .pagination-page-label { min-width:62px; text-align:center; font-size:12px; }
-  .workspace-content .pagination-desktop-label { display:none; }
-  .workspace-content .pagination-mobile-label { display:inline; }
   .calendar-page, .calendar-main, .calendar-main--full { min-width:0; max-width:100%; }
   .calendar-overview-grid { grid-template-columns:minmax(0,1fr); }
   .calendar-toolbar { flex-wrap:wrap; }

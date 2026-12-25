@@ -5,7 +5,7 @@ import { Button } from "../../components/ui/Button";
 import { DataTable } from "../../components/ui/DataTable";
 import { Input } from "../../components/ui/Input";
 import { StatusBadge } from "../../components/ui/StatusBadge";
-import { Toast } from "../../components/ui/Toast";
+import { notify as toast } from "../../lib/toast";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PageSkeleton } from "../../components/ui/AsyncState";
 import { getSupabaseClient } from "../../lib/supabase";
@@ -58,11 +58,6 @@ export default function StudentsPage({ initialSchoolYearId, initialSectionId, em
     [openStudentActionId, setOpenStudentActionId] = useState<string | null>(
       null,
     );
-  const [notice, setNotice] = useState<{
-    id: number;
-    text: string;
-    type: "success" | "danger";
-  } | null>(null);
   const [sectionModal, setSectionModal] = useState(false),
     [sectionName, setSectionName] = useState(""),
     [editingSection, setEditingSection] = useState<Section | null>(null),
@@ -83,8 +78,7 @@ export default function StudentsPage({ initialSchoolYearId, initialSectionId, em
       { id: 3, full_name: "", gown_size: "" },
     ]);
   const [blankLabelCount] = useState(8);
-  const notify = (text: string, type: "success" | "danger" = "success") =>
-    setNotice({ id: Date.now() + Math.random(), text, type });
+  const notify = (text: string, type: "success" | "danger" = "success") => toast(text, { type });
   const debouncedSearch = useDebouncedValue(search);
   useEffect(() => {
     setStudentPage(1);
@@ -769,14 +763,6 @@ export default function StudentsPage({ initialSchoolYearId, initialSectionId, em
 
   return (
     <div className="page-container students-page">
-      {notice && (
-        <Toast
-          id={notice.id}
-          message={notice.text}
-          type={notice.type}
-          onDismiss={() => setNotice(null)}
-        />
-      )}
       {!embedded && <header className="page-heading students-heading">
         <div>
           <p className="eyebrow">REGISTRATION</p>

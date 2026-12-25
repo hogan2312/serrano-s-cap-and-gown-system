@@ -144,47 +144,12 @@
 
   .workspace-content .data-table-mobile-details[hidden] { display: none; }
 
-  .workspace-content :is(.data-table-footer, .activity-table-footer) {
+  .workspace-content :is(.activity-table-footer) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 9px;
     min-width: 0;
     padding: 11px 12px;
-  }
-
-  .workspace-content .data-table-summary { font-size: 11px; }
-
-  .workspace-content .data-table-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 9px;
-    min-width: 0;
-  }
-
-  .workspace-content .data-table-page-size {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    min-width: 0;
-    font-size: 10px;
-  }
-
-  .workspace-content .data-table-pagination {
-    display: inline-flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 5px;
-    min-width: 0;
-    margin-left: auto;
-  }
-
-  .workspace-content .data-table-pagination button {
-    width: 32px;
-    min-width: 32px;
-    height: 34px;
-    padding: 0;
   }
 }
 
@@ -194,13 +159,10 @@
     grid-template-columns: minmax(76px, 32%) minmax(0, 1fr);
     gap: 8px;
   }
-  .workspace-content .data-table-controls { align-items: flex-start; }
-  .workspace-content .data-table-page-size { width: 100%; justify-content: space-between; }
-  .workspace-content .data-table-pagination { width: 100%; justify-content: flex-end; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .workspace-content :is(.data-table-mobile-card, .ops-table-mobile-card, .data-table-mobile-more, .data-table-pagination button) {
+  .workspace-content :is(.data-table-mobile-card, .ops-table-mobile-card, .data-table-mobile-more) {
     transition: none !important;
     animation: none !important;
   }

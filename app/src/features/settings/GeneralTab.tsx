@@ -5,7 +5,7 @@ import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { FormField } from "../../components/ui/FormField";
 import { Input } from "../../components/ui/Input";
 import { Select } from "../../components/ui/Select";
-import { useNotifications } from "../../components/ui/ToastProvider";
+import { useNotifications } from "../../lib/toast";
 import type { SettingsSection } from "../../hooks/useAppSettings";
 import type { GeneralSettings } from "../../lib/appConfig";
 import emblem from "../../assets/serranos-emblem.webp";

@@ -1,3 +1,4 @@
+import { useList } from "../../../components/ui/useList";
 import type { ReportRow } from "./reports.utils";
 import { PageSkeleton } from "../../../components/ui/AsyncState";
 
@@ -10,6 +11,7 @@ type Props = {
 };
 
 export function ReportResults({ columns, rows, loading, generated, reportLabel }: Props) {
+  const list = useList(rows, { searchLabel: "Search these results", resetKey: reportLabel, text: (row) => columns.map((column) => row[column]) });
   return (
     <section className="panel reports-results">
       <div className="panel-heading">
@@ -23,17 +25,21 @@ export function ReportResults({ columns, rows, loading, generated, reportLabel }
       ) : !rows.length ? (
         <div className="empty-state">No records matched the selected report and date range.</div>
       ) : (
-        <div className="reports-table-wrap">
-          <table className="reports-table">
-            <thead><tr>{columns.map((column) => <th key={column}>{column}</th>)}</tr></thead>
-            <tbody>
-              {rows.slice(0, 250).map((row, index) => (
-                <tr key={index}>{columns.map((column) => <td key={column}>{row[column] === null ? "—" : String(row[column])}</td>)}</tr>
-              ))}
-            </tbody>
-          </table>
-          {rows.length > 250 && <p className="reports-note">Showing first 250 rows on screen. CSV export includes all {rows.length.toLocaleString()} records.</p>}
-        </div>
+        <>
+          {list.search}
+          <div className="reports-table-wrap">
+            <table className="reports-table">
+              <thead><tr>{columns.map((column) => <th key={column}>{column}</th>)}</tr></thead>
+              <tbody>
+                {list.rows.map((row, index) => (
+                  <tr key={index}>{columns.map((column) => <td key={column}>{row[column] === null ? "—" : String(row[column])}</td>)}</tr>
+                ))}
+                {!list.total && <tr><td colSpan={columns.length}>No results match your search.</td></tr>}
+              </tbody>
+            </table>
+          </div>
+          {list.pager}
+        </>
       )}
     </section>
   );

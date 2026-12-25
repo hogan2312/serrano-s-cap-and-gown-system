@@ -48,7 +48,7 @@
 }
 
 /* Buttons and interactive chips: keep semantic variant classes authoritative. */
-.workspace-content :is(.ui-button, .primary-button, .secondary-button, .btn, .scag-mobile-action, .scag-mobile-chip-btn, .data-table-mobile-more, .table-pagination button, .data-table-pagination button) {
+.workspace-content :is(.ui-button, .primary-button, .secondary-button, .btn, .scag-mobile-action, .scag-mobile-chip-btn, .data-table-mobile-more, .table-pagination button) {
   border-radius: 11px;
   font-weight: 650;
   transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease, border-color 150ms ease;
@@ -180,8 +180,8 @@
 }
 
 /* Search/filter toolbars */
-.workspace-content :is(.calendar-toolbar, .calendar-filter-bar, .calendar-type-toolbar, .data-table-controls, .payroll-toolbar, .inventory-filter-panel, .activity-filter-panel, .filter-toolbar) { min-width: 0; }
-.workspace-content :is(.calendar-filter-bar, .data-table-controls) {
+.workspace-content :is(.calendar-toolbar, .calendar-filter-bar, .calendar-type-toolbar, .payroll-toolbar, .inventory-filter-panel, .activity-filter-panel, .filter-toolbar) { min-width: 0; }
+.workspace-content :is(.calendar-filter-bar) {
   border-radius: 14px;
 }
 

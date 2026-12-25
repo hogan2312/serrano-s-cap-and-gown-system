@@ -55,18 +55,6 @@
 }
 
 /* Toasts: consistent elevated surface and clear semantic accents. */
-.app-toast {
-  border: 1px solid rgba(94,66,115,.14);
-  border-radius: 15px;
-  background: linear-gradient(145deg, #fff 0%, #fbf8fd 100%);
-  color: #382a43;
-  box-shadow: 0 12px 30px rgba(44,29,55,.15), -2px -2px 7px rgba(255,255,255,.9);
-}
-.app-toast--success { border-inline-start: 4px solid #39835d; }
-.app-toast--warning { border-inline-start: 4px solid #c18a2b; }
-.app-toast--danger { border-inline-start: 4px solid #bd5158; }
-.app-toast--info { border-inline-start: 4px solid #765394; }
-.app-toast__close { border-radius: 9px; }
 
 @media (max-width: 640px) {
   :where(.ui-modal, .confirm-dialog, .scag-calendar-dialog, .roster-camera-dialog) {

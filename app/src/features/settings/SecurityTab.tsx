@@ -5,7 +5,7 @@ import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { EmptyState, ErrorState, LoadingState } from "../../components/ui/AsyncState";
-import { useNotifications } from "../../components/ui/ToastProvider";
+import { useNotifications } from "../../lib/toast";
 import { formatDateTime } from "../../lib/appConfig";
 import { PERMISSIONS, type ActivityLog, type PermissionCode } from "../../types/permissions";
 import { getChanges, readable } from "../activity/activity.utils";

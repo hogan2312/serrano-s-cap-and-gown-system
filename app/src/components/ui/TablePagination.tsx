@@ -27,34 +27,34 @@ export function TablePagination({
 
   return (
     <footer className="data-table-footer" aria-busy={loading}>
-      <div className="data-table-summary" aria-live="polite">
-        Showing <strong>{start}–{end}</strong> of <strong>{total}</strong> records
-        
-      </div>
-      <div className="data-table-controls">
-        {onPageSizeChange ? (
-          <label className="data-table-page-size">
-            <span>Rows per page</span>
-            <select
-              value={pageSize}
-              disabled={loading}
-              onChange={(event) => {
-                onPageSizeChange(Number(event.target.value));
-                onPageChange(1);
-              }}
-            >
-              {pageSizeOptions.map((size) => <option key={size} value={size}>{size}</option>)}
-            </select>
-          </label>
-        ) : null}
-        <div className="data-table-pagination" aria-label="Table pagination">
+      <span className="data-table-summary" aria-live="polite">
+        <strong>{start}–{end}</strong> of <strong>{total}</strong>
+      </span>
+      {onPageSizeChange && total > Math.min(...pageSizeOptions) && (
+        <label className="data-table-page-size">
+          <span>Show</span>
+          <select
+            value={pageSize}
+            disabled={loading}
+            aria-label="Rows per page"
+            onChange={(event) => {
+              onPageSizeChange(Number(event.target.value));
+              onPageChange(1);
+            }}
+          >
+            {pageSizeOptions.map((size) => <option key={size} value={size}>{size}</option>)}
+          </select>
+        </label>
+      )}
+      {pages > 1 && (
+        <nav className="data-table-pagination" aria-label="Table pagination">
           <button type="button" onClick={() => onPageChange(1)} disabled={safePage <= 1 || loading} aria-label="First page" className="pagination-edge">«</button>
           <button type="button" onClick={() => onPageChange((current) => Math.max(1, current - 1))} disabled={safePage <= 1 || loading} aria-label="Previous page">‹</button>
-          <span className="pagination-page-label"><span className="pagination-desktop-label">Page </span><strong>{safePage}</strong><span className="pagination-desktop-label"> of </span><span className="pagination-mobile-label"> / {pages}</span><strong className="pagination-desktop-label">{pages}</strong></span>
+          <span className="pagination-page-label">Page <strong>{safePage}</strong> of <strong>{pages}</strong></span>
           <button type="button" onClick={() => onPageChange((current) => Math.min(pages, current + 1))} disabled={safePage >= pages || loading} aria-label="Next page">›</button>
           <button type="button" onClick={() => onPageChange(pages)} disabled={safePage >= pages || loading} aria-label="Last page" className="pagination-edge">»</button>
-        </div>
-      </div>
+        </nav>
+      )}
     </footer>
   );
 }

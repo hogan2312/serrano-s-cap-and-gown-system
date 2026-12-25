@@ -135,7 +135,6 @@
 }
 .workspace-content :is(.ui-table, .data-table, .activity-table, .inventory-table, .ops-table, .reports-table) tbody tr:last-child td { border-bottom: 0; }
 .workspace-content :is(.ui-table, .data-table, .activity-table, .inventory-table, .ops-table, .reports-table) tbody tr:hover td { background: #fbfcfe; }
-.workspace-content .data-table-footer,
 .workspace-content .activity-table-footer {
   display: flex;
   align-items: center;
@@ -145,7 +144,7 @@
   border-top: 1px solid #edf0f5;
   background: #fff;
 }
-.workspace-content :is(.data-table-pagination button, .activity-table-footer button) {
+.workspace-content :is(.activity-table-footer button) {
   min-width: 32px;
   min-height: 32px;
   border: 1px solid #e2e7ef;
@@ -153,7 +152,7 @@
   color: var(--scag-navy);
   background: #fff;
 }
-.workspace-content :is(.data-table-pagination button, .activity-table-footer button):disabled { opacity: .4; }
+.workspace-content :is(.activity-table-footer button):disabled { opacity: .4; }
 
 /* Status labels and inline notices. */
 .workspace-content .ui-status-badge,
@@ -209,10 +208,8 @@
 .ui-confirm-message { margin: 0 0 20px; color: #59647a; font-size: 13px; line-height: 1.6; }
 
 /* Toasts remain above all page content without covering modal controls. */
-.app-toast { z-index: 2200; border-radius: 11px; box-shadow: 0 12px 32px rgb(15 23 42 / 16%); }
 
 @media (max-width: 640px) {
-  .workspace-content .data-table-footer,
   .workspace-content .activity-table-footer { align-items: stretch; flex-direction: column; }
   .ui-modal-backdrop { align-items: center; padding-inline: 12px; }
   .ui-modal { width: 100%; max-height: calc(100dvh - 28px); border-radius: 13px; }
@@ -223,58 +220,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .workspace-content *, .ui-modal-backdrop *, .app-toast { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  .workspace-content *, .ui-modal-backdrop * { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
 
 
 /* Consistent completion notifications */
-.app-toast {
-  position: fixed !important;
-  top: max(18px, env(safe-area-inset-top)) !important;
-  right: max(18px, env(safe-area-inset-right)) !important;
-  left: auto !important;
-  width: min(420px, calc(100vw - 32px)) !important;
-  min-height: 58px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 44px 14px 16px !important;
-  box-sizing: border-box;
-  background: #fff;
-  color: #263247;
-  border: 1px solid #e3e8ef;
-  overflow: hidden;
-}
-.app-toast__message { margin: 0; min-width: 0; flex: 1; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
-.app-toast__indicator { flex: 0 0 25px; width: 25px; height: 25px; display: grid; place-items: center; border-radius: 50%; font-weight: 800; }
-.app-toast--success .app-toast__indicator { color: #137344; background: #e6f6ed; }
-.app-toast--danger .app-toast__indicator { color: #a52626; background: #fff0f0; }
-.app-toast--info .app-toast__indicator { color: #2459a6; background: #edf4ff; }
-.app-toast__close { position: absolute; top: 8px; right: 10px; border: 0; background: transparent; color: #64748b; font-size: 21px; cursor: pointer; }
-.app-toast__timer { position: absolute; bottom: 0; left: 0; height: 3px; background: currentColor; opacity: .25; }
-@media (max-width: 640px) {
-  .app-toast { top: max(12px, env(safe-area-inset-top)) !important; right: 12px !important; width: calc(100vw - 24px) !important; }
-}
 
 
 /* App-wide toast host: notifications are rendered once, above pages and dialogs. */
-.app-toast-region {
-  position: fixed;
-  z-index: 2200;
-  top: max(18px, env(safe-area-inset-top));
-  right: max(18px, env(safe-area-inset-right));
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 10px;
-  width: min(420px, calc(100vw - 36px));
-  pointer-events: none;
-}
-.app-toast-region .app-toast { position: relative !important; inset: auto !important; width: 100% !important; pointer-events: auto; }
-.app-toast--warning .app-toast__indicator { color: #8a5700; background: #fff5d9; }
-@media (max-width: 640px) {
-  .app-toast-region { top: max(12px, env(safe-area-inset-top)); right: 12px; width: calc(100vw - 24px); }
-}
 
 /* Global full-width header with the desktop sidebar beginning beneath it. */
 :root {
@@ -654,21 +607,11 @@
     font-size: 13px;
     text-align: center;
   }
-  .workspace-content .data-table-footer {
-    align-items: flex-start;
-    gap: 10px;
-    padding: 12px;
-  }
-  .workspace-content .data-table-controls { width: 100%; justify-content: space-between; gap: 9px; }
-  .workspace-content .data-table-page-size { gap: 6px; }
-  .workspace-content .data-table-pagination { margin-left: auto; }
 }
 
 @media (max-width: 380px) {
   .workspace-content .data-table-mobile-card { padding: 11px; }
   .workspace-content .data-table-mobile-card__summary { gap: 10px; }
-  .workspace-content .data-table-controls { align-items: flex-start; flex-direction: column; }
-  .workspace-content .data-table-pagination { width: 100%; justify-content: flex-end; }
 }
 
 /* Serrano's official emblem in the application brand mark. */

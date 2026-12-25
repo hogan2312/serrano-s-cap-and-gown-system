@@ -27,23 +27,23 @@
 }
 
 /* Raised tactile buttons. Keep semantic colors from the existing design system. */
-:where(button, .ui-button, .button-primary, .button-secondary, .primary-button, .secondary-button, .btn-primary, .btn-secondary, .btn-danger, .auth-link-button, .scg-auth__link-btn, .scg-install-banner__btn, .scg-install-banner__btn--primary, .scg-install-banner__btn--ghost, .password-visibility-toggle, .sign-in-password-toggle, .calendar-form-close) {
+:where(button, .ui-button, .button-primary, .button-secondary, .primary-button, .secondary-button, .btn-primary, .btn-secondary, .btn-danger, .auth-link-button, .scg-auth__link-btn, .password-visibility-toggle, .sign-in-password-toggle, .calendar-form-close) {
   transition: transform .16s ease, box-shadow .18s ease, filter .18s ease, background-color .18s ease;
 }
 
-:where(.ui-button, .button-primary, .button-secondary, .primary-button, .secondary-button, .btn-primary, .btn-secondary, .btn-danger, .scg-install-banner__btn--primary, .scg-install-banner__btn--ghost) {
+:where(.ui-button, .button-primary, .button-secondary, .primary-button, .secondary-button, .btn-primary, .btn-secondary, .btn-danger) {
   box-shadow: var(--scag-clay-raised-shadow);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  :where(.ui-button, .button-primary, .button-secondary, .primary-button, .secondary-button, .btn-primary, .btn-secondary, .btn-danger, .scg-install-banner__btn--primary, .scg-install-banner__btn--ghost):hover {
+  :where(.ui-button, .button-primary, .button-secondary, .primary-button, .secondary-button, .btn-primary, .btn-secondary, .btn-danger):hover {
     transform: translateY(-1px);
     filter: saturate(1.035);
     box-shadow: 4px 5px 10px rgba(66, 42, 81, .13), -3px -3px 8px rgba(255,255,255,.9);
   }
 }
 
-:where(.ui-button, .button-primary, .button-secondary, .primary-button, .secondary-button, .btn-primary, .btn-secondary, .btn-danger, .scg-install-banner__btn--primary, .scg-install-banner__btn--ghost):active {
+:where(.ui-button, .button-primary, .button-secondary, .primary-button, .secondary-button, .btn-primary, .btn-secondary, .btn-danger):active {
   transform: translateY(1px) scale(.985);
   box-shadow: inset 2px 2px 5px rgba(45, 28, 58, .13), inset -2px -2px 5px rgba(255,255,255,.18);
 }

@@ -1,0 +1,26 @@
+/* Table footer (components/ui/TablePagination). This is the only file that styles it. */
+.workspace-content .data-table-footer {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 4px 4px;
+  color: #655a72; font-size: 12.5px;
+}
+.data-table-summary { margin-right: auto; }
+.data-table-summary strong { color: #382448; }
+.data-table-page-size { display: flex; align-items: center; gap: 8px; margin: 0; }
+.workspace-content .data-table-page-size select {
+  width: auto; min-height: 40px; padding: 0 8px; border: 1px solid #e2d9e8; border-radius: 12px; background-color: #fffefd; color: #382448;
+}
+.data-table-pagination { display: flex; align-items: center; gap: 6px; }
+.workspace-content .data-table-pagination button {
+  display: grid; place-items: center; width: 40px; height: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 14px;
+  background: linear-gradient(145deg, #fff, #f0eaf5); color: #49345f; font-size: 18px; cursor: pointer;
+  box-shadow: 3px 4px 9px rgb(67 51 88 / 14%), inset -2px -2px 5px rgb(91 66 112 / 10%);
+}
+.workspace-content .data-table-pagination button:disabled { opacity: .4; box-shadow: none; cursor: default; }
+.pagination-page-label { padding: 0 6px; white-space: nowrap; }
+
+/* Phones: one full-width pager with previous and next at the thumbs. */
+@media (max-width: 720px) {
+  .data-table-pagination { order: 3; justify-content: space-between; width: 100%; }
+  .workspace-content .data-table-pagination .pagination-edge { display: none; }
+  .workspace-content .data-table-pagination button { width: 52px; height: 44px; }
+}

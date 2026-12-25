@@ -1,3 +1,4 @@
+import { SearchField } from "../../components/ui/useList";
 import { Modal } from "../../components/ui/Modal";
 import { AnimatedTabs } from "../../components/ui/AnimatedTabs";
 import { useEffect, useMemo, useState } from "react";
@@ -22,6 +23,7 @@ export function CalendarPage() {
   const [editingEventId, setEditingEventId] = useState<string | null>(null);
   const [editingTypeId, setEditingTypeId] = useState<string | null>(null);
   const [viewing, setViewing] = useState<Row | null>(null);
+  const [eventSearch, setEventSearch] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [referenceError, setReferenceError] = useState("");
@@ -64,7 +66,8 @@ export function CalendarPage() {
   const days = useMemo(() => buildMonthDays(month), [month]);
   const schoolFor = (id: string) => years.find((y) => String(y.id) === String(id))?.schools?.name || "School";
   const typeFor = (id: string) => types.rows.find((t) => String(t.id) === String(id))?.name || "Event";
-  const tableEvents = [...visibleEvents].sort((a, b) => String(b.event_date).localeCompare(String(a.event_date)));
+  const needle = eventSearch.trim().toLocaleLowerCase();
+  const tableEvents = visibleEvents.filter((ev) => !needle || [ev.title, schoolFor(ev.school_academic_year_id), typeFor(ev.event_type_id), ev.remarks, displayDate(ev.event_date)].join(" ").toLocaleLowerCase().includes(needle)).sort((a, b) => String(b.event_date).localeCompare(String(a.event_date)));
   const openDay = (date: Date) => { setSelectedDate(dateKey(date)); setModal("day"); setError(""); };
   const openEvent = () => { setEditingEventId(null); setF({ event_date: selectedDate, school_academic_year_id: "", event_type_id: "", remarks: "" }); setError(""); setModal("event"); };
   const openEditEvent = (event: Row) => {
@@ -133,7 +136,7 @@ export function CalendarPage() {
         </button>; })}
       </div>
     </div>}
-    {tab === "table" && <><div className="calendar-type-toolbar"><h3>Events</h3><span>{visibleEvents.length} shown</span></div><Table headers={["Date", "Event", "School", "Event type", "Remarks", "Action"]} renderMobile={(index) => { const ev = tableEvents[index]; return <article className="event-row" key={ev.id}><div><strong>{ev.title}</strong><time dateTime={ev.event_date}>{displayDate(ev.event_date)}</time></div><Button variant="outline" aria-label={`View ${ev.title}`} onClick={() => setViewing(ev)}>View</Button></article>; }}>{tableEvents.map((ev) => <tr key={ev.id}><td>{displayDate(ev.event_date)}</td><td><strong>{ev.title}</strong></td><td>{schoolFor(ev.school_academic_year_id)}</td><td>{typeFor(ev.event_type_id)}</td><td>{ev.remarks || "—"}</td><td><Button className="calendar-small-action" variant="outline" onClick={() => { setSelectedDate(ev.event_date); openEditEvent(ev); }}>Edit</Button></td></tr>)}</Table></>}
+    {tab === "table" && <><div className="calendar-type-toolbar"><h3>Events</h3><span>{tableEvents.length} shown</span></div><SearchField value={eventSearch} onChange={setEventSearch} label="Search events" /><Table key={eventSearch} headers={["Date", "Event", "School", "Event type", "Remarks", "Action"]} renderMobile={(index) => { const ev = tableEvents[index]; return <article className="event-row" key={ev.id}><div><strong>{ev.title}</strong><time dateTime={ev.event_date}>{displayDate(ev.event_date)}</time></div><Button variant="outline" aria-label={`View ${ev.title}`} onClick={() => setViewing(ev)}>View</Button></article>; }}>{tableEvents.map((ev) => <tr key={ev.id}><td>{displayDate(ev.event_date)}</td><td><strong>{ev.title}</strong></td><td>{schoolFor(ev.school_academic_year_id)}</td><td>{typeFor(ev.event_type_id)}</td><td>{ev.remarks || "—"}</td><td><Button className="calendar-small-action" variant="outline" onClick={() => { setSelectedDate(ev.event_date); openEditEvent(ev); }}>Edit</Button></td></tr>)}</Table></>}
 
     {tab === "types" && <><div className="calendar-type-toolbar"><h3>Manage event types</h3><Button onClick={() => { setEditingTypeId(null); setF({ name: "" }); setModal("type"); }}>＋ Add event type</Button></div><Table headers={["Event type", "Action"]}>{types.rows.map((t) => <tr key={t.id}><td>{t.name}</td><td><Button className="calendar-small-action" variant="outline" onClick={() => { setEditingTypeId(String(t.id)); setF({ name: t.name }); setError(""); setModal("type"); }}>Edit</Button></td></tr>)}</Table></>}
 

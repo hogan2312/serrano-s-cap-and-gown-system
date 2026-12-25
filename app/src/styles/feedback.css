@@ -1,0 +1,45 @@
+/* Toast messages (components/ui/Toaster). Always on top, so dialogs can never hide them. */
+.toaster {
+  position: fixed; z-index: 2147483600; top: calc(84px + env(safe-area-inset-top, 0px)); right: 16px;
+  display: grid; gap: 10px; width: min(380px, calc(100vw - 24px)); pointer-events: none;
+}
+.toast {
+  display: flex; gap: 12px; align-items: flex-start; padding: 12px 10px 12px 12px; border: 1px solid #fff; border-radius: 20px;
+  background: linear-gradient(145deg, #fffefd, #f4eff8); color: #382448; pointer-events: auto; animation: toast-in 220ms ease-out;
+  box-shadow: 0 14px 34px rgb(39 20 57 / 28%), inset 2px 2px 5px #fff, inset -3px -4px 9px rgb(91 66 112 / 10%);
+}
+.toast__icon { display: grid; flex: 0 0 30px; place-items: center; height: 30px; border-radius: 11px; color: #fff; font-weight: 800; background: #27805a; }
+.toast--info .toast__icon { background: #49345f; }
+.toast--warning .toast__icon { background: #9a6308; }
+.toast--danger .toast__icon { background: #a9263b; }
+.toast__body { flex: 1; min-width: 0; align-self: center; font-size: 13px; line-height: 1.45; }
+.toast__body strong { display: block; margin-bottom: 2px; }
+.toast__body p { margin: 0; overflow-wrap: anywhere; }
+.toast__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.toast__actions button, .toast__close { border: 0; cursor: pointer; font-weight: 700; }
+.toast__actions button { min-height: 38px; padding: 0 16px; border-radius: 12px; background: #ebe4f1; color: #49345f; font-size: 12.5px; }
+.toast__actions button.is-primary { background: #49345f; color: #fff; }
+.toast__close { width: 32px; height: 32px; border-radius: 10px; background: transparent; color: #655a72; font-size: 20px; line-height: 1; }
+.toast button:focus-visible { outline: 3px solid #8a6d1d; outline-offset: 2px; }
+@media (max-width: 720px) { .toaster { right: 12px; left: 12px; width: auto; } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
+
+/* Compact summary figures (Finance and Payroll). */
+.finance-summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 16px; }
+.finance-summary-card {
+  display: grid; align-content: start; gap: 3px; min-width: 0; padding: 11px 14px; border: 1px solid #fff; border-radius: 18px;
+  background: linear-gradient(145deg, #fffefd, #f3eef7); box-shadow: 0 6px 14px rgb(67 51 88 / 11%), inset -3px -3px 7px rgb(91 66 112 / 8%);
+}
+.finance-summary-card span { color: #655a72; font-size: 12px; font-weight: 700; }
+.finance-summary-card strong { color: #382448; font-size: clamp(15px, 4.2vw, 20px); line-height: 1.25; overflow-wrap: anywhere; }
+.finance-summary-card small { color: #766b83; font-size: 11px; line-height: 1.35; }
+@media (max-width: 900px) { .finance-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
+@media (max-width: 720px) { .finance-summary-card { padding: 9px 12px; border-radius: 15px; } .finance-summary-card small { display: none; } }
+
+/* Search box above a list. */
+.workspace-content .list-search {
+  box-sizing: border-box; width: 100%; min-height: 44px; margin: 0 0 12px; padding: 0 14px;
+  border: 1px solid #ded3e6; border-radius: 14px; background: #fffefd; color: #382448; font: inherit; font-size: 14px;
+  box-shadow: inset 2px 2px 6px rgb(67 51 88 / 8%);
+}

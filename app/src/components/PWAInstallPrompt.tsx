@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import emblem from "../assets/serranos-emblem.webp";
+import { dismiss, notify } from "../lib/toast";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -117,48 +117,23 @@ export default function PWAInstallPrompt() {
     }
   }
 
-  if (installed || dismissed) return null;
-  if (!deferredPrompt && !showIosGuide) return null;
+  useEffect(() => {
+    if (installed || dismissed || (!deferredPrompt && !showIosGuide)) {
+      dismiss("pwa-install");
+      return;
+    }
+    notify(deferredPrompt ? "Install SCAG for faster access and offline support." : "Tap Share in Safari, then “Add to Home Screen”.", {
+      id: "pwa-install",
+      type: "info",
+      title: "Download app",
+      duration: 0,
+      onDismiss: handleDismiss,
+      actions: [
+        ...(deferredPrompt ? [{ label: "Install", primary: true, onClick: () => void handleInstall() }] : []),
+        { label: "Not now", onClick: handleDismiss },
+      ],
+    });
+  }, [installed, dismissed, deferredPrompt, showIosGuide]);
 
-  return (
-    <div className="scg-install-banner" role="region" aria-label="Install Serrano's Cap and Gown">
-      <div className="scg-install-banner__inner">
-        <img
-          src={emblem}
-          alt=""
-          aria-hidden="true"
-          className="scg-install-banner__icon"
-          width={40}
-          height={40}
-        />
-        <div className="scg-install-banner__copy">
-          <strong>Download app</strong>
-          {deferredPrompt ? (
-            <span>Install SCAG for faster access and offline support.</span>
-          ) : (
-            <span>Tap Share in Safari, then &ldquo;Add to Home Screen&rdquo;.</span>
-          )}
-        </div>
-        <div className="scg-install-banner__actions">
-          {deferredPrompt && (
-            <button
-              type="button"
-              className="scg-install-banner__btn scg-install-banner__btn--primary"
-              onClick={handleInstall}
-            >
-              Install
-            </button>
-          )}
-          <button
-            type="button"
-            className="scg-install-banner__btn scg-install-banner__btn--ghost"
-            onClick={handleDismiss}
-            aria-label="Dismiss install prompt"
-          >
-            Not now
-          </button>
-        </div>
-      </div>
-    </div>
-  );
+  return null;
 }

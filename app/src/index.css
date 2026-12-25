@@ -62,3 +62,9 @@
 /* Shared tab bar, section cards and event rows. */
 @import "./styles/tabs.css";
 @import "./styles/lists.css";
+
+/* Table pagination. */
+@import "./styles/pagination.css";
+
+/* Toast messages, summary figures and list search. */
+@import "./styles/feedback.css";
