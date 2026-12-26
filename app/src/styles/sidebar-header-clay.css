@@ -1,29 +1,29 @@
 /* SCAG Batch 6 — application shell, header, sidebar and mobile navigation. */
 :root {
-  --scag-shell-plum: #57336f;
-  --scag-shell-plum-deep: #402452;
-  --scag-shell-navy: #202b49;
-  --scag-shell-gold: #c49a45;
-  --scag-shell-lavender: #f0edf7;
-  --scag-shell-surface: #fffefa;
-  --scag-shell-shadow: 8px 8px 20px rgba(68, 49, 91, .09), -6px -6px 16px rgba(255,255,255,.88);
-  --scag-shell-inset: inset 3px 3px 7px rgba(74, 55, 94, .08), inset -3px -3px 7px rgba(255,255,255,.92);
+  --scag-shell-plum: #512d75;
+  --scag-shell-plum-deep: #3b2056;
+  --scag-shell-navy: #341d4c;
+  --scag-shell-gold: #9e6cd0;
+  --scag-shell-lavender: #f2edf7;
+  --scag-shell-surface: #fcfbfe;
+  --scag-shell-shadow: 8px 8px 20px rgba(70, 39, 102, .09), -6px -6px 16px rgba(255,255,255,.88);
+  --scag-shell-inset: inset 3px 3px 7px rgba(74, 41, 108, .08), inset -3px -3px 7px rgba(255,255,255,.92);
 }
 .app-sidebar button:focus-visible {
-  outline: 3px solid rgba(196, 154, 69, .62);
+  outline: 3px solid rgba(158, 108, 208, .62);
   outline-offset: 3px;
 }
 
 .app-sidebar {
-  background: linear-gradient(155deg, #fbfaff 0%, #f0edf7 100%);
-  border-right: 1px solid rgba(87, 51, 111, .10);
-  box-shadow: 8px 0 28px rgba(44, 35, 66, .055);
+  background: linear-gradient(155deg, #fcfbfe 0%, #f2edf7 100%);
+  border-right: 1px solid rgba(81, 45, 117, .10);
+  box-shadow: 8px 0 28px rgba(50, 28, 73, .055);
 }
 .app-sidebar__brand-header {
   background: rgba(255,255,255,.58);
-  border-bottom: 1px solid rgba(87, 51, 111, .08);
+  border-bottom: 1px solid rgba(81, 45, 117, .08);
 }
-.app-sidebar__nav { scrollbar-width: thin; scrollbar-color: rgba(87,51,111,.24) transparent; }
+.app-sidebar__nav { scrollbar-width: thin; scrollbar-color: rgba(81,45,117,.24) transparent; }
 .app-sidebar__nav a,
 .app-sidebar__nav button {
   border-radius: 13px;
@@ -32,16 +32,16 @@
 .app-sidebar__nav a:hover,
 .app-sidebar__nav button:hover {
   background: rgba(255,255,255,.78);
-  box-shadow: 3px 3px 8px rgba(65,48,88,.07), -3px -3px 8px rgba(255,255,255,.82);
+  box-shadow: 3px 3px 8px rgba(68,37,99,.07), -3px -3px 8px rgba(255,255,255,.82);
 }
 .app-sidebar__nav a[aria-current="page"],
 .app-sidebar__nav a.active,
 .app-sidebar__nav button[aria-current="page"] {
   color: #fff;
-  background: linear-gradient(135deg, #684482, #503064);
-  box-shadow: 4px 5px 12px rgba(73,45,96,.20), inset 1px 1px 1px rgba(255,255,255,.18);
+  background: linear-gradient(135deg, #633690, #4a296b);
+  box-shadow: 4px 5px 12px rgba(70,39,102,.20), inset 1px 1px 1px rgba(255,255,255,.18);
 }
-.app-sidebar__footer { border-top: 1px solid rgba(87,51,111,.09); }
+.app-sidebar__footer { border-top: 1px solid rgba(81,45,117,.09); }
 @media (prefers-reduced-motion: reduce) {
   .app-sidebar__nav a, .app-sidebar__nav button { transition: none; }
 }

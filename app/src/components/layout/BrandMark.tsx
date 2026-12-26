@@ -1,4 +1,4 @@
-import emblem from "../../assets/serranos-emblem.webp";
+import { DEFAULT_LOGO as emblem } from "../../lib/appConfig";
 import { useBranding } from "../../hooks/useAppSettings";
 import { DEFAULT_APP_NAME } from "../../lib/appConfig";
 

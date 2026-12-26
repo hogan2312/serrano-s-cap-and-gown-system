@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAppSettings } from "../../hooks/useAppSettings";
 import { AnimatedTabs } from "../../components/ui/AnimatedTabs";
-import { ErrorState, LoadingState } from "../../components/ui/AsyncState";
+import { ErrorState, PageSkeleton } from "../../components/ui/AsyncState";
 import { GeneralTab } from "./GeneralTab";
 import { BusinessTab } from "./BusinessTab";
 import { SecurityTab } from "./SecurityTab";
@@ -29,7 +29,7 @@ export default function SystemSettingsPage() {
         </div>
       </div>
       <AnimatedTabs tabs={TABS} value={tab} onChange={setTab} label="Settings sections" />
-      {settings.isPending ? <LoadingState label="Loading settings…" />
+      {settings.isPending ? <PageSkeleton bare variant="form" label="Loading settings" />
         : settings.isError || !general || !business ? (
           <ErrorState message={settings.error?.message ?? "Settings are not set up yet. Run the System Settings migration."} onRetry={() => void settings.refetch()} />
         ) : tab === "general" ? <GeneralTab key={general.updated_at} section={general} />

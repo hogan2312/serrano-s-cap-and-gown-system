@@ -1,3 +1,5 @@
+import { MobileFilters } from "../../components/ui/MobileFilters";
+import { PageSkeleton } from "../../components/ui/PageSkeleton";
 import { notify } from "../../lib/toast";
 import { AnimatedTabs } from "../../components/ui/AnimatedTabs";
 import { useEffect, useMemo, useState } from "react";
@@ -12,7 +14,6 @@ import { Card } from "../../components/ui/Card";
 import { Input } from "../../components/ui/Input";
 import { Select } from "../../components/ui/Select";
 import { TablePagination } from "../../components/ui/TablePagination";
-import { Skeleton } from "../../components/ui/Skeleton";
 import { queryKeys } from "../../lib/query/queryKeys";
 import { InventoryDialogs } from "./components/InventoryDialogs";
 import type { ItemType, Condition, InventoryItem, ModalKind, CategoryFilter, PendingConfirmation } from "./inventory.types";
@@ -262,6 +263,8 @@ export default function InventoryPage() {
     ...(activeTab !== "repair" && item.damaged_quantity > 0 ? [{ item, condition: "Damaged", quantity: item.damaged_quantity }] : []),
   ]);
 
+  if (loading) return <div className="page-container inventory-page"><PageSkeleton variant="stats" label="Loading inventory" /></div>;
+
   return (
     <div className="page-container inventory-page">
       <header className="page-heading inventory-heading">
@@ -299,6 +302,7 @@ export default function InventoryPage() {
       />
 
       <div className="inventory-filter-panel" aria-label="Inventory filters">
+        <MobileFilters activeCount={[categoryFilter !== "all", classificationFilter !== "all", colorFilter !== "all", Boolean(sizeSearch)].filter(Boolean).length}>
         <label>
           <span>Item type</span>
           <Select value={categoryFilter} onChange={(e) => {
@@ -330,6 +334,7 @@ export default function InventoryPage() {
           <span>Search size</span>
           <Input type="search" inputMode="numeric" value={sizeSearch} onChange={(e) => setSizeSearch(e.target.value.replace(/[^0-9]/g, ""))} placeholder="e.g. 30" aria-label="Search gown size" />
         </label>
+        </MobileFilters>
         <label className="inventory-filter-panel__search">
           <span>Search inventory</span>
           <Input type="search" value={itemSearch} onChange={(e) => setItemSearch(e.target.value)} placeholder="Search cap, gown, color, size…" aria-label="Search inventory items" />
@@ -338,67 +343,7 @@ export default function InventoryPage() {
           <Button type="button" variant="outline" onClick={() => { setCategoryFilter("all"); setClassificationFilter("all"); setColorFilter("all"); setSizeSearch(""); setItemSearch(""); }}>Clear filters</Button>
         )}
       </div>
-      {loading ? (
-        <Card className="inventory-table-card" aria-label="Loading inventory">
-          <div className="inventory-section-title">
-            <div>
-              <Skeleton width={190} height={20} />
-              <div style={{ marginTop: 8 }}>
-                <Skeleton width={280} height={12} />
-              </div>
-            </div>
-          </div>
-          <div
-            className="inventory-mobile-list"
-            aria-label="Loading inventory records"
-          >
-            {Array.from({ length: 3 }, (_, index) => (
-              <article
-                className="inventory-mobile-item"
-                key={index}
-                aria-hidden="true"
-              >
-                <Skeleton width="58%" height={18} />
-                <Skeleton width="34%" height={12} />
-                <div className="inventory-mobile-stock-grid">
-                  <Skeleton height={22} />
-                  <Skeleton height={22} />
-                  <Skeleton height={22} />
-                </div>
-              </article>
-            ))}
-          </div>
-          <div className="inventory-table-wrap">
-            <table className="inventory-table">
-              <thead>
-                <tr>
-                  {[
-                    "Item",
-                    "Total",
-                    "Ready to use",
-                    "Needs repair",
-                    "Damaged",
-                    "Actions",
-                  ].map((label) => (
-                    <th key={label}>{label}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {Array.from({ length: 5 }, (_, index) => (
-                  <tr key={index}>
-                    {Array.from({ length: 4 }, (_, cell) => (
-                      <td key={cell}>
-                        <Skeleton width={cell === 0 ? 130 : 64} height={14} />
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      ) : inventoryQuery.isError && !inventoryQuery.data ? (
+      {inventoryQuery.isError && !inventoryQuery.data ? (
         <Card className="inventory-table-card">
           <ErrorState
             title="Inventory information could not be loaded"

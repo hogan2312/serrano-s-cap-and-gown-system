@@ -775,11 +775,11 @@ export default function StudentsPage({ initialSchoolYearId, initialSectionId, em
       </header>}
       {loading || permissionLoading ? (
         <PageSkeleton
-          variant="cards"
+          bare variant="records"
           label="Loading schools and student directory"
         />
       ) : embedded && initialSectionId && !selectedSection ? (
-        <PageSkeleton variant="cards" label="Opening selected section" />
+        <PageSkeleton bare variant="records" label="Opening selected section" />
       ) : !selectedSchoolYear ? (
         <>
           <div className="students-year-bar">

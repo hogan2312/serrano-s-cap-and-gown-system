@@ -8,7 +8,7 @@ import { Select } from "../../components/ui/Select";
 import { useNotifications } from "../../lib/toast";
 import type { SettingsSection } from "../../hooks/useAppSettings";
 import type { GeneralSettings } from "../../lib/appConfig";
-import emblem from "../../assets/serranos-emblem.webp";
+import { DEFAULT_LOGO as emblem } from "../../lib/appConfig";
 import { useSaveSection } from "./useSaveSection";
 
 export function GeneralTab({ section }: { section: SettingsSection<GeneralSettings> }) {

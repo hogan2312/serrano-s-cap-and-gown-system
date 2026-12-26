@@ -1,3 +1,4 @@
+import { PageSkeleton } from "../../components/ui/PageSkeleton";
 import { useList } from "../../components/ui/useList";
 import { notify } from "../../lib/toast";
 import { AnimatedTabs } from "../../components/ui/AnimatedTabs";
@@ -174,6 +175,8 @@ export function FinancePage({ initialSection }: { initialSection?: "receivables"
   const receivableList = useList(receivables, { searchLabel: "Search school or year", text: (row) => [row.school_name, row.academic_year_name] });
   const paymentList = useList(payments.rows, { searchLabel: "Search payments", text: (p) => [schoolOf(p)?.school_name, schoolOf(p)?.academic_year_name, methods.rows.find((m) => m.id === p.payment_method_id)?.name, profileNames[p.recorded_by], dateText(p.paid_at), p.amount, p.remarks] });
   const expenseList = useList(expenses.rows, { searchLabel: "Search expenses", text: (e) => [e.description, categories.rows.find((c) => c.id === e.expense_category_id)?.name, dateText(e.incurred_on), e.amount, e.remarks] });
+
+  if (loading) return <div className="page-container ops-page finance-page"><PageSkeleton variant="stats" label="Loading finance" /></div>;
 
   return <section className="page-container ops-page finance-page">
     <PageHead title="Finance" subtitle="School collections, payments and expenses." />

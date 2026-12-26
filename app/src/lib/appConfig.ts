@@ -21,6 +21,8 @@ export type BusinessSettings = {
 
 export type AppConfig = { general: GeneralSettings; business: BusinessSettings };
 
+/** Served from the public folder; an uploaded logo in Settings takes priority. */
+export const DEFAULT_LOGO = "/favicon.png";
 export const DEFAULT_APP_NAME = "Serrano's Cap and Gown";
 
 export const defaultConfig: AppConfig = {

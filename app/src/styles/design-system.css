@@ -4,7 +4,7 @@ html, body, #root { min-height: 100%; }
 body { background: var(--scag-page); color: var(--scag-text); font-family: var(--font-sans); }
 button, input, select, textarea { font-family: inherit; }
 button { transition: background .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease, transform .16s ease; }
-button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(199,166,74,.32); outline-offset: 2px; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(162,113,211,.32); outline-offset: 2px; }
 .workspace { min-width: 0; flex: 1; background: var(--scag-page); }
 .workspace > :not(.app-topbar):not(.network-banner) { min-width: 0; }
 .page-content, .page-container, .dashboard-page, .students-page, .inventory-page, .schools-page { padding: 26px 30px 36px; }
@@ -23,11 +23,11 @@ button.danger, .btn-danger { background:#fff5f4; color:var(--color-danger); bord
 button:disabled { opacity:.55; cursor:not-allowed; }
 table { width:100%; border-collapse:collapse; }
 thead th { background:var(--color-surface-muted); color:var(--color-text-muted-on-light); font-size:10px; font-weight:750; text-transform:uppercase; letter-spacing:.055em; }
-th, td { border-bottom:1px solid #edf0f5; padding:12px 14px; text-align:left; }
+th, td { border-bottom:1px solid #f1edf5; padding:12px 14px; text-align:left; }
 tbody td { color:var(--color-text-primary); font-size:13px; }
 tbody tr:hover { background:var(--color-background); }
 .badge, .status-badge { border-radius:999px; padding:4px 9px; font-size:11px; font-weight:700; }
-.modal-overlay, .dialog-overlay { background:rgba(20,29,53,.48); backdrop-filter:blur(3px); }
+.modal-overlay, .dialog-overlay { background:rgba(36,20,53,.48); backdrop-filter:blur(3px); }
 .modal, .dialog, .modal-content { border-radius:16px; box-shadow:var(--shadow-md); }
 .loading-screen { padding:48px 20px; text-align:center; color:var(--scag-muted); }
 .network-banner { margin:12px 26px 0; padding:10px 14px; border:1px solid var(--color-warning-soft); border-radius:10px; background:var(--color-warning-soft); color:var(--color-warning); }

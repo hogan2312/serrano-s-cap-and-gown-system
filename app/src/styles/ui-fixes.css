@@ -3,7 +3,7 @@
 
 /* 1. Small headings were pale lavender (a surface colour) on a light page. */
 .workspace-content .eyebrow,
-.workspace-content :is(.page-heading, .ui-page-header) .eyebrow { color: #7a6012 !important; }
+.workspace-content :is(.page-heading, .ui-page-header) .eyebrow { color: #461d6f !important; }
 
 /* 2. Desktop header: title line and notification bell were white on white. */
 
@@ -11,11 +11,11 @@
 
 /* 4. Dashboard greeting: white text had been left on a near-white card. */
 .workspace-content .dashboard-page.dashboard-redesign .dashboard-hero {
-  background: radial-gradient(circle at 88% 8%, rgb(197 164 93 / 26%), transparent 30%),
-    linear-gradient(135deg, #49345f 0%, #382448 72%, #5a426d 100%) !important;
+  background: radial-gradient(circle at 88% 8%, rgb(170 131 210 / 26%), transparent 30%),
+    linear-gradient(135deg, #49286b 0%, #361e4e 72%, #57307f 100%) !important;
 }
 .workspace-content .dashboard-page.dashboard-redesign .dashboard-hero :is(h1, p, span) { color: #fff !important; }
-.workspace-content .dashboard-page.dashboard-redesign .dashboard-hero .dashboard-hero__eyebrow { color: #ecd99a !important; }
+.workspace-content .dashboard-page.dashboard-redesign .dashboard-hero .dashboard-hero__eyebrow { color: #dcc8f1 !important; }
 .workspace-content .dashboard-page .dashboard-shortcuts { margin-bottom: 18px; }
 @media (min-width: 761px) { .workspace-content .dashboard-page .dashboard-hero { margin-bottom: 18px !important; } }
 
@@ -27,20 +27,20 @@
   background: transparent !important; box-shadow: none !important; outline: 0 !important;
 }
 .workspace-content :is(.activity-search-wrap, .inventory-filter-panel__search) input {
-  border: 1px solid #d8cce0 !important; background: #fffefa !important;
+  border: 1px solid #d6cce0 !important; background: #fcfbfe !important;
 }
 .workspace-content .calendar-filter-bar .scag-select :is(select, button) {
   border: 0 !important; background-color: transparent !important; box-shadow: none !important;
 }
 
 /* 7. Readable secondary text. */
-.workspace-content :is(.muted, .helper-text, .page-heading p, small) { color: #655a72; }
+.workspace-content :is(.muted, .helper-text, .page-heading p, small) { color: #665a72; }
 
 /* 8. One clear keyboard focus ring everywhere. */
 .app-shell :is(button, a, input, select, textarea, [tabindex]):focus-visible {
-  outline: 3px solid #8a6d1d !important; outline-offset: 2px;
+  outline: 3px solid #532384 !important; outline-offset: 2px;
 }
-.app-sidebar :is(button, a):focus-visible { outline-color: #ecd99a !important; }
+.app-sidebar :is(button, a):focus-visible { outline-color: #dcc8f1 !important; }
 
 /* 9. Comfortable touch targets for small text links. */
 .workspace-content .dashboard-page :is(.dashboard-calendar-grid) a { display: inline-flex; align-items: center; min-height: 36px; }

@@ -1,3 +1,4 @@
+import { PageSkeleton } from "../../components/ui/PageSkeleton";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "../../components/ui/Button";
@@ -90,6 +91,8 @@ export default function BackupManagementPage() {
     setRetention(null);
     await queryClient.invalidateQueries({ queryKey: settingsKey });
   }, "Retention rule saved.");
+
+  if (backups.isPending) return <div className="page-container admin-module-page"><PageSkeleton variant="stats" label="Loading backups" /></div>;
 
   return (
     <div className="page-container admin-module-page">

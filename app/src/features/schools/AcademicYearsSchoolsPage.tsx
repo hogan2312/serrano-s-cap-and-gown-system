@@ -1,3 +1,4 @@
+import { PageSkeleton } from "../../components/ui/PageSkeleton";
 import { AnimatedTabs } from "../../components/ui/AnimatedTabs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -1170,9 +1171,7 @@ export default function AcademicYearsSchoolsPage() {
                   aria-label="School directory"
                 >
                   {loading ? (
-                    <div className="scag-mobile-school-empty" role="status">
-                      Loading schools…
-                    </div>
+                    <PageSkeleton bare variant="records" label="Loading schools" />
                   ) : displayedSchoolYears.length === 0 ? (
                     <div className="scag-mobile-school-empty">
                       No matching schools found.

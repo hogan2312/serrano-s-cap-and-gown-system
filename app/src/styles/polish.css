@@ -1,9 +1,9 @@
 /* SCAG Phase 2 — consistent shared UI details across modules. */
 :root {
   --scag-control-height: 42px;
-  --scag-focus-ring: 0 0 0 3px rgb(199 166 74 / 22%);
-  --scag-card-shadow: 0 2px 10px rgb(24 36 68 / 4%), 0 1px 2px rgb(24 36 68 / 3%);
-  --scag-card-shadow-hover: 0 10px 26px rgb(24 36 68 / 8%);
+  --scag-focus-ring: 0 0 0 3px rgb(162 113 211 / 22%);
+  --scag-card-shadow: 0 2px 10px rgb(46 24 68 / 4%), 0 1px 2px rgb(46 24 68 / 3%);
+  --scag-card-shadow-hover: 0 10px 26px rgb(46 24 68 / 8%);
 }
 
 /* Consistent page rhythm and typography. */
@@ -37,7 +37,7 @@
 /* Form controls use one predictable size and focus treatment. */
 .workspace-content :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea, .ui-input, .ui-select, .ui-textarea) {
   min-height: var(--scag-control-height);
-  border: 1px solid #dce2ec;
+  border: 1px solid #e4dcec;
   border-radius: 9px;
   color: var(--scag-text);
   background-color: #fff;
@@ -47,7 +47,7 @@
 }
 .workspace-content textarea { min-height: 104px; line-height: 1.5; }
 .workspace-content :is(input, select, textarea):hover:not(:disabled):not(:focus) {
-  border-color: #c5cddd;
+  border-color: #d1c5dd;
 }
 .workspace-content :is(input, select, textarea):focus-visible {
   border-color: var(--scag-gold);
@@ -56,17 +56,17 @@
 }
 .workspace-content :is(input, select, textarea):disabled {
   color: var(--color-text-disabled);
-  background: #f5f6f9;
+  background: #f7f5f9;
   cursor: not-allowed;
 }
 .workspace-content :is(label, .ui-form-field > label) {
-  color: #46516a;
+  color: #583080;
   font-size: 12px;
   font-weight: 650;
   line-height: 1.4;
 }
 .workspace-content :is(.ui-form-field__hint, .form-hint, .field-hint) {
-  color: #7b8497;
+  color: #897b97;
   font-size: 11px;
   line-height: 1.45;
 }
@@ -85,11 +85,11 @@
   letter-spacing: .005em;
 }
 .workspace-content :is(.ui-button, button, a):focus-visible {
-  outline: 3px solid rgb(199 166 74 / 32%);
+  outline: 3px solid rgb(162 113 211 / 32%);
   outline-offset: 2px;
 }
 .workspace-content :is(.ui-button--primary, button.primary, .btn-primary, .button-primary) {
-  box-shadow: 0 2px 5px rgb(32 43 80 / 12%);
+  box-shadow: 0 2px 5px rgb(56 31 81 / 12%);
 }
 .workspace-content :is(.ui-button--danger, .btn-danger) {
   box-shadow: none;
@@ -115,9 +115,9 @@
 }
 .workspace-content :is(.ui-table, .data-table, .activity-table, .inventory-table, .ops-table, .reports-table) thead th {
   padding: 12px 14px;
-  border-bottom: 1px solid #e9edf3;
-  color: #69758d;
-  background: #f8f9fc;
+  border-bottom: 1px solid #eee9f3;
+  color: #7b698d;
+  background: #faf8fc;
   font-size: 10px;
   font-weight: 750;
   letter-spacing: .055em;
@@ -127,8 +127,8 @@
 }
 .workspace-content :is(.ui-table, .data-table, .activity-table, .inventory-table, .ops-table, .reports-table) tbody td {
   padding: 12px 14px;
-  border-bottom: 1px solid #edf0f5;
-  color: #3e4961;
+  border-bottom: 1px solid #f1edf5;
+  color: #4f2c73;
   font-size: 12px;
   line-height: 1.45;
   vertical-align: middle;
@@ -141,13 +141,13 @@
   justify-content: space-between;
   gap: 14px;
   padding: 13px 15px;
-  border-top: 1px solid #edf0f5;
+  border-top: 1px solid #f1edf5;
   background: #fff;
 }
 .workspace-content :is(.activity-table-footer button) {
   min-width: 32px;
   min-height: 32px;
-  border: 1px solid #e2e7ef;
+  border: 1px solid #e8e2ef;
   border-radius: 8px;
   color: var(--scag-navy);
   background: #fff;
@@ -183,7 +183,7 @@
   justify-content: center;
   overflow-y: auto;
   padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
-  background: rgb(16 24 44 / 52%);
+  background: rgb(30 16 44 / 52%);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
 }
@@ -194,18 +194,18 @@
   max-height: min(900px, calc(100dvh - 40px));
   margin: auto;
   overflow: hidden;
-  border: 1px solid #e6eaf1;
+  border: 1px solid #ece6f1;
   border-radius: 16px;
   background: #fff;
-  box-shadow: 0 24px 80px rgb(15 23 42 / 26%);
+  box-shadow: 0 24px 80px rgb(28 15 42 / 26%);
 }
 .ui-modal:focus { outline: none; }
 .ui-modal__header { flex: 0 0 auto; padding: 20px 22px 15px; }
 .ui-modal__header h2 { font-family: var(--font-sans, "DM Sans", Arial, sans-serif); font-size: 19px; font-weight: 750; letter-spacing: -.02em; }
 .ui-modal__body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .ui-modal__close { flex: 0 0 36px; width: 36px; height: 36px; }
-.ui-modal__close:hover { border-color: #cbd3e0; background: #f7f8fb; }
-.ui-confirm-message { margin: 0 0 20px; color: #59647a; font-size: 13px; line-height: 1.6; }
+.ui-modal__close:hover { border-color: #d5cbe0; background: #f9f7fb; }
+.ui-confirm-message { margin: 0 0 20px; color: #69597a; font-size: 13px; line-height: 1.6; }
 
 /* Toasts remain above all page content without covering modal controls. */
 
@@ -300,7 +300,7 @@
 
 /* Cleaner navigation rhythm and stronger, quieter active state. */
 .app-sidebar__nav { gap: 4px !important; padding: 2px 0 12px !important; }
-.app-nav-group-label { margin: 19px 11px 7px !important; color: #b9a8ce !important; font-size: 9px !important; letter-spacing: .13em !important; }
+.app-nav-group-label { margin: 19px 11px 7px !important; color: #bba8ce !important; font-size: 9px !important; letter-spacing: .13em !important; }
 .app-nav-item {
   min-height: 43px !important;
   padding: 10px 12px !important;
@@ -308,7 +308,7 @@
   gap: 11px !important;
   font-size: 12.5px !important;
 }
-.app-nav-item.is-active { background: #503071 !important; box-shadow: inset 3px 0 #d8b85c !important; }
+.app-nav-item.is-active { background: #502c75 !important; box-shadow: inset 3px 0 #b386e1 !important; }
 .app-sidebar__footer { padding: 13px 8px 0 !important; gap: 9px !important; }
 
 @media (max-width: 1024px) {
@@ -356,20 +356,20 @@
    Unified desktop header/sidebar junction and responsive navigation.
    ========================================================================== */
 :root {
-  --scag-plum: #49345f;
-  --scag-plum-deep: #382747;
-  --scag-plum-hover: #5b4770;
+  --scag-plum: #49286b;
+  --scag-plum-deep: #371e50;
+  --scag-plum-hover: #5b3285;
   --scag-lavender: #806a96;
   --scag-lavender-soft: #eae3f0;
-  --scag-gold: #c5a45d;
+  --scag-gold: #aa83d2;
   --scag-warm-white: #faf9fc;
-  --scag-page: #f5f2f7;
-  --scag-border: #e8e2ec;
+  --scag-page: #f4f2f7;
+  --scag-border: #e7e2ec;
   --scag-text: #332d39;
   --scag-muted: #817989;
   --scag-navy: var(--scag-plum);
   --scag-navy-2: var(--scag-plum-hover);
-  --scag-gold-soft: #f4eedf;
+  --scag-gold-soft: #eadff4;
   --scag-global-header-height: 76px;
   --scag-sidebar-width: 278px;
 }
@@ -381,11 +381,11 @@
   flex: 0 0 42px;
   border-radius: 12px !important;
   background: rgb(255 255 255 / 12%) !important;
-  color: #eadbb8 !important;
+  color: #eadff6 !important;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 10%) !important;
 }
-.app-brand__words strong { color: #fffafc !important; font-size: 14px; }
-.app-brand__words small { color: #d6cbdc !important; }
+.app-brand__words strong { color: #fcfbfe !important; font-size: 14px; }
+.app-brand__words small { color: #d3cbdc !important; }
 
 /* The sidebar is a continuation of the brand block, not a separate slab. */
 .app-sidebar {
@@ -406,7 +406,7 @@
 .app-sidebar__nav { gap: 4px !important; padding: 2px 0 12px !important; }
 .app-nav-group-label {
   margin: 20px 12px 8px !important;
-  color: #c7b8d1 !important;
+  color: #c4b8d1 !important;
   font-size: 9px !important;
   font-weight: 750 !important;
   letter-spacing: .13em !important;
@@ -417,7 +417,7 @@
   border: 1px solid transparent !important;
   border-radius: 9px !important;
   gap: 11px !important;
-  color: #f4eff7 !important;
+  color: #f3eff7 !important;
   background: transparent !important;
   font-size: 12.5px !important;
   transition: background .16s ease, border-color .16s ease, color .16s ease !important;
@@ -432,14 +432,14 @@
   border-color: rgb(234 227 240 / 12%) !important;
   box-shadow: inset 3px 0 var(--scag-gold) !important;
 }
-.app-nav-item__icon { color: #e1d5e9 !important; }
-.app-nav-item.is-active .app-nav-item__icon { color: #eadbb8 !important; }
+.app-nav-item__icon { color: #dfd5e9 !important; }
+.app-nav-item.is-active .app-nav-item__icon { color: #eadff6 !important; }
 .app-sidebar__footer {
   padding: 14px 8px 0 !important;
   gap: 10px !important;
   border-top: 1px solid rgb(255 255 255 / 14%) !important;
 }
-.connection-status { color: #d6cbdc !important; }
+.connection-status { color: #d3cbdc !important; }
 .connection-status.online { color: #b8e3c8 !important; }
 
 /* Workspace starts beside the sidebar and below the full-width header. */
@@ -478,7 +478,7 @@
     width: 36px !important;
     height: 36px !important;
     flex-basis: 36px;
-    color: #eadbb8 !important;
+    color: #eadff6 !important;
     background: var(--scag-plum) !important;
   }
   .app-brand__words { display: none; }
@@ -497,7 +497,7 @@
     max-height: calc(100dvh - var(--scag-global-header-height)) !important;
     padding: 12px 13px max(14px, env(safe-area-inset-bottom)) !important;
     border-radius: 0 14px 0 0 !important;
-    box-shadow: 12px 0 36px rgb(31 20 43 / 18%) !important;
+    box-shadow: 12px 0 36px rgb(31 17 46 / 18%) !important;
   }
   .app-sidebar { z-index: 1400 !important; }
   .app-sidebar__mobile-tools { min-height: 34px !important; margin-bottom: 8px !important; }
@@ -536,10 +536,10 @@
     display: grid;
     gap: 11px;
     padding: 13px;
-    border: 1px solid var(--scag-border, #e8e2ec);
+    border: 1px solid var(--scag-border, #e7e2ec);
     border-radius: 12px;
     background: #fff;
-    box-shadow: 0 2px 8px rgb(34 24 45 / 4%);
+    box-shadow: 0 2px 8px rgb(34 19 50 / 4%);
   }
   .workspace-content .data-table-mobile-card__summary {
     display: grid;
@@ -568,7 +568,7 @@
     line-height: 1.45;
   }
   .workspace-content .data-table-mobile-field__value > strong { overflow-wrap: anywhere; }
-  .workspace-content .data-table-mobile-field--actions { grid-column: 1 / -1; padding-top: 9px; border-top: 1px solid #f0ecf2; }
+  .workspace-content .data-table-mobile-field--actions { grid-column: 1 / -1; padding-top: 9px; border-top: 1px solid #efecf2; }
   .workspace-content .data-table-mobile-field--actions .data-table-actions,
   .workspace-content .data-table-mobile-field--actions .user-row-actions {
     display: flex;
@@ -584,9 +584,9 @@
     min-height: 34px;
     padding: 7px 0 0;
     border: 0;
-    border-top: 1px solid #f0ecf2;
+    border-top: 1px solid #efecf2;
     background: transparent;
-    color: var(--scag-plum, #49345f);
+    color: var(--scag-plum, #49286b);
     font-size: 12px;
     font-weight: 700;
     text-align: left;
@@ -600,7 +600,7 @@
   }
   .workspace-content .data-table-mobile-state {
     padding: 24px 14px;
-    border: 1px dashed var(--scag-border, #e8e2ec);
+    border: 1px dashed var(--scag-border, #e7e2ec);
     border-radius: 12px;
     background: #fff;
     color: var(--scag-muted, #817989);
@@ -622,8 +622,8 @@
   flex: 0 0 42px !important;
   object-fit: cover;
   border-radius: 12px !important;
-  background: #281542 !important;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 18%), 0 2px 8px rgb(20 5 35 / 18%) !important;
+  background: #2b1542 !important;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 18%), 0 2px 8px rgb(20 8 32 / 18%) !important;
 }
 @media (max-width: 760px) {
   .app-brand__mark { width: 35px !important; height: 35px !important; flex-basis: 35px !important; }

@@ -1,3 +1,4 @@
+import { MobileFilters } from "../../components/ui/MobileFilters";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getSupabaseClient } from "../../lib/supabase";
@@ -110,6 +111,7 @@ export default function ActivityLogsPage() {
           <label htmlFor="activity-search">Search activity</label>
           <input id="activity-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name, action, module or reference…" />
         </div>
+        <MobileFilters activeCount={[dateFilter, actionFilter, entityFilter].filter((value) => value !== "all").length}>
         <div className="activity-filter-field">
           <label htmlFor="activity-date">Date</label>
           <Select id="activity-date" value={dateFilter} onChange={(event) => setDateFilter(event.target.value)}>
@@ -129,6 +131,7 @@ export default function ActivityLogsPage() {
           </Select>
         </div>
         <button type="button" className="activity-clear" onClick={clearFilters}>Clear filters</button>
+        </MobileFilters>
       </section>
 
       <section className="activity-table-card activity-log-card scag-component-pop-in" aria-label="Activity records">

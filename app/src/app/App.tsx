@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { useNavigate } from "react-router-dom";
 
+import { PageSkeleton } from "../components/ui/PageSkeleton";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { reportError } from "../lib/errors";
@@ -25,6 +26,17 @@ const SetupScreen = lazy(() =>
 );
 
 function AuthLoading() {
+  const path = window.location.pathname.replace(/\/+$/, "");
+  // A signed-in reload keeps the app's frame on screen while the session is restored.
+  if (!["", "/login", "/forgot-password", "/reset-password"].includes(path)) {
+    return (
+      <main className="boot-shell">
+        <div className="boot-shell__bar" aria-hidden="true" />
+        <PageSkeleton label="Loading SCAG" />
+        <div className="boot-shell__nav" aria-hidden="true" />
+      </main>
+    );
+  }
   return (
     <main className="scag-auth-loading" role="status" aria-label="Loading SCAG">
       <div className="scag-auth-loading__brand" aria-hidden="true" />

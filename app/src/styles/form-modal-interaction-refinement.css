@@ -2,28 +2,28 @@
    Visual-only rules; existing validation, focus management, portals and handlers remain unchanged. */
 
 :root {
-  --scag-field-border: rgba(94, 66, 115, .16);
+  --scag-field-border: rgba(90, 50, 131, .16);
   --scag-field-surface: #f8f5fb;
-  --scag-field-inset: inset 2px 2px 5px rgba(58, 39, 72, .065), inset -2px -2px 5px rgba(255,255,255,.92);
-  --scag-modal-backdrop: rgba(38, 27, 48, .50);
+  --scag-field-inset: inset 2px 2px 5px rgba(55, 31, 80, .065), inset -2px -2px 5px rgba(255,255,255,.92);
+  --scag-modal-backdrop: rgba(37, 21, 54, .50);
 }
 
 /* Consistent upload/drop zones without altering native file input behavior. */
 :where(.students-upload-zone, .file-upload-zone, .upload-dropzone, [data-upload-zone]) {
-  border: 1px dashed rgba(103, 67, 128, .38);
+  border: 1px dashed rgba(97, 54, 141, .38);
   border-radius: 15px;
-  background: linear-gradient(145deg, #fff 0%, #f7f2fb 100%);
-  color: #60417a;
-  box-shadow: inset 2px 2px 5px rgba(58,39,72,.035), inset -2px -2px 5px rgba(255,255,255,.95);
+  background: linear-gradient(145deg, #fff 0%, #f6f2fb 100%);
+  color: #5d3388;
+  box-shadow: inset 2px 2px 5px rgba(55,31,80,.035), inset -2px -2px 5px rgba(255,255,255,.95);
   transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease, transform .18s ease;
 }
 :where(.students-upload-zone, .file-upload-zone, .upload-dropzone, [data-upload-zone]):focus-within {
-  border-color: #805ba0;
-  box-shadow: var(--scag-field-inset), 0 0 0 3px rgba(111,75,137,.12);
+  border-color: #7d45b6;
+  box-shadow: var(--scag-field-inset), 0 0 0 3px rgba(106,58,154,.12);
 }
 @media (hover:hover) and (pointer:fine) {
   :where(.students-upload-zone, .file-upload-zone, .upload-dropzone, [data-upload-zone]):hover {
-    border-color: rgba(103,67,128,.62);
+    border-color: rgba(97,54,141,.62);
     background: linear-gradient(145deg, #fff 0%, #f2ebf8 100%);
   }
 }
@@ -43,7 +43,7 @@
 
 /* Modal content: keep long forms scrollable while preserving existing portal stacking. */
 :where(.ui-modal, .confirm-dialog, .scag-calendar-dialog, .roster-camera-dialog) {
-  color: #35263f;
+  color: #321c49;
   border-color: var(--scag-field-border);
 }
 :where(.ui-modal__body, .confirm-dialog__body, .scag-calendar-dialog-body) {

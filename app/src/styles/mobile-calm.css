@@ -1,0 +1,256 @@
+/* Skeletons at every size, then a calmer layout for phones and tablets. */
+
+/* ---------- Page skeletons ---------- */
+.page-skeleton { display: grid; gap: 14px; min-width: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.page-skeleton__heading { display: grid; min-height: 34px; align-content: center; }
+.page-skeleton__rows { display: grid; overflow: hidden; border: 1px solid #ebe6f0; border-radius: 16px; background: #fff; }
+.page-skeleton__row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; padding: 12px 14px; }
+.page-skeleton__row + .page-skeleton__row { border-top: 1px solid #f0ecf4; }
+.page-skeleton__row > div { display: grid; flex: 1; gap: 8px; }
+.page-skeleton__tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.page-skeleton__tiles > div, .page-skeleton__field { display: grid; gap: 9px; }
+.page-skeleton__tiles > div { padding: 14px; border: 1px solid #ebe6f0; border-radius: 14px; background: #fff; }
+.page-skeleton__actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.page-skeleton__actions > div { display: grid; justify-items: center; gap: 8px; }
+.page-skeleton__calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+
+.boot-shell { display: grid; gap: 18px; align-content: start; min-height: 100dvh; padding: 10px; background: #f4f2f7; }
+.boot-shell__bar, .boot-shell__nav { height: 62px; border-radius: 22px; background: #fff; }
+.boot-shell__nav { position: fixed; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); left: 10px; }
+.boot-shell .page-skeleton { padding-inline: 4px; }
+@media (min-width: 1025px) { .boot-shell { padding: 24px 32px; } .boot-shell__nav { display: none; } }
+
+/* Content fades in where its skeleton was. Opacity only, so fixed children stay put. */
+.workspace-content .page-container:not(:has(> .page-skeleton)) { animation: scag-reveal 180ms ease-out both; }
+@keyframes scag-reveal { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .workspace-content .page-container { animation: none !important; } }
+
+/* ---------- Desktop: the mobile-only controls stay invisible ---------- */
+.mobile-filters, .mobile-filters__body { display: contents; }
+.mobile-filters__toggle, .roles-permission-card__toggle { display: none; }
+
+@media (max-width: 1024px) {
+  /* ---------- Chrome: lighter header and tab bar ---------- */
+  :root { --shell-header-h: calc(68px + env(safe-area-inset-top, 0px)); }
+  .app-topbar { top: env(safe-area-inset-top, 0px); right: 0; left: 0; height: 58px; border: 0; border-bottom: 1px solid #e9e4ee; border-radius: 0; background: #fff; box-shadow: none; }
+  .app-topbar__brand { flex-basis: 38px; height: 38px; border-radius: 12px; box-shadow: none; }
+  .app-topbar__logo { width: 26px; height: 26px; }
+  .app-topbar__eyebrow { display: none; }
+  .notification-trigger, .app-profile { background: #f4f1f7; box-shadow: none; }
+
+  .scag-mobile-bottom-nav { padding: 5px; border-color: #e9e4ee; border-radius: 22px; background: #fff; box-shadow: 0 6px 18px rgb(54 30 78 / 14%); }
+  .scag-mobile-nav-indicator { top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / var(--scag-nav-count)); border-radius: 17px; box-shadow: none; }
+  .scag-mobile-nav-item { min-height: 50px; border-radius: 17px; }
+  .app-shell .workspace-main { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important; }
+
+  /* ---------- Page headers: the title is enough ---------- */
+  .workspace-content :is(.ui-page-header, .page-heading) { gap: 10px; margin-bottom: 12px; padding-block: 0; }
+  .workspace-content :is(.ui-page-header, .page-heading) :is(.eyebrow, .ui-page-header__copy > .muted, div > p) { display: none; }
+  .workspace-content :is(.ui-page-header, .page-heading) h1 { margin: 0; font-size: 1.45rem; }
+  .workspace-content :is(.finance-panel-heading, .schools-panel-heading, .users-accounts-heading, .admin-card__head, .inventory-section-title) p,
+  .workspace-content :is(.roles-page__hint, .scag-school-workspace__heading div > p:not(.eyebrow)) { display: none; }
+  .activity-total { display: none !important; }
+
+  /* ---------- One level of cards: lists sit on the page, not inside another box ---------- */
+  .workspace-content :is(.finance-records-panel, .payroll-panel, .schools-panel, .users-accounts-section, .inventory-table-card, .activity-log-card, .ops-table-section) {
+    padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important;
+  }
+  .workspace-content :is(.finance-mobile-record, .finance-summary-card, .inventory-mobile-item, .activity-mobile-card, .ops-table-mobile-card, .data-table-mobile-card, .scag-mobile-school-card, .section-card, .scag-mobile-card, .scag-mobile-more-row) {
+    border: 1px solid #ebe6f0 !important; border-radius: 14px !important; background: #fff !important; box-shadow: none !important;
+  }
+
+  /* ---------- Tabs stay on one line ---------- */
+  .workspace-content .scag-tabs { margin-block: 0 12px; box-shadow: none; }
+  .workspace-content .scag-tabs__tab { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding-inline: 6px; }
+  .workspace-content .scag-tabs__count { margin: 0; }
+  .workspace-content .scag-tabs__indicator { box-shadow: none; }
+
+  /* ---------- Tighter record cards ---------- */
+  .workspace-content :is(.finance-mobile-records, .inventory-mobile-list, .activity-mobile-list) { gap: 8px; }
+  .workspace-content :is(.finance-mobile-record, .inventory-mobile-item, .activity-mobile-card) { gap: 8px; padding: 12px 14px; }
+  .workspace-content .payroll-row-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+  .workspace-content .payroll-row-actions > * { width: 100%; margin: 0; }
+  .workspace-content .finance-mobile-record__metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .workspace-content .finance-mobile-record__metrics > div:nth-child(4) { display: none; }
+  .workspace-content .finance-summary-card small { display: none; }
+
+  /* ---------- Filters: search stays, the rest folds away ---------- */
+  .mobile-filters { display: grid; gap: 10px; min-width: 0; grid-column: 1 / -1; width: 100%; }
+  .mobile-filters__toggle {
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px;
+    border: 1px solid #e2dbe9; border-radius: 12px; background: #fff; color: #49286b; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .mobile-filters__toggle svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .mobile-filters__count { display: grid; place-items: center; min-width: 20px; height: 20px; border-radius: 999px; background: #49286b; color: #fff; font-size: 11px; }
+  .mobile-filters__body { display: none; }
+  .mobile-filters.is-open .mobile-filters__body { display: grid; gap: 10px; animation: scag-reveal 160ms ease-out both; }
+  .workspace-content :is(.inventory-filter-panel, .activity-filter-panel, .calendar-filter-bar) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-block: 0 12px; padding: 0; border: 0; background: transparent; box-shadow: none; }
+  .workspace-content .inventory-filter-panel__search { order: -1; grid-column: 1 / -1; }
+  .workspace-content .inventory-filter-panel__search > span { display: none; }
+
+  /* ---------- Page specifics ---------- */
+  .workspace-content :is(.scag-mobile-inventory-actions, .scag-mobile-inventory-note) { display: none !important; }
+  .workspace-content .inventory-heading-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; width: 100%; }
+  .workspace-content .inventory-section-title { gap: 8px; margin-bottom: 8px; }
+
+  .workspace-content .roles-permission-card header { position: relative; min-height: 56px; }
+  .workspace-content .roles-permission-card header > span { margin-right: 26px; }
+  .workspace-content .roles-permission-card header::after { position: absolute; right: 16px; content: "+"; color: #49286b; font-size: 20px; }
+  .workspace-content .roles-permission-card.is-open header::after { content: "−"; }
+  .workspace-content .roles-permission-card__toggle { display: block; position: absolute; z-index: 1; inset: 0; width: 100%; border: 0; background: transparent; cursor: pointer; }
+  .workspace-content .roles-permission-card:not(.is-open) .roles-permission-list { display: none; }
+
+  .workspace-content .scag-school-workspace__primary-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+  .workspace-content .scag-school-workspace__primary-actions > * { width: 100%; min-width: 0; }
+
+  /* The More screen: its title and the signed-in email, without the hero card. */
+  .workspace-content .scag-mobile-more-page__intro { padding: 0 2px; border: 0; background: transparent; box-shadow: none; }
+  .workspace-content .scag-mobile-more-page__intro :is(.scag-mobile-more-page__eyebrow, p) { display: none; }
+  .workspace-content .scag-mobile-more-row { min-height: 56px; padding-block: 9px; }
+  /* Menus should be there at once; no staggered entrance. */
+  .workspace-content .scag-pop-item, .workspace-content .scag-component-pop-in { animation: none !important; opacity: 1 !important; }
+
+  /* ---------- Forms: 16px stops iOS zooming in on focus ---------- */
+  :is(.app-shell, .ui-modal, .sign-in-screen) :is(input:not([type="checkbox"], [type="radio"]), textarea, select) { font-size: 16px !important; }
+}
+
+/* ---------- Phones: dialogs rise from the bottom, within thumb reach ---------- */
+@media (max-width: 640px) {
+  body .ui-modal-backdrop, .workspace-content .ui-modal-backdrop { align-items: flex-end !important; padding: 24px 0 0 !important; }
+  body .ui-modal { width: 100%; max-width: 100%; max-height: calc(100dvh - 24px); margin: 0; border-radius: 22px 22px 0 0 !important; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  body .ui-modal[data-state="open"] { animation: scag-sheet-up 240ms cubic-bezier(.2, .8, .2, 1) both; }
+  body .ui-modal[data-state="closing"] { animation: scag-sheet-down 180ms ease-in both; }
+}
+@keyframes scag-sheet-up { from { transform: translateY(40px); opacity: 0; } }
+@keyframes scag-sheet-down { to { transform: translateY(40px); opacity: 0; } }
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) { body .ui-modal[data-state] { animation: none; } }
+
+@media (max-width: 1024px) {
+  /* The page title already names these sections. */
+  .workspace-content :is(.payroll-panel .finance-panel-heading h2, .schools-panel-heading h2, .users-accounts-heading h2) { display: none; }
+  .workspace-content :is(.schools-panel-heading, .payroll-panel .finance-panel-heading) { margin: 0 0 10px; padding: 0; border: 0; }
+
+  /* Flat surfaces in place of raised clay boxes. */
+  .workspace-content :is(.payroll-toolbar, .users-toolbar, .schools-year-filter, .scag-mobile-more-group, .scag-mobile-more-page__intro) {
+    padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important;
+  }
+  .workspace-content :is(.finance-collection-panel, .finance-balance-panel, .calendar-overview-card, .calendar-main, .students-year-bar, .reports-page section, .users-role-permissions-link, .roles-permission-card, .admin-card, .page-container > .ui-card) {
+    border-color: #ebe6f0 !important; background: #fff !important; box-shadow: none !important;
+  }
+  .workspace-content .students-year-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; }
+  .workspace-content .users-toolbar { display: flex !important; flex-flow: row nowrap !important; gap: 8px; margin-bottom: 10px; }
+  .workspace-content .users-toolbar > :first-child { flex: 1; min-width: 0; }
+  .workspace-content .users-toolbar > button { flex: 0 0 auto; width: auto !important; }
+
+  /* Students: one compact row per school. */
+  .workspace-content .students-card-grid { gap: 8px; }
+  .workspace-content .students-school-card { align-items: center; gap: 12px; min-height: 0; padding: 12px 14px; border: 1px solid #ebe6f0; border-radius: 14px; background: #fff; box-shadow: none; }
+  .workspace-content .students-card-icon { flex: 0 0 40px; width: 40px; height: 40px; }
+  .workspace-content .students-card-content h2 { margin: 0 0 4px; font-size: 14.5px; }
+  .workspace-content .students-card-content p { margin: 0 0 6px; }
+  .workspace-content .students-card-badges { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+
+  /* Users: role and status without repeating their column names. */
+  .workspace-content .users-page .data-table-card { padding: 0; border: 0; background: transparent; box-shadow: none; }
+  .workspace-content .users-page .data-table-mobile-card { padding: 12px 14px; }
+  .workspace-content .users-page .data-table-mobile-card__summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+  .workspace-content .users-page .data-table-mobile-card__summary > .data-table-mobile-field { display: block; padding: 0; border: 0; }
+  .workspace-content .users-page .data-table-mobile-card__summary > .data-table-mobile-field > :first-child:not(:only-child) { display: none; }
+  .workspace-content .users-page :is(.data-table-mobile-field--role, .data-table-mobile-field--actions) { grid-column: 1 / -1; }
+  .workspace-content .users-page .data-table-mobile-field--user { grid-row: 1; grid-column: 1; }
+  .workspace-content .users-page .data-table-mobile-field--status { grid-row: 1; grid-column: 2; }
+
+  /* Inventory: the ready count and its action share a line. */
+  .workspace-content .inventory-mobile-item:has(.inventory-mobile-stock-grid--ready) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .workspace-content .inventory-mobile-item > .inventory-mobile-item__heading { grid-column: 1 / -1; }
+  .workspace-content .inventory-mobile-stock-grid--ready { display: flex; margin: 0; padding: 0; border: 0; }
+  .workspace-content .inventory-mobile-stock-grid--ready > div { display: flex; align-items: baseline; gap: 6px; padding: 0; background: transparent; box-shadow: none; }
+  .workspace-content .inventory-mobile-stock-grid--ready + button { width: auto; min-width: 104px; margin: 0; }
+
+  .workspace-content .scag-tabs__tab { font-size: 12.5px; white-space: nowrap; }
+  .workspace-content .scag-tabs:has(.scag-tabs__tab:nth-child(3)) .scag-tabs__tab { flex: 1 1 auto; }
+  .workspace-content .ops-table-section .ops-table-wrap:has(~ .ops-table-mobile-cards) { display: none; }
+}
+@media (max-width: 420px) {
+  .workspace-content .scag-tabs__tab { gap: 4px; padding-inline: 4px; }
+}
+
+/* Sign-in screens: the emblem replaced a lettered placeholder, so give it a size. */
+.sign-in-card.auth-card img.brand-mark { display: block; width: 48px; height: 48px; margin-bottom: 14px; padding: 8px; border-radius: 14px; background: #4a296b; object-fit: contain; }
+
+/* Very narrow phones: let tabs scroll instead of overlapping. */
+@media (max-width: 360px) {
+  .workspace-content .scag-tabs { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .workspace-content .scag-tabs__tab { flex: 1 0 auto !important; padding-inline: 10px; }
+}
+.sign-in-card.auth-card .auth-form .primary-button { width: 100%; min-height: 48px; margin-top: 4px; }
+
+/* ---------- Event types: a plain table at every size ---------- */
+.event-types { overflow: hidden; border: 1px solid var(--color-border); border-radius: 14px; background: #fff; }
+.event-types table { width: 100%; border-collapse: collapse; }
+.event-types :is(th, td) { padding: 8px 14px; }
+.event-types tr > :last-child { width: 1%; text-align: right; white-space: nowrap; }
+.event-types tbody tr:last-child td { border-bottom: 0; }
+
+@media (max-width: 1024px) {
+  /* ---------- Home: plain greeting, one search pill, one events list ---------- */
+  .scag-mobile-greeting { padding: 2px 4px; }
+  .scag-mobile-greeting h1 { margin: 0; color: var(--color-primary); font-size: 1.35rem; }
+  .scag-mobile-greeting p { margin: 2px 0 0; color: var(--color-muted); font-size: 13px; }
+  .workspace-content .scag-mobile-search-section { padding: 0; border: 0; background: transparent; box-shadow: none; }
+  .workspace-content .scag-mobile-search-section .scag-mobile-search-field { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border: 1px solid var(--color-border) !important; border-radius: 999px !important; background: #fff !important; box-shadow: none !important; }
+  .workspace-content .scag-mobile-search-section .scag-mobile-search-field:focus-within { border-color: var(--color-focus) !important; }
+  .workspace-content .scag-mobile-search-section .scag-mobile-search-field > svg { flex: 0 0 18px; width: 18px !important; height: 18px !important; margin: 0; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+  .workspace-content .scag-mobile-search-section .scag-mobile-search-field input { flex: 1; min-width: 0; min-height: 44px; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; outline: 0; }
+  .scag-mobile-events { margin: 0; padding: 0; list-style: none; }
+  .scag-mobile-events li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; font-size: 13px; }
+  .scag-mobile-events li + li { border-top: 1px solid var(--color-border); }
+  .scag-mobile-events__when { display: grid; justify-items: end; flex-shrink: 0; }
+  .scag-mobile-events__when strong { color: var(--color-primary); font-size: 12.5px; }
+  .scag-mobile-events__when small { color: var(--color-muted); font-size: 11px; }
+
+  /* ---------- Filters: a small button beside the search or count ---------- */
+  .workspace-content :is(.inventory-filter-panel, .activity-filter-panel, .calendar-filter-bar) { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+  .workspace-content :is(.inventory-filter-panel, .activity-filter-panel, .calendar-filter-bar) .mobile-filters { display: contents; }
+  .workspace-content .mobile-filters__toggle { grid-area: 1 / 2; width: auto; min-height: 40px; padding: 0 14px; border-radius: 999px; }
+  .workspace-content .mobile-filters__body { grid-row: 2; grid-column: 1 / -1; }
+  .workspace-content .mobile-filters.is-open .mobile-filters__body { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .workspace-content .mobile-filters__body .scag-select__trigger { min-height: 40px; font-size: 13px; }
+  .workspace-content .inventory-filter-panel__search { grid-area: 1 / 1; order: 0; }
+  .workspace-content .activity-search-wrap { grid-area: 1 / 1; }
+  .workspace-content .activity-search-wrap label { display: none; }
+  .workspace-content .calendar-filter-count { grid-area: 1 / 1; min-width: 0; margin: 0; padding-left: 2px; }
+  .workspace-content :is(.inventory-filter-panel, .calendar-filter-bar) > .ui-button { grid-column: 1 / -1; }
+
+  /* ---------- Calendar month: one clean card, events shown as dots ---------- */
+  .workspace-content .calendar-page .calendar-main { padding: 12px 8px; border: 1px solid var(--color-border) !important; border-radius: 16px; }
+  .workspace-content .calendar-page .calendar-toolbar { display: flex; flex-flow: row nowrap !important; align-items: center !important; justify-content: space-between; gap: 8px; margin: 0 0 8px; padding: 0 4px !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+  .workspace-content .calendar-page .calendar-toolbar > div:first-child { flex: 1 1 auto !important; min-width: 0; }
+  .workspace-content .calendar-page .calendar-toolbar h2 { margin: 0; font-size: 1.05rem; white-space: nowrap; }
+  .workspace-content .calendar-page .calendar-toolbar p { display: none; }
+  .workspace-content .calendar-page .calendar-nav { display: flex; flex: 0 0 auto; gap: 6px; width: auto; }
+  .workspace-content .calendar-page .calendar-nav button { flex: 0 0 auto !important; width: auto !important; min-width: 40px !important; min-height: 40px !important; padding: 0 10px; box-shadow: none; }
+  .workspace-content .calendar-page .calendar-grid { gap: 2px; }
+  .workspace-content .calendar-page .calendar-grid > .calendar-day { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; min-height: 48px !important; height: 48px; padding: 6px 0 !important; border-color: transparent; border-radius: 12px; box-shadow: none; }
+  .workspace-content .calendar-page .calendar-grid > .calendar-day.today { border-color: var(--color-focus); background: var(--color-primary-soft); }
+  .workspace-content .calendar-page .calendar-day-events { display: flex; flex-direction: row; justify-content: center; gap: 3px; }
+  .workspace-content .calendar-page .calendar-event-chip { width: 6px; height: 6px; min-width: 6px; padding: 0 !important; border: 0; border-radius: 50%; background: var(--color-primary); }
+  .workspace-content .calendar-page :is(.calendar-event-chip > *, .calendar-more) { display: none !important; }
+}
+
+/* Month heading sits directly on the calendar card (every size). */
+.workspace-content .calendar-page .calendar-toolbar { border: 0 !important; background: transparent !important; box-shadow: none !important; }
+/* The single events panel uses the full width. */
+.workspace-content .dashboard-lower-grid { grid-template-columns: minmax(0, 1fr); }
+.workspace-content .calendar-type-toolbar:has(+ .event-types) { justify-content: flex-end; margin-bottom: 8px; padding: 0; border: 0; background: transparent; box-shadow: none; }
+.workspace-content .calendar-type-toolbar:has(+ .event-types) h3 { display: none; }
+.event-types table { min-width: 0 !important; table-layout: fixed; }
+.event-types tr > :last-child { width: 96px; }
+.event-types tr > :first-child { overflow-wrap: anywhere; }
+@media (max-width: 1024px) { .workspace-content .scag-mobile-action__icon { color: var(--color-primary) !important; } }
+
+/* Menu and quick-action line icons */
+.app-icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.app-nav-item__icon { display: grid; place-items: center; height: 19px; }
+.app-nav-item__icon .app-icon { width: 18px; height: 18px; }
+.dashboard-shortcut__icon .app-icon, .workspace-content .scag-mobile-action__icon .app-icon { width: 21px; height: 21px; }

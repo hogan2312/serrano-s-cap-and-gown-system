@@ -1,3 +1,4 @@
+import { MobileFilters } from "../../components/ui/MobileFilters";
 import { SearchField } from "../../components/ui/useList";
 import { Modal } from "../../components/ui/Modal";
 import { AnimatedTabs } from "../../components/ui/AnimatedTabs";
@@ -114,9 +115,11 @@ export function CalendarPage() {
     <PageHead title="Calendar" subtitle="Plan graduations and important school activities." />
     <AnimatedTabs label="Calendar views" value={tab} onChange={setTab} tabs={[{ id: "events", label: "Calendar" }, { id: "table", label: "Events table" }, { id: "types", label: "Event types" }]} />
     {(tab === "events" || tab === "table") && <div className="calendar-filter-bar" aria-label="Filter calendar events">
+      <MobileFilters activeCount={[schoolFilter, typeFilter].filter((value) => value !== "all").length}>
       <label><span>School</span><SelectInput value={schoolFilter} onChange={(e) => setSchoolFilter(e.target.value)}><option value="all">All current-year schools</option>{currentYearSchools.map((school) => <option key={school.id} value={school.id}>{school.schools?.name || "School"}</option>)}</SelectInput></label>
       <label><span>Event type</span><SelectInput value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}><option value="all">All event types</option>{types.rows.map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}</SelectInput></label>
       {(schoolFilter !== "all" || typeFilter !== "all") && <Button type="button" variant="outline" onClick={() => { setSchoolFilter("all"); setTypeFilter("all"); }}>Clear filters</Button>}
+      </MobileFilters>
       <span className="calendar-filter-count">Showing {visibleEvents.length} of {events.rows.length} events</span>
     </div>}
     {error && <Notice>{error}</Notice>}
@@ -138,7 +141,7 @@ export function CalendarPage() {
     </div>}
     {tab === "table" && <><div className="calendar-type-toolbar"><h3>Events</h3><span>{tableEvents.length} shown</span></div><SearchField value={eventSearch} onChange={setEventSearch} label="Search events" /><Table key={eventSearch} headers={["Date", "Event", "School", "Event type", "Remarks", "Action"]} renderMobile={(index) => { const ev = tableEvents[index]; return <article className="event-row" key={ev.id}><div><strong>{ev.title}</strong><time dateTime={ev.event_date}>{displayDate(ev.event_date)}</time></div><Button variant="outline" aria-label={`View ${ev.title}`} onClick={() => setViewing(ev)}>View</Button></article>; }}>{tableEvents.map((ev) => <tr key={ev.id}><td>{displayDate(ev.event_date)}</td><td><strong>{ev.title}</strong></td><td>{schoolFor(ev.school_academic_year_id)}</td><td>{typeFor(ev.event_type_id)}</td><td>{ev.remarks || "—"}</td><td><Button className="calendar-small-action" variant="outline" onClick={() => { setSelectedDate(ev.event_date); openEditEvent(ev); }}>Edit</Button></td></tr>)}</Table></>}
 
-    {tab === "types" && <><div className="calendar-type-toolbar"><h3>Manage event types</h3><Button onClick={() => { setEditingTypeId(null); setF({ name: "" }); setModal("type"); }}>＋ Add event type</Button></div><Table headers={["Event type", "Action"]}>{types.rows.map((t) => <tr key={t.id}><td>{t.name}</td><td><Button className="calendar-small-action" variant="outline" onClick={() => { setEditingTypeId(String(t.id)); setF({ name: t.name }); setError(""); setModal("type"); }}>Edit</Button></td></tr>)}</Table></>}
+    {tab === "types" && <><div className="calendar-type-toolbar"><h3>Manage event types</h3><Button onClick={() => { setEditingTypeId(null); setF({ name: "" }); setModal("type"); }}>＋ Add event type</Button></div><div className="event-types"><table><thead><tr><th>Event type</th><th><span className="ui-state__sr-only">Action</span></th></tr></thead><tbody>{types.rows.map((t) => <tr key={t.id}><td>{t.name}</td><td><Button className="calendar-small-action" variant="outline" onClick={() => { setEditingTypeId(String(t.id)); setF({ name: t.name }); setError(""); setModal("type"); }}>Edit</Button></td></tr>)}{!types.rows.length && <tr><td colSpan={2}>No event types yet.</td></tr>}</tbody></table></div></>}
 
     <Modal open={Boolean(viewing)} title={viewing?.title ?? "Event"} onClose={() => setViewing(null)}>
       {viewing && <>

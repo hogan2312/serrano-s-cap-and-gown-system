@@ -68,3 +68,6 @@
 
 /* Toast messages, summary figures and list search. */
 @import "./styles/feedback.css";
+
+/* Phone and tablet declutter, and page skeletons. Keep last. */
+@import "./styles/mobile-calm.css";

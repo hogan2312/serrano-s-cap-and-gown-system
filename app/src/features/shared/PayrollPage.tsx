@@ -1,3 +1,4 @@
+import { PageSkeleton } from "../../components/ui/PageSkeleton";
 import { useList } from "../../components/ui/useList";
 import { notify } from "../../lib/toast";
 import { useEffect, useMemo, useState } from "react";
@@ -193,6 +194,8 @@ export function PayrollPage({ initialTab = "payroll" }: { initialTab?: PayrollTa
   const pageActions = null;
 
   const academicYearFilter = (activeTab === "payroll" || activeTab === "salary-setup") ? <div className="payroll-academic-filter"><label htmlFor="payroll-academic-year">Academic Year<Select id="payroll-academic-year" aria-label="Filter payroll by academic year" value={selectedAcademicYear?.id || ""} onChange={(e) => setSelectedAcademicYearId(e.target.value)}>{academicYears.rows.filter((year: Row) => !year.archived_at).map((year: Row) => { const rawYear = String(year.year ?? "").trim(); const number = Number(rawYear); const yearLabel = Number.isFinite(number) && number > 1900 ? `${number}–${number + 1}` : (String(year.name || "").trim() || "Academic year"); return <option key={year.id} value={year.id}>{yearLabel}{year.is_current ? " (Current)" : ""}</option>; })}</Select></label></div> : undefined;
+
+  if (loading) return <div className="page-container ops-page payroll-page"><PageSkeleton variant="stats" label="Loading payroll" /></div>;
 
   return <section className="page-container ops-page payroll-page">
     <PageHead title={pageHeading.title} subtitle={pageHeading.subtitle} action={academicYearFilter || pageActions} />

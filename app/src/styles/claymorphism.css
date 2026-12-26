@@ -4,12 +4,12 @@
 
 :root {
   --clay-page: #f3eff7;
-  --clay-surface: #fbfaff;
+  --clay-surface: #fcfbfe;
   --clay-surface-low: #f0ebf5;
   --clay-highlight: rgba(255, 255, 255, .92);
-  --clay-shadow: rgba(66, 43, 83, .085);
-  --clay-shadow-deep: rgba(66, 43, 83, .13);
-  --clay-inset: rgba(74, 48, 91, .075);
+  --clay-shadow: rgba(63, 35, 91, .085);
+  --clay-shadow-deep: rgba(63, 35, 91, .13);
+  --clay-inset: rgba(69, 38, 101, .075);
   --clay-radius: 18px;
   --clay-radius-small: 12px;
   --clay-raised: 7px 7px 18px var(--clay-shadow), -6px -6px 16px var(--clay-highlight);
@@ -50,12 +50,12 @@ body { background: radial-gradient(ellipse at 12% 0%, #faf7fd 0%, var(--clay-pag
 .app-topbar {
   background: rgba(251,249,253,.88) !important;
   border-bottom: 1px solid rgba(255,255,255,.9) !important;
-  box-shadow: 0 5px 18px rgba(66,43,83,.055), 0 -2px 8px rgba(255,255,255,.8) inset !important;
+  box-shadow: 0 5px 18px rgba(63,35,91,.055), 0 -2px 8px rgba(255,255,255,.8) inset !important;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
 .app-sidebar {
-  box-shadow: 8px 0 26px rgba(38,22,52,.13), inset -1px 0 rgba(255,255,255,.08);
+  box-shadow: 8px 0 26px rgba(37,20,54,.13), inset -1px 0 rgba(255,255,255,.08);
 }
 .app-nav-item { border-radius: 12px !important; transition: background .18s ease, transform .18s var(--ease-out-expo, ease), box-shadow .18s ease !important; }
 .app-nav-item:hover:not(.is-active) { transform: translateX(2px); }
@@ -64,7 +64,7 @@ body { background: radial-gradient(ellipse at 12% 0%, #faf7fd 0%, var(--clay-pag
 /* Inputs use a recessed surface to contrast with raised cards. */
 :is(input:not([type=checkbox]):not([type=radio]), select, textarea, .ui-input, .ui-select,
     .scag-select__search, .app-sidebar__search-box) {
-  background-color: #f5f1f8;
+  background-color: #f4f1f8;
   border: 1px solid rgba(255,255,255,.94);
   border-radius: var(--clay-radius-small);
   box-shadow: var(--clay-inset-shadow);
@@ -73,8 +73,8 @@ body { background: radial-gradient(ellipse at 12% 0%, #faf7fd 0%, var(--clay-pag
 :is(input:not([type=checkbox]):not([type=radio]), select, textarea, .ui-input, .ui-select):focus,
 .scag-select__search:focus {
   background-color: #fff;
-  border-color: rgba(118,85,138,.48);
-  box-shadow: inset 2px 2px 5px rgba(74,48,91,.045), 0 0 0 3px rgba(118,85,138,.13);
+  border-color: rgba(111,61,162,.48);
+  box-shadow: inset 2px 2px 5px rgba(69,38,101,.045), 0 0 0 3px rgba(111,61,162,.13);
   outline: none;
 }
 
@@ -87,10 +87,10 @@ body { background: radial-gradient(ellipse at 12% 0%, #faf7fd 0%, var(--clay-pag
               filter .18s ease, background-color .18s ease;
 }
 :is(.ui-button--primary, .primary-button, button.primary, .btn-primary, .button-primary) {
-  box-shadow: 4px 4px 9px rgba(48,27,63,.17), -2px -2px 7px rgba(255,255,255,.12);
+  box-shadow: 4px 4px 9px rgba(45,25,65,.17), -2px -2px 7px rgba(255,255,255,.12);
 }
 :is(.ui-button--secondary, .ui-button--outline, button.secondary, .btn-secondary, .button-secondary) {
-  background: linear-gradient(145deg, #fff, #f4eff8);
+  background: linear-gradient(145deg, #fff, #f3eff8);
   border-color: rgba(255,255,255,.95);
   box-shadow: var(--clay-raised-soft);
 }
@@ -107,7 +107,7 @@ body { background: radial-gradient(ellipse at 12% 0%, #faf7fd 0%, var(--clay-pag
   border: 1px solid rgba(255,255,255,.9);
   border-radius: 20px;
   background: linear-gradient(145deg, #fff, #faf7fd);
-  box-shadow: 14px 14px 34px rgba(31,18,43,.16), -5px -5px 18px rgba(255,255,255,.7);
+  box-shadow: 14px 14px 34px rgba(30,17,44,.16), -5px -5px 18px rgba(255,255,255,.7);
 }
 :is(.modal-overlay, .dialog-overlay) { backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
 
@@ -137,12 +137,12 @@ tbody tr:hover { background: #f8f4fb; }
 :is(.app-toast, .notification-item) {
   border: 1px solid rgba(255,255,255,.85);
   border-radius: 14px;
-  box-shadow: 8px 8px 22px rgba(43,28,54,.13), -3px -3px 10px rgba(255,255,255,.75);
+  box-shadow: 8px 8px 22px rgba(41,23,59,.13), -3px -3px 10px rgba(255,255,255,.75);
 }
 
 /* Respect small screens: keep the tactile look, reduce shadow spread and hover lift. */
 @media (max-width: 760px) {
-  :root { --clay-raised: 4px 4px 12px rgba(66,43,83,.07), -3px -3px 9px rgba(255,255,255,.88); }
+  :root { --clay-raised: 4px 4px 12px rgba(63,35,91,.07), -3px -3px 9px rgba(255,255,255,.88); }
   :is(.card, .ui-card, .panel, .metric-card, .kpi-card, .dashboard-widget,
       .data-table-card, .inventory-table-card, .finance-panel, .calendar-overview-card) {
     border-radius: 15px;

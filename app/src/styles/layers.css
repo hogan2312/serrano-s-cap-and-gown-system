@@ -54,7 +54,7 @@
   .data-table th,
   .data-table td {
     padding: 0.75rem;
-    border-bottom: 1px solid var(--border-subtle, #e5e7eb);
+    border-bottom: 1px solid var(--border-subtle, #e8e5eb);
     white-space: nowrap;
   }
 
@@ -79,16 +79,16 @@
   }
 
   .confirm-dialog {
-    border: 1px solid var(--border-subtle, #d1d5db);
+    border: 1px solid var(--border-subtle, #d6d1db);
     border-radius: 0.75rem;
     padding: 1.25rem;
     max-width: min(92vw, 28rem);
     background: var(--surface-default, #ffffff);
-    color: var(--text-primary, #111827);
+    color: var(--text-primary, #1c0f29);
   }
 
   .confirm-dialog::backdrop {
-    background: rgba(15, 23, 42, 0.55);
+    background: rgba(28, 15, 42, 0.55);
   }
 
   .confirm-dialog__field {
@@ -124,7 +124,7 @@
   }
 
   :is(a, button, input, select, textarea, [tabindex]):focus-visible {
-    outline: 2px solid var(--focus-ring, #2563eb);
+    outline: 2px solid var(--focus-ring, #8841cf);
     outline-offset: 2px;
   }
 }

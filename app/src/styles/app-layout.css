@@ -4,7 +4,7 @@
     top: 0;
     z-index: 10;
     background: var(--surface-default, #ffffff);
-    border-bottom: 1px solid var(--border-subtle, #e5e7eb);
+    border-bottom: 1px solid var(--border-subtle, #e8e5eb);
   }
 
   .app-shell__nav {
@@ -37,7 +37,7 @@
   }
 
   .kpi-card {
-    border: 1px solid var(--border-subtle, #e5e7eb);
+    border: 1px solid var(--border-subtle, #e8e5eb);
     border-radius: 0.75rem;
     padding: 1rem;
     background: var(--surface-default, #ffffff);
@@ -46,6 +46,6 @@
   .kpi-card h2 {
     margin: 0 0 0.5rem;
     font-size: 0.875rem;
-    color: var(--text-muted, #4b5563);
+    color: var(--text-muted, #574b63);
   }
 }

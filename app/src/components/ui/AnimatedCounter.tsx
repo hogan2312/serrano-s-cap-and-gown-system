@@ -10,13 +10,14 @@ type Props = {
 
 export function AnimatedCounter({ value, prefix = "", suffix = "", decimals = 0, className = "" }: Props) {
   const animated = useAnimatedNumber(value);
-  const formatted = animated.toLocaleString(undefined, {
+  const formatted = Math.abs(animated).toLocaleString(undefined, {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   });
 
   return (
     <span className={`scag-counter ${className}`.trim()}>
+      {animated < 0 && Number(animated.toFixed(decimals)) !== 0 ? "-" : ""}
       {prefix}
       {formatted}
       {suffix}

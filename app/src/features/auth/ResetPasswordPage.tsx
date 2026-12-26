@@ -1,3 +1,4 @@
+import { DEFAULT_LOGO as emblem } from "../../lib/appConfig";
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import "../../styles/auth-clay.css";
@@ -70,7 +71,7 @@ export default function ResetPasswordPage({ onComplete }: Props) {
   return (
     <main className="sign-in-screen">
       <section className="sign-in-card auth-card" aria-labelledby="reset-password-title">
-        <div className="brand-mark">S</div>
+        <img className="brand-mark" src={emblem} alt="" />
         <p className="eyebrow">Serrano’s Cap and Gown</p>
         {checkingSession ? (
           <><h1 id="reset-password-title">Verifying reset link</h1><p className="muted">Please wait while we verify your secure password reset session.</p></>

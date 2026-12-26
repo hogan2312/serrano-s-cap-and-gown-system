@@ -18,19 +18,19 @@
   gap: 10px;
   min-height: 48px;
   padding: 0 14px;
-  border: 1px solid #e4d8ed;
+  border: 1px solid #e2d8ed;
   border-radius: 15px;
-  background: linear-gradient(145deg, #f4eff8, #fff);
-  box-shadow: inset 3px 3px 7px rgb(69 47 84 / 8%), inset -3px -3px 7px #fff;
+  background: linear-gradient(145deg, #f3eff8, #fff);
+  box-shadow: inset 3px 3px 7px rgb(65 36 95 / 8%), inset -3px -3px 7px #fff;
   transition: border-color .2s ease, box-shadow .2s ease;
 }
 .scag-school-search-field:focus-within {
-  border-color: #b78bce;
-  box-shadow: inset 2px 2px 5px rgb(69 47 84 / 7%), 0 0 0 3px rgb(165 119 190 / 13%);
+  border-color: #ac8bce;
+  box-shadow: inset 2px 2px 5px rgb(65 36 95 / 7%), 0 0 0 3px rgb(154 119 190 / 13%);
 }
 .scag-school-search-field > span {
   flex: 0 0 auto;
-  color: #654579;
+  color: #5f348a;
   font-size: 1.55rem;
   line-height: 1;
 }
@@ -66,10 +66,10 @@
   display: grid;
   place-items: center;
   border-radius: 15px;
-  color: #67447d;
+  color: #60358c;
   font-size: 1.35rem;
-  background: linear-gradient(145deg, #f8f3fb, #ece3f3);
-  box-shadow: 3px 3px 8px rgb(72 48 88 / 10%), -3px -3px 7px #fff;
+  background: linear-gradient(145deg, #f7f3fb, #ebe3f3);
+  box-shadow: 3px 3px 8px rgb(68 37 99 / 10%), -3px -3px 7px #fff;
 }
 .scag-mobile-school-card__identity { display: grid; gap: 5px; min-width: 0; }
 .scag-mobile-school-card__title-row {
@@ -81,7 +81,7 @@
 .scag-mobile-school-card__title-row strong { line-height: 1.3; overflow-wrap: anywhere; }
 .scag-mobile-school-card__identity > small { line-height: 1.35; overflow-wrap: anywhere; }
 .scag-mobile-school-card__chevron {
-  color: #5b3a70;
+  color: #552f7b;
   font-size: 1.8rem;
   line-height: 1;
   transition: transform .22s ease;
@@ -90,7 +90,7 @@
 .scag-school-table-link {
   padding: 0;
   border: 0;
-  color: #4d315f;
+  color: #482868;
   background: transparent;
   text-align: left;
   font: inherit;
@@ -110,14 +110,14 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   padding: 15px;
-  border: 1px solid #eee5f2;
+  border: 1px solid #ece5f2;
   border-radius: 17px;
-  background: linear-gradient(145deg, #f8f4fa, #f0eaf5);
-  box-shadow: inset 2px 2px 6px rgb(65 42 78 / 7%), inset -2px -2px 6px #fff;
+  background: linear-gradient(145deg, #f7f4fa, #f0eaf5);
+  box-shadow: inset 2px 2px 6px rgb(60 33 87 / 7%), inset -2px -2px 6px #fff;
 }
 .scag-school-info-modal__grid > div { display: grid; gap: 5px; min-width: 0; }
-.scag-school-info-modal__grid span { color: #7b7182; font-size: .78rem; }
-.scag-school-info-modal__grid strong { color: #282130; font-size: .95rem; overflow-wrap: anywhere; }
+.scag-school-info-modal__grid span { color: #7a7182; font-size: .78rem; }
+.scag-school-info-modal__grid strong { color: #28163b; font-size: .95rem; overflow-wrap: anywhere; }
 .scag-school-info-modal__actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -232,7 +232,7 @@
 
   .schools-page .scag-mobile-school-search > label {
     margin: 0;
-    color: #654579;
+    color: #5f348a;
     font-size: 12px;
     line-height: 1.35;
     font-weight: 650;
@@ -243,33 +243,33 @@
     min-height: 48px;
     gap: 10px;
     padding: 0 14px;
-    border: 1px solid rgba(101, 69, 121, .14);
+    border: 1px solid rgba(95, 52, 138, .14);
     border-radius: 16px;
     background: #f5f1f9;
-    box-shadow: inset 2px 2px 5px rgba(69, 47, 84, .055),
+    box-shadow: inset 2px 2px 5px rgba(65, 36, 95, .055),
                 inset -2px -2px 5px rgba(255, 255, 255, .92);
   }
 
   .schools-page .scag-school-search-field > span {
     font-size: 18px;
-    color: #705783;
+    color: #6d3c9e;
   }
 
   .schools-page .scag-school-search-field input {
     min-height: 46px;
     font-size: 14px;
     line-height: 1.4;
-    color: #263653;
+    color: #3c2158;
   }
 
   .schools-page .scag-school-search-field input::placeholder {
-    color: #858092;
+    color: #898092;
     opacity: 1;
   }
 
   .schools-page .scag-school-search-field:focus-within {
-    border-color: rgba(145, 105, 170, .55);
-    box-shadow: inset 1px 1px 3px rgba(69, 47, 84, .04),
-                0 0 0 3px rgba(165, 119, 190, .12);
+    border-color: rgba(137, 105, 170, .55);
+    box-shadow: inset 1px 1px 3px rgba(65, 36, 95, .04),
+                0 0 0 3px rgba(154, 119, 190, .12);
   }
 }

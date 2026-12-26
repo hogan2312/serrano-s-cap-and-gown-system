@@ -4,6 +4,7 @@ import { navigation } from "../../types/navigation";
 import type { PermissionCode } from "../../types/permissions";
 import { usePermissions } from "../../hooks/usePermissions";
 import { BrandMark } from "./BrandMark";
+import { AppIcon, type AppIconName } from "../ui/AppIcon";
 
 type Props = {
   page: Page;
@@ -73,7 +74,7 @@ export function Sidebar({ page, isOnline, onNavigate }: Props) {
             </button>
             <div className="app-nav-accordion__content" id={groupId} hidden={!expanded}>
               {group.items.map((item) => <button key={item.id} className={`app-nav-item${page === item.id ? " is-active" : ""}`} aria-current={page === item.id ? "page" : undefined} onClick={() => onNavigate(item.id)}>
-                <span className="app-nav-item__icon" aria-hidden="true">{item.icon}</span><span>{item.label}</span>
+                <span className="app-nav-item__icon" aria-hidden="true"><AppIcon name={item.id as AppIconName} /></span><span>{item.label}</span>
               </button>)}
             </div>
           </section>;

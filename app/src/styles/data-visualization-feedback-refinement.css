@@ -2,14 +2,14 @@
    Scoped to existing SCAG component patterns; no data or interaction logic changes. */
 
 :root {
-  --scag-chart-plum: #65418b;
-  --scag-chart-navy: #263653;
-  --scag-chart-gold: #d5a84f;
-  --scag-chart-lavender: #a99acb;
+  --scag-chart-plum: #663894;
+  --scag-chart-navy: #3c2158;
+  --scag-chart-gold: #ab79de;
+  --scag-chart-lavender: #b29acb;
   --scag-feedback-surface: #fffdfd;
-  --scag-feedback-recessed: #f0edf7;
-  --scag-feedback-border: rgba(91, 69, 125, .13);
-  --scag-feedback-shadow: 7px 7px 16px rgba(77, 62, 105, .09), -5px -5px 14px rgba(255,255,255,.88);
+  --scag-feedback-recessed: #f2edf7;
+  --scag-feedback-border: rgba(97, 53, 141, .13);
+  --scag-feedback-shadow: 7px 7px 16px rgba(83, 46, 121, .09), -5px -5px 14px rgba(255,255,255,.88);
 }
 
 /* Search and filter groups */
@@ -18,7 +18,7 @@
 }
 
 :is(.calendar-filter-bar, .activity-filter-panel, .inventory-filter-panel) {
-  background: linear-gradient(145deg, rgba(255,255,255,.94), rgba(242,238,249,.9));
+  background: linear-gradient(145deg, rgba(255,255,255,.94), rgba(243,238,249,.9));
   border: 1px solid var(--scag-feedback-border);
   border-radius: 18px;
   box-shadow: var(--scag-feedback-shadow);
@@ -27,13 +27,13 @@
 :is(.activity-search-wrap, .inventory-filter-panel__search, .payroll-advance-search, .scag-mobile-school-search, .scag-mobile-search-field) {
   min-width: 0;
   border-radius: 13px;
-  background: #f0edf7;
-  box-shadow: inset 3px 3px 7px rgba(71,56,99,.08), inset -3px -3px 7px rgba(255,255,255,.9);
+  background: #f2edf7;
+  box-shadow: inset 3px 3px 7px rgba(77,43,112,.08), inset -3px -3px 7px rgba(255,255,255,.9);
 }
 
 :is(.activity-search-wrap, .inventory-filter-panel__search, .payroll-advance-search, .scag-mobile-school-search, .scag-mobile-search-field) :is(input, select) {
   min-width: 0;
-  color: #263653;
+  color: #3c2158;
   background: transparent;
 }
 
@@ -42,7 +42,7 @@
   min-width: 0;
   border: 1px solid var(--scag-feedback-border);
   border-radius: 20px;
-  background: linear-gradient(150deg, #fffefe 0%, #f7f4fb 100%);
+  background: linear-gradient(150deg, #fffefe 0%, #f8f4fb 100%);
   box-shadow: var(--scag-feedback-shadow);
 }
 
@@ -51,39 +51,39 @@
 }
 
 :is(.chart-legend, .recharts-legend-wrapper, .apexcharts-legend) {
-  color: #263653;
+  color: #3c2158;
   font-size: .82rem;
 }
 
 :is(.recharts-tooltip-wrapper, .apexcharts-tooltip, .chart-tooltip) {
-  filter: drop-shadow(0 8px 18px rgba(38, 31, 57, .14));
+  filter: drop-shadow(0 8px 18px rgba(44, 24, 64, .14));
 }
 
 /* Consistent empty states: preserve their existing icons, copy and actions. */
 :is(.empty-state, .activity-empty, .activity-mobile-empty, .calendar-overview-empty, .finance-mobile-empty, .inventory-attention-empty, .inventory-empty, .inventory-mobile-empty, .ops-table-mobile-empty, .students-empty, .ui-table__empty, .scag-calendar-empty, .scag-mobile-school-empty) {
-  color: #526078;
+  color: #653892;
   border-radius: 18px;
 }
 
 :is(.empty-state, .activity-empty, .activity-mobile-empty, .calendar-overview-empty, .finance-mobile-empty, .inventory-attention-empty, .inventory-empty, .inventory-mobile-empty, .ops-table-mobile-empty, .students-empty, .ui-table__empty, .scag-calendar-empty, .scag-mobile-school-empty) :is(h2, h3, strong, .title) {
-  color: #263653;
+  color: #3c2158;
 }
 
 /* Loading and skeleton surfaces use the brand's neutral lavender foundation. */
 :is(.loading-screen, .scag-auth-loading, .ui-state--loading) {
-  color: #263653;
+  color: #3c2158;
 }
 
 :is(.page-skeleton__heading, .page-skeleton__cards, .page-skeleton__table, .page-skeleton__toolbar, .page-skeleton__calendar, .data-table-skeleton-row, .data-table-mobile-skeleton, .ui-skeleton, .ui-state__skeleton-row, .scag-auth-loading__line, .scag-auth-loading__card) {
-  background-color: #eeeaf5;
-  background-image: linear-gradient(100deg, rgba(238,234,245,0) 20%, rgba(255,255,255,.72) 45%, rgba(238,234,245,0) 70%);
+  background-color: #f0eaf5;
+  background-image: linear-gradient(100deg, rgba(240,234,245,0) 20%, rgba(255,255,255,.72) 45%, rgba(240,234,245,0) 70%);
   background-size: 220% 100%;
-  border-color: rgba(91,69,125,.08);
+  border-color: rgba(97,53,141,.08);
 }
 
 /* Visible focus for keyboard users across filter/search controls. */
 :is(.activity-search-wrap, .inventory-filter-panel__search, .payroll-advance-search, .scag-mobile-school-search, .scag-mobile-search-field):focus-within {
-  outline: 2px solid rgba(101,65,139,.42);
+  outline: 2px solid rgba(102,56,148,.42);
   outline-offset: 2px;
 }
 

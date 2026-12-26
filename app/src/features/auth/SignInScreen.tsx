@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "../../lib/supabase";
-import emblem from "../../assets/serranos-emblem.webp";
+import { DEFAULT_LOGO as emblem } from "../../lib/appConfig";
 import "../../styles/login.css";
 import { useBranding } from "../../hooks/useAppSettings";
 

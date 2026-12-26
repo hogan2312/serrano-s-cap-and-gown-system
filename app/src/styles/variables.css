@@ -5,33 +5,33 @@
   color-scheme: light;
 
   /* Brand and semantic colors */
-  --color-primary: #49345f;
-  --color-primary-hover: #5b4770;
-  --color-primary-soft: #eae3f0;
-  --color-accent: #c5a45d;
-  --color-accent-soft: #f4eedf;
-  --color-background: #f5f2f7;
+  --color-primary: #5b2d8e;
+  --color-primary-hover: #6d3aa6;
+  --color-primary-soft: #efe6fa;
+  --color-accent: #a67bd4;
+  --color-accent-soft: #f2eafb;
+  --color-background: #f6f3fb;
   --color-surface: #ffffff;
-  --color-surface-muted: #f3eef9;
+  --color-surface-muted: #f2ecfa;
   /* Semantic text roles. Keep light and dark surfaces distinct so a
      light-surface contrast improvement never weakens the dark SCAG shell. */
   --color-text-primary: #332d39;
-  --color-text-muted-on-light: #6f6877;
-  --color-text-muted-on-dark: #e7dcef;
+  --color-text-muted-on-light: #706877;
+  --color-text-muted-on-dark: #e6dcef;
   --color-text-placeholder: #746d7c;
-  --color-text-disabled: #6f6877;
+  --color-text-disabled: #706877;
   --color-text: var(--color-text-primary);
   --color-muted: var(--color-text-muted-on-light);
-  --color-border: #e8e2ec;
-  --color-focus: #8b68a5;
+  --color-border: #e7dff1;
+  --color-focus: #8b5cc7;
   --color-success: #15803d;
   --color-success-soft: #dcfce7;
   --color-warning: #a16207;
   --color-warning-soft: #fef3c7;
   --color-danger: #b91c1c;
   --color-danger-soft: #fee2e2;
-  --color-info: #1d4ed8;
-  --color-info-soft: #dbeafe;
+  --color-info: #6d3aa6;
+  --color-info-soft: #efe6fa;
 
   /* Compatibility aliases used by existing SCAG styles */
   --scag-navy: var(--color-primary);
@@ -66,9 +66,9 @@
   --hit-target-min: 44px;
 
   /* Elevation */
-  --shadow-sm: 0 2px 8px rgb(15 23 42 / 5%);
-  --shadow-md: 0 12px 32px rgb(15 23 42 / 9%);
-  --scag-shadow: 0 5px 18px rgb(27 39 72 / 5.5%);
+  --shadow-sm: 0 2px 8px rgb(28 15 42 / 5%);
+  --shadow-md: 0 12px 32px rgb(28 15 42 / 9%);
+  --scag-shadow: 0 5px 18px rgb(49 27 72 / 5.5%);
 
   /* Motion */
   --duration-instant: 90ms;

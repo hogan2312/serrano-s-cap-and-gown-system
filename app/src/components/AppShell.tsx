@@ -2,63 +2,51 @@ import { lazy, Suspense, useCallback, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
 
-const Dashboard = lazy(() =>
-  import("../features/dashboard/Dashboard").then((module) => ({
-    default: module.Dashboard,
-  })),
-);
-const PlaceholderPage = lazy(() =>
-  import("../features/shared/PlaceholderPage").then((module) => ({
-    default: module.PlaceholderPage,
-  })),
-);
-const SchoolManagementPage = lazy(
-  () => import("../features/schools/SchoolManagementPage"),
-);
-const StudentsPage = lazy(() => import("../features/students/StudentsPage"));
-const UsersPage = lazy(() => import("../features/users/UsersPage"));
-const RolesPage = lazy(() => import("../features/roles/RolesPage"));
-const ActivityLogsPage = lazy(
-  () => import("../features/activity/ActivityLogs"),
-);
-const SystemSettingsPage = lazy(
-  () => import("../features/settings/SystemSettingsPage"),
-);
-const BackupManagementPage = lazy(
-  () => import("../features/backups/BackupManagementPage"),
-);
-const InventoryPage = lazy(() => import("../features/inventory/InventoryPage"));
-const PayrollPage = lazy(() =>
-  import("../features/shared/PayrollPage").then((m) => ({
-    default: m.PayrollPage,
-  })),
-);
-const FinancePage = lazy(() =>
-  import("../features/shared/FinancePage").then((m) => ({
-    default: m.FinancePage,
-  })),
-);
-const CalendarPage = lazy(() =>
-  import("../features/shared/CalendarPage").then((m) => ({
-    default: m.CalendarPage,
-  })),
-);
-const ReportsPage = lazy(() =>
-  import("../features/shared/ReportsPage").then((m) => ({
-    default: m.ReportsPage,
-  })),
-);
 
 import { Sidebar } from "./layout/Sidebar";
 import { AppTopBar } from "./layout/AppTopBar";
 import { MobileBottomNav, pageToMobileTab } from "./layout/MobileBottomNav";
 import { MobileMoreMenu } from "./layout/MobileMoreMenu";
-import { PageSkeleton } from "./ui/AsyncState";
+import { PageSkeleton } from "./ui/PageSkeleton";
+import { skeletonForPage } from "./skeletonForPage";
 import { PageNotFound } from "./PageNotFound";
 import { usePermissions } from "../hooks/usePermissions";
 import { useAppSettings } from "../hooks/useAppSettings";
 import { navigation, type Page } from "../types/navigation";
 import type { PermissionCode } from "../types/permissions";
+
+// Each page is its own chunk. Keeping the importers lets us fetch them before they are tapped.
+const pages = {
+  Dashboard: () => import("../features/dashboard/Dashboard").then((m) => ({ default: m.Dashboard })),
+  PlaceholderPage: () => import("../features/shared/PlaceholderPage").then((m) => ({ default: m.PlaceholderPage })),
+  SchoolManagementPage: () => import("../features/schools/SchoolManagementPage"),
+  StudentsPage: () => import("../features/students/StudentsPage"),
+  UsersPage: () => import("../features/users/UsersPage"),
+  RolesPage: () => import("../features/roles/RolesPage"),
+  ActivityLogsPage: () => import("../features/activity/ActivityLogs"),
+  SystemSettingsPage: () => import("../features/settings/SystemSettingsPage"),
+  BackupManagementPage: () => import("../features/backups/BackupManagementPage"),
+  InventoryPage: () => import("../features/inventory/InventoryPage"),
+  PayrollPage: () => import("../features/shared/PayrollPage").then((m) => ({ default: m.PayrollPage })),
+  FinancePage: () => import("../features/shared/FinancePage").then((m) => ({ default: m.FinancePage })),
+  CalendarPage: () => import("../features/shared/CalendarPage").then((m) => ({ default: m.CalendarPage })),
+  ReportsPage: () => import("../features/shared/ReportsPage").then((m) => ({ default: m.ReportsPage })),
+};
+
+const Dashboard = lazy(pages.Dashboard);
+const PlaceholderPage = lazy(pages.PlaceholderPage);
+const SchoolManagementPage = lazy(pages.SchoolManagementPage);
+const StudentsPage = lazy(pages.StudentsPage);
+const UsersPage = lazy(pages.UsersPage);
+const RolesPage = lazy(pages.RolesPage);
+const ActivityLogsPage = lazy(pages.ActivityLogsPage);
+const SystemSettingsPage = lazy(pages.SystemSettingsPage);
+const BackupManagementPage = lazy(pages.BackupManagementPage);
+const InventoryPage = lazy(pages.InventoryPage);
+const PayrollPage = lazy(pages.PayrollPage);
+const FinancePage = lazy(pages.FinancePage);
+const CalendarPage = lazy(pages.CalendarPage);
+const ReportsPage = lazy(pages.ReportsPage);
 
 type Props = { session: Session; isOnline: boolean; onSignOut: () => void };
 
@@ -128,6 +116,15 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
     });
     return () => cancelAnimationFrame(frame);
   }, [location.pathname]);
+
+  // Once the first screen is up, fetch the rest so later taps open without a wait.
+  useEffect(() => {
+    if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    const timer = window.setTimeout(() => {
+      Object.values(pages).forEach((load) => void load().catch(() => undefined));
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const email = session.user.email ?? "Signed-in user";
   const resolvedPage = pageFromPath(location.pathname);
@@ -264,11 +261,9 @@ export function AppShell({ session, isOnline, onSignOut }: Props) {
                 still unmount naturally when the resolved feature changes. */}
             <div className="workspace-content" key={page}>
               <Suspense
-                fallback={
-                  <PageSkeleton variant={page === "calendar" ? "calendar" : page === "schools" || page === "inventory" ? "cards" : "table"} label={`Loading ${page.replace(/-/g, " ")}`} />
-                }
+                fallback={<PageSkeleton variant={skeletonForPage(page)} label={`Loading ${page.replace(/-/g, " ")}`} />}
               >
-                {settingsLoading ? <PageSkeleton label="Loading settings" /> : renderPage()}
+                {settingsLoading ? <PageSkeleton variant={skeletonForPage(page)} label="Loading settings" /> : renderPage()}
               </Suspense>
             </div>
           </main>

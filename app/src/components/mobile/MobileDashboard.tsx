@@ -1,3 +1,4 @@
+import { AppIcon } from "../ui/AppIcon";
 import type { Page } from "../../types/navigation";
 import type { PermissionCode } from "../../types/permissions";
 import { useMemo, useState } from "react";
@@ -133,6 +134,7 @@ export function MobileDashboard({
       .slice(0, 6);
   }, [search, hasPermission]);
 
+  const events = [...todayEvents, ...upcomingEvents];
   const todayLabel = new Intl.DateTimeFormat("en-US", {
     weekday: "short",
     month: "short",
@@ -141,18 +143,10 @@ export function MobileDashboard({
 
   return (
     <div className="scag-mobile-dashboard">
-      <header className="scag-mobile-card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
-        <div>
-          <div style={{ fontSize: "1.05rem", fontWeight: 700 }}>
-            Hello, {userGreetingName}
-          </div>
-          <div style={{ fontSize: "0.8rem", opacity: 0.75 }}>
-            {todayLabel} · {metrics.academicYearLabel}
-          </div>
-        </div>
+      <header className="scag-mobile-greeting">
+        <h1>Hello, {userGreetingName}</h1>
+        <p>{todayLabel} · {metrics.academicYearLabel}</p>
       </header>
-
-
 
       <section className="scag-mobile-search-section" aria-label="Search and quick actions">
         <label className="scag-mobile-search-field">
@@ -187,55 +181,35 @@ export function MobileDashboard({
         <div className="scag-mobile-quick-actions scag-mobile-quick-actions--icons">
           {hasPermission("finance.read") ? (
             <button type="button" className="scag-mobile-action" onClick={() => onQuickAction("payment")}>
-              <span className="scag-mobile-action__icon" aria-hidden="true">₱</span><span>Record Payment</span>
+              <span className="scag-mobile-action__icon" aria-hidden="true"><AppIcon name="payment" /></span><span>Record Payment</span>
             </button>
           ) : null}
           {hasPermission("finance.read") ? (
             <button type="button" className="scag-mobile-action" onClick={() => onQuickAction("expense")}>
-              <span className="scag-mobile-action__icon" aria-hidden="true">↗</span><span>Record Expense</span>
+              <span className="scag-mobile-action__icon" aria-hidden="true"><AppIcon name="expense" /></span><span>Record Expense</span>
             </button>
           ) : null}
           {hasPermission("calendar.manage") ? (
             <button type="button" className="scag-mobile-action" onClick={() => onQuickAction("calendar")}>
-              <span className="scag-mobile-action__icon" aria-hidden="true">▦</span><span>Open Calendar</span>
+              <span className="scag-mobile-action__icon" aria-hidden="true"><AppIcon name="calendar" /></span><span>Open Calendar</span>
             </button>
           ) : null}
           {(hasPermission("finance.read")) && (
             <button type="button" className="scag-mobile-action" onClick={() => onQuickAction("salary-advance")}>
-              <span className="scag-mobile-action__icon" aria-hidden="true">＋</span><span>Salary Advances</span>
+              <span className="scag-mobile-action__icon" aria-hidden="true"><AppIcon name="salary-advances" /></span><span>Salary Advances</span>
             </button>
           )}
         </div>
       </section>
 
-      <section className="scag-mobile-card" aria-label="Events today">
-        <div className="scag-mobile-card-heading"><strong>Events Today</strong><button type="button" onClick={() => onNavigate("calendar")}>See calendar</button></div>
-        {todayEvents.length === 0 ? <div className="scag-mobile-muted">No events scheduled for today.</div> : (
-          <ul className="scag-mobile-event-list">{todayEvents.slice(0, 3).map((ev) => <li key={ev.id}><strong>{ev.title}</strong><span>{ev.dateLabel}</span></li>)}</ul>
-        )}
-      </section>
-
-      <section className="scag-mobile-card" aria-label="Upcoming events">
-        <div className="scag-mobile-card-heading">
-          <strong>Upcoming Events</strong>
-          <button
-            type="button"
-            onClick={() => onNavigate("calendar")}
-          >
-            See all
-          </button>
-        </div>
-        {upcomingEvents.length === 0 ? (
-          <div style={{ fontSize: "0.85rem", opacity: 0.7 }}>No upcoming events scheduled.</div>
-        ) : (
-          <ul className="scag-mobile-upcoming-list">
-            {upcomingEvents.slice(0, 3).map((ev) => (
-              <li key={ev.id} className="scag-mobile-upcoming-event">
-                <span className="scag-mobile-upcoming-event__title">{ev.title}</span>
-                <span className="scag-mobile-upcoming-event__meta">
-                  <strong>{ev.dateLabel}</strong>
-                  <small>{ev.statusLabel}</small>
-                </span>
+      <section className="scag-mobile-card" aria-label="Events">
+        <div className="scag-mobile-card-heading"><strong>Events</strong><button type="button" onClick={() => onNavigate("calendar")}>See calendar</button></div>
+        {events.length === 0 ? <div className="scag-mobile-muted">No upcoming events.</div> : (
+          <ul className="scag-mobile-events">
+            {events.slice(0, 4).map((ev) => (
+              <li key={ev.id} className={ev.statusLabel === "Today" ? "is-today" : undefined}>
+                <span>{ev.title}</span>
+                <span className="scag-mobile-events__when"><strong>{ev.statusLabel === "Today" ? "Today" : ev.dateLabel}</strong><small>{ev.statusLabel === "Today" ? ev.dateLabel : ev.statusLabel}</small></span>
               </li>
             ))}
           </ul>
@@ -261,8 +235,8 @@ export function MobileDashboard({
                   minHeight: 44,
                   padding: "8px 10px",
                   borderRadius: 10,
-                  border: "1px solid var(--border-subtle, #e5e7eb)",
-                  background: alert.severity === "warning" ? "#fffbeb" : "transparent",
+                  border: "1px solid var(--border-subtle, #e8e5eb)",
+                  background: alert.severity === "warning" ? "#f5effb" : "transparent",
                   textAlign: "left",
                   cursor: "pointer",
                 }}

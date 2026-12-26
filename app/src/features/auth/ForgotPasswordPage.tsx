@@ -1,3 +1,4 @@
+import { DEFAULT_LOGO as emblem } from "../../lib/appConfig";
 import { useState } from "react";
 import { supabase } from "../../lib/supabase";
 import "../../styles/auth-clay.css";
@@ -38,7 +39,7 @@ export default function ForgotPasswordPage({ onBackToSignIn }: Props) {
   return (
     <main className="sign-in-screen">
       <section className="sign-in-card auth-card" aria-labelledby="forgot-password-title">
-        <div className="brand-mark">S</div>
+        <img className="brand-mark" src={emblem} alt="" />
         <p className="eyebrow">Serrano’s Cap and Gown</p>
         {sent ? (
           <>

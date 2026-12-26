@@ -1,11 +1,11 @@
 /* SCAG Claymorphism — Batch 5: forms, controls and buttons.
    Surface-only enhancement: existing component geometry, states, and behavior remain owned by component styles. */
 :root {
-  --scag-clay-control-bg: #f5f1f8;
-  --scag-clay-control-border: rgba(91, 62, 111, .12);
-  --scag-clay-control-shadow: inset 2px 2px 5px rgba(66, 42, 81, .075), inset -2px -2px 5px rgba(255,255,255,.92);
-  --scag-clay-raised-shadow: 3px 3px 8px rgba(66, 42, 81, .10), -3px -3px 8px rgba(255,255,255,.92);
-  --scag-clay-focus: 0 0 0 3px rgba(111, 75, 137, .16);
+  --scag-clay-control-bg: #f4f1f8;
+  --scag-clay-control-border: rgba(86, 48, 125, .12);
+  --scag-clay-control-shadow: inset 2px 2px 5px rgba(61, 34, 89, .075), inset -2px -2px 5px rgba(255,255,255,.92);
+  --scag-clay-raised-shadow: 3px 3px 8px rgba(61, 34, 89, .10), -3px -3px 8px rgba(255,255,255,.92);
+  --scag-clay-focus: 0 0 0 3px rgba(106, 58, 154, .16);
 }
 
 /* Native text controls and common SCAG form fields */
@@ -17,13 +17,13 @@
 
 :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea, .ui-input, .ui-select, .ui-textarea, .scag-select__trigger, .scag-select__search, .activity-filter-field, .confirm-dialog__field, .students-native-picker__input, .scg-auth__field, .sign-in-field, .scag-mobile-search-field):focus, :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea, .ui-input, .ui-select, .ui-textarea, .scag-select__trigger, .scag-select__search, .activity-filter-field, .confirm-dialog__field, .students-native-picker__input, .scg-auth__field, .sign-in-field, .scag-mobile-search-field):focus-visible {
   outline: none;
-  border-color: rgba(103, 67, 128, .52);
+  border-color: rgba(97, 54, 141, .52);
   box-shadow: var(--scag-clay-control-shadow), var(--scag-clay-focus);
 }
 
 /* Form group surfaces: preserve their current padding and layout. */
 :where(.form-card, .form-section, .finance-form, .inventory-form, .ops-form, .schools-form, .schools-section-form, .students-form, .user-form, .calendar-event-form) {
-  border-color: rgba(91, 62, 111, .10);
+  border-color: rgba(86, 48, 125, .10);
 }
 
 /* Raised tactile buttons. Keep semantic colors from the existing design system. */
@@ -39,18 +39,18 @@
   :where(.ui-button, .button-primary, .button-secondary, .primary-button, .secondary-button, .btn-primary, .btn-secondary, .btn-danger):hover {
     transform: translateY(-1px);
     filter: saturate(1.035);
-    box-shadow: 4px 5px 10px rgba(66, 42, 81, .13), -3px -3px 8px rgba(255,255,255,.9);
+    box-shadow: 4px 5px 10px rgba(61, 34, 89, .13), -3px -3px 8px rgba(255,255,255,.9);
   }
 }
 
 :where(.ui-button, .button-primary, .button-secondary, .primary-button, .secondary-button, .btn-primary, .btn-secondary, .btn-danger):active {
   transform: translateY(1px) scale(.985);
-  box-shadow: inset 2px 2px 5px rgba(45, 28, 58, .13), inset -2px -2px 5px rgba(255,255,255,.18);
+  box-shadow: inset 2px 2px 5px rgba(43, 24, 62, .13), inset -2px -2px 5px rgba(255,255,255,.18);
 }
 
 /* Checkboxes, radios and switches: restrained accent treatment, no custom replacement UI. */
 :where(input[type="checkbox"], input[type="radio"]) {
-  accent-color: #674380;
+  accent-color: #61368d;
   transition: box-shadow .16s ease, transform .16s ease;
 }
 :where(input[type="checkbox"], input[type="radio"]):focus-visible {
@@ -61,8 +61,8 @@
 
 /* Select menus and custom dropdown popovers sit above their parent surface. */
 :where(.scag-select__menu, .scag-select__popover, [role="listbox"], [role="menu"]) {
-  border: 1px solid rgba(91, 62, 111, .12);
-  box-shadow: 8px 10px 24px rgba(49, 31, 61, .14), -2px -2px 8px rgba(255,255,255,.8);
+  border: 1px solid rgba(86, 48, 125, .12);
+  box-shadow: 8px 10px 24px rgba(46, 25, 67, .14), -2px -2px 8px rgba(255,255,255,.8);
 }
 
 :where(.scag-select__option, [role="option"], [role="menuitem"]) {

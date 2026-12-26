@@ -39,29 +39,29 @@
   /* Semantic label variants */
   .label--plum,
   .badge--plum {
-    background: #f3ecf6;
-    border-color: #d8c6e2;
-    color: #4c2a59;
+    background: #f1ecf6;
+    border-color: #d4c6e2;
+    color: #41245f;
   }
 
   .label--gold,
   .badge--gold {
-    background: #fbf5e8;
-    border-color: #ead6a6;
-    color: #7a5718;
+    background: #f2e9fa;
+    border-color: #e2d0f3;
+    color: #491f73;
   }
 
   .label--success,
   .badge--success {
     background: #ecfdf3;
     border-color: #abefc6;
-    color: #067647;
+    color: #3e1a62;
   }
 
   .label--warning,
   .badge--warning {
     background: #fffaeb;
-    border-color: #fedf89;
+    border-color: #ddc9f1;
     color: #b54708;
   }
 

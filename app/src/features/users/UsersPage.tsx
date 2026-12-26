@@ -1,3 +1,4 @@
+import { PageSkeleton } from "../../components/ui/PageSkeleton";
 import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSupabaseQuery } from "../../hooks/useSupabaseQuery";
@@ -144,6 +145,8 @@ export default function UsersPage() {
     [users, normalizedUserSearch],
   );
   const pendingIsStatus = pendingAction?.type === "status";
+
+  if (loading) return <div className="page-container users-page"><PageSkeleton variant="records" label="Loading users" /></div>;
 
   return (
     <div className="page-container users-page">

@@ -1,7 +1,9 @@
+import { PageSkeleton } from "../../components/ui/PageSkeleton";
+import { AppIcon } from "../../components/ui/AppIcon";
 import { formatMoney } from "../../lib/appConfig";
 import { useEffect, useMemo, useState } from "react";
 import { useSupabaseQuery } from "../../hooks/useSupabaseQuery";
-import { ErrorState, LoadingState } from "../../components/ui/AsyncState";
+import { ErrorState } from "../../components/ui/AsyncState";
 import { Link, useNavigate } from "react-router-dom";
 import { getSupabaseClient } from "../../lib/supabase";
 import { usePermissions } from "../../hooks/usePermissions";
@@ -83,19 +85,21 @@ export function Dashboard() {
   const upcomingEvents = data.events.filter((event) => event.event_date > todayKey);
   const canAdminister = hasPermission("system.manage_users") || hasPermission("system.manage_configuration");
   const shortcuts = [
-    { label: "Record payment", description: "Log incoming collections", to: "/finance/payments", icon: "₱", allowed: canFinance },
-    { label: "Record expense", description: "Track business spending", to: "/finance/expenses", icon: "↗", allowed: canFinance },
-    { label: "Open calendar", description: "View today's and upcoming events", to: "/calendar", icon: "▦", allowed: canOperate },
-    { label: "Salary advances", description: "Record released employee advances", to: "/salary-advances", icon: "＋", allowed: canAdminister },
+    { label: "Record payment", description: "Log incoming collections", to: "/finance/payments", icon: "payment" as const, allowed: canFinance },
+    { label: "Record expense", description: "Track business spending", to: "/finance/expenses", icon: "expense" as const, allowed: canFinance },
+    { label: "Open calendar", description: "View today's and upcoming events", to: "/calendar", icon: "calendar" as const, allowed: canOperate },
+    { label: "Salary advances", description: "Record released employee advances", to: "/salary-advances", icon: "salary-advances" as const, allowed: canAdminister },
   ].filter((item) => item.allowed);
 
-  const renderEvents = (events: DashboardData["events"], empty: string) => events.length ? <ul className="dashboard-list">{events.map((event) => <li key={event.id}><span className="dashboard-date">{new Date(`${event.event_date}T12:00:00`).toLocaleDateString("en-PH", { month: "short", day: "numeric" })}</span><div><strong>{event.title}</strong><small>{new Date(`${event.event_date}T12:00:00`).toLocaleDateString("en-PH", { weekday: "long", year: "numeric" })}</small></div></li>)}</ul> : <div className="empty-state">{empty}</div>;
+  const renderEvents = (events: DashboardData["events"], empty: string) => events.length ? <ul className="dashboard-list">{events.map((event) => <li key={event.id}><span className="dashboard-date">{event.event_date === todayKey ? "Today" : new Date(`${event.event_date}T12:00:00`).toLocaleDateString("en-PH", { month: "short", day: "numeric" })}</span><div><strong>{event.title}</strong><small>{new Date(`${event.event_date}T12:00:00`).toLocaleDateString("en-PH", { weekday: "long", year: "numeric" })}</small></div></li>)}</ul> : <div className="empty-state">{empty}</div>;
   const mobileEvents: DashboardEventItem[] = data.events.map((event) => {
     const eventDate = new Date(`${event.event_date}T12:00:00`);
     const days = Math.round((eventDate.getTime() - new Date(`${todayKey}T12:00:00`).getTime()) / 86_400_000);
     return { id: event.id, title: event.title, dateLabel: eventDate.toLocaleDateString("en-PH", { month: "short", day: "numeric" }), statusLabel: days === 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days` };
   });
   const mobileAlerts: DashboardAlertItem[] = [];
+
+  if (loading) return <div className="page-container"><PageSkeleton variant="home" label="Loading dashboard" /></div>;
 
   return (
     <>
@@ -141,14 +145,11 @@ export function Dashboard() {
       {error && <ErrorState title="Some dashboard data could not be loaded" message={error instanceof Error ? error.message : "Check your access and connection."} onRetry={() => void refetch()} retrying={isFetching} className="dashboard-load-error" />}
       <section className="dashboard-shortcuts" aria-label="Quick actions">
         <div className="dashboard-section-heading"><div><span className="eyebrow">QUICK ACTIONS</span><h2>Where would you like to go?</h2></div></div>
-        <div className="dashboard-shortcut-grid">{shortcuts.map((item) => <Link className="dashboard-shortcut" to={item.to} key={item.to}><span className="dashboard-shortcut__icon" aria-hidden="true">{item.icon}</span><span className="dashboard-shortcut__text"><strong>{item.label}</strong><small>{item.description}</small></span><span className="dashboard-shortcut__arrow" aria-hidden="true">↗</span></Link>)}</div>
+        <div className="dashboard-shortcut-grid">{shortcuts.map((item) => <Link className="dashboard-shortcut" to={item.to} key={item.to}><span className="dashboard-shortcut__icon" aria-hidden="true"><AppIcon name={item.icon} /></span><span className="dashboard-shortcut__text"><strong>{item.label}</strong><small>{item.description}</small></span><span className="dashboard-shortcut__arrow" aria-hidden="true">↗</span></Link>)}</div>
       </section>
-      <section className="content-grid dashboard-lower-grid dashboard-calendar-grid">
-        <article className="panel dashboard-feed-panel"><div className="panel-heading"><div><span className="eyebrow">ON THE CALENDAR</span><h2>Today’s events</h2></div><Link to="/calendar">View calendar ↗</Link></div>
-          {loading ? <LoadingState label="Loading today's events…" rows={2} /> : !canOperate ? <div className="empty-state">Operations access is required to view calendar activities.</div> : renderEvents(todaysEvents, "No events scheduled for today.")}
-        </article>
-        <article className="panel dashboard-feed-panel"><div className="panel-heading"><div><span className="eyebrow">PLAN AHEAD</span><h2>Upcoming activities</h2></div><Link to="/calendar">View all ↗</Link></div>
-          {loading ? <LoadingState label="Loading upcoming activities…" rows={2} /> : !canOperate ? <div className="empty-state">Operations access is required to view calendar activities.</div> : renderEvents(upcomingEvents.slice(0, 6), "No upcoming activities scheduled.")}
+      <section className="content-grid dashboard-lower-grid">
+        <article className="panel dashboard-feed-panel"><div className="panel-heading"><div><h2>Events</h2></div><Link to="/calendar">View calendar ↗</Link></div>
+          {!canOperate ? <div className="empty-state">Operations access is required to view calendar activities.</div> : renderEvents([...todaysEvents, ...upcomingEvents].slice(0, 6), "No upcoming events.")}
         </article>
       </section>
     </div>

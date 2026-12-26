@@ -1,3 +1,4 @@
+import { PageSkeleton } from "../../../components/ui/PageSkeleton";
 import { lazy, Suspense, type FormEvent } from "react";
 import { Button } from "../../../components/ui/Button";
 import { FormField } from "../../../components/ui/FormField";
@@ -102,7 +103,7 @@ export function SchoolWorkspace({
       </header>
 
       {loading ? (
-        <div className="scag-mobile-school-empty" role="status">Loading sections…</div>
+        <PageSkeleton bare variant="menu" label="Loading sections" />
       ) : (
         <ul className="section-list">
           {sections.filter((item) => showArchived || !item.archived_at).map((item) => (

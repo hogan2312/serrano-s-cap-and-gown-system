@@ -186,8 +186,8 @@ export function MobileOcrReviewScreen({
               row.status === "error"
                 ? "#fca5a5"
                 : row.status === "warning"
-                  ? "#fcd34d"
-                  : "var(--border-subtle, #e5e7eb)";
+                  ? "#be97e5"
+                  : "var(--border-subtle, #e8e5eb)";
 
             return (
               <div
@@ -239,7 +239,7 @@ export function MobileOcrReviewScreen({
                       gridTemplateColumns: "1fr",
                       gap: 8,
                       paddingTop: 8,
-                      borderTop: "1px solid var(--border-subtle, #e5e7eb)",
+                      borderTop: "1px solid var(--border-subtle, #e8e5eb)",
                     }}
                   >
                     <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: "0.8rem" }}>
@@ -313,7 +313,7 @@ export function MobileOcrReviewScreen({
           zIndex: 45,
           padding: "12px 16px calc(12px + env(safe-area-inset-bottom, 0px))",
           backgroundColor: "var(--surface-bg, #ffffff)",
-          borderTop: "1px solid var(--border-subtle, #e5e7eb)",
+          borderTop: "1px solid var(--border-subtle, #e8e5eb)",
         }}
       >
         <button
@@ -340,7 +340,7 @@ const inputStyle = {
   minHeight: 42,
   padding: "8px 10px",
   borderRadius: 8,
-  border: "1px solid var(--border-subtle, #d1d5db)",
+  border: "1px solid var(--border-subtle, #d6d1db)",
   fontSize: "0.95rem",
 };
 
@@ -370,7 +370,7 @@ function StatusPill({ status }: { status: ReviewRowStatus }) {
     status === "error"
       ? { background: "#fef2f2", color: "#b91c1c", label: "Error" }
       : status === "warning"
-        ? { background: "#fffbeb", color: "#b45309", label: "Check" }
+        ? { background: "#f5effb", color: "#b45309", label: "Check" }
         : { background: "#f0fdf4", color: "#15803d", label: "Ready" };
 
   return (

@@ -1,3 +1,4 @@
+import { PageSkeleton } from "../../components/ui/PageSkeleton";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
@@ -27,6 +28,7 @@ export default function RolesPage({ embedded = false }: { embedded?: boolean }) 
   const loading = permissionsQuery.isPending;
   const [saving, setSaving] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [openRole, setOpenRole] = useState<AppRole | null>(null);
   const [notice, setNotice] = useState("");
 
 
@@ -58,11 +60,11 @@ export default function RolesPage({ embedded = false }: { embedded?: boolean }) 
       {error && <div className="ui-alert ui-alert--danger" role="alert">{error}</div>}
       {permissionsQuery.isError && <ErrorState message={permissionsQuery.error.message} onRetry={() => void permissionsQuery.refetch()} retrying={permissionsQuery.isFetching} />}
       {notice && <div className="ui-alert ui-alert--success" role="status">{notice}</div>}
-      {loading ? <p>Loading role permissions…</p> : (
+      {loading ? <PageSkeleton bare variant="menu" label="Loading role permissions" /> : (
         <div className="roles-permission-grid">
           {ROLES.map(role => (
-            <section key={role} className="roles-permission-card">
-              <header><h3>{ROLE_LABELS[role]}</h3><span>{permissions.filter(p => p.role === role).length} enabled</span></header>
+            <section key={role} className={`roles-permission-card${openRole === role ? " is-open" : ""}`}>
+              <header><h3>{ROLE_LABELS[role]}</h3><span>{permissions.filter(p => p.role === role).length} enabled</span><button type="button" className="roles-permission-card__toggle" aria-expanded={openRole === role} aria-label={`${openRole === role ? "Hide" : "Show"} ${ROLE_LABELS[role]} permissions`} onClick={() => setOpenRole(openRole === role ? null : role)} /></header>
               <div className="roles-permission-list">
                 {PERMISSIONS.map(permission => {
                   const checked = permissions.some(p => p.role === role && p.permission_code === permission.code);

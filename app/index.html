@@ -10,7 +10,7 @@
       content="Serrano’s Cap and Gown Management System"
     />
 
-    <meta name="theme-color" content="#281542" />
+    <meta name="theme-color" content="#5b2d8e" />
 
     <title>Serrano’s Cap &amp; Gown Management</title>
 
@@ -20,10 +20,27 @@
 
     <!-- PWA Manifest -->
     <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- Shown until the app's code has loaded; React replaces it on first render. -->
+    <style>
+      body { margin: 0; background: #f6f3fb; }
+      .preload { max-width: 640px; margin: 0 auto; padding: 0 12px; }
+      .preload i { display: block; border-radius: 14px; background: #ebe4f5; animation: preload-pulse 1.2s ease-in-out infinite alternate; }
+      .preload .bar { height: 58px; margin: 0 -12px 20px; border-radius: 0; background: #fff; animation: none; }
+      .preload .title { width: 48%; height: 28px; margin-bottom: 16px; }
+      .preload .wide { height: 48px; margin-bottom: 14px; }
+      .preload .card { height: 72px; margin-bottom: 8px; }
+      @keyframes preload-pulse { to { opacity: 0.55; } }
+      @media (prefers-reduced-motion: reduce) { .preload i { animation: none; } }
+    </style>
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="preload" role="status" aria-label="Loading">
+        <i class="bar"></i><i class="title"></i><i class="wide"></i>
+        <i class="card"></i><i class="card"></i><i class="card"></i><i class="card"></i>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
