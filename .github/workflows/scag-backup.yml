@@ -1,0 +1,61 @@
+name: SCAG database backup
+
+on:
+  schedule:
+    - cron: "0 18 * * *"          # 2:00 AM Philippine time, every day
+  push:
+    branches: [main]
+    paths: ["supabase/migrations/**"]   # extra backup when database changes are pushed
+  workflow_dispatch:
+    inputs:
+      operation_id:
+        description: "Set by SCAG. Leave empty to make a pre-update backup."
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scag-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+      OPERATION_ID: ${{ inputs.operation_id }}
+      EVENT: ${{ github.event_name }}
+      PGSSLMODE: require
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install PostgreSQL tools matching the database
+        run: |
+          MAJOR=$(( $(psql "$SUPABASE_DB_URL" -XqAt -c 'show server_version_num') / 10000 ))
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y "postgresql-$MAJOR" "postgresql-client-$MAJOR"
+
+      - name: Run
+        run: |
+          # The throwaway verification server is local and does not use SSL.
+          export PGSSLMODE=prefer
+          case "$SUPABASE_DB_URL" in *sslmode=*) ;; *\?*) SUPABASE_DB_URL="$SUPABASE_DB_URL&sslmode=require" ;; *) SUPABASE_DB_URL="$SUPABASE_DB_URL?sslmode=require" ;; esac
+          if [ -n "$OPERATION_ID" ]; then bash scripts/backup/scag_backup.sh operation "$OPERATION_ID"
+          elif [ "$EVENT" = "schedule" ]; then bash scripts/backup/scag_backup.sh automatic
+          else bash scripts/backup/scag_backup.sh pre_update
+          fi
+
+      - name: Keep a second, encrypted off-site copy
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scag-backup-${{ github.run_id }}
+          path: backup-out/*.gpg
+          retention-days: 30
+          if-no-files-found: ignore
