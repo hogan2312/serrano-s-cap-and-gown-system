@@ -5,7 +5,7 @@ on:
     - cron: "0 18 * * *"          # 2:00 AM Philippine time, every day
   push:
     branches: [main]
-    paths: ["supabase/migrations/**"]   # extra backup when database changes are pushed
+    paths: ["app/supabase/migrations/**"]   # extra backup when database changes are pushed
   workflow_dispatch:
     inputs:
       operation_id:
@@ -41,15 +41,21 @@ jobs:
           sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
           sudo apt-get install -y "postgresql-$MAJOR" "postgresql-client-$MAJOR"
 
+
       - name: Run
         run: |
           # The throwaway verification server is local and does not use SSL.
           export PGSSLMODE=prefer
           case "$SUPABASE_DB_URL" in *sslmode=*) ;; *\?*) SUPABASE_DB_URL="$SUPABASE_DB_URL&sslmode=require" ;; *) SUPABASE_DB_URL="$SUPABASE_DB_URL?sslmode=require" ;; esac
-          if [ -n "$OPERATION_ID" ]; then bash scripts/backup/scag_backup.sh operation "$OPERATION_ID"
-          elif [ "$EVENT" = "schedule" ]; then bash scripts/backup/scag_backup.sh automatic
-          else bash scripts/backup/scag_backup.sh pre_update
+
+          if [ -n "$OPERATION_ID" ]; then
+            bash app/scripts/backup/scag_backup.sh operation "$OPERATION_ID"
+          elif [ "$EVENT" = "schedule" ]; then
+            bash app/scripts/backup/scag_backup.sh automatic
+          else
+            bash app/scripts/backup/scag_backup.sh pre_update
           fi
+
 
       - name: Keep a second, encrypted off-site copy
         if: always()
