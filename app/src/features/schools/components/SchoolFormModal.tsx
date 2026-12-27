@@ -1,3 +1,5 @@
+import { ContactNumberInput } from "../../../components/ui/ContactNumberInput";
+import { CONTACT_NUMBER_MESSAGE, isContactNumber } from "../../../lib/contactNumber";
 import { getAppConfig } from "../../../lib/appConfig";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
 import { Button } from "../../../components/ui/Button";
@@ -156,15 +158,11 @@ export function SchoolFormModal({
               />
             </FormField>
             <FormField label="Contact number" htmlFor="school-contact-number">
-              <Input
+              <ContactNumberInput
                 id="school-contact-number"
-                type="tel"
                 value={form.contact_number}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    contact_number: event.target.value,
-                  }))
+                onValueChange={(contact_number) =>
+                  setForm((current) => ({ ...current, contact_number }))
                 }
                 required
               />
@@ -261,13 +259,15 @@ export function SchoolFormModal({
                       )
                     : Boolean(
                         form.contact_person.trim() &&
-                        form.contact_number.trim(),
+                        isContactNumber(form.contact_number),
                       );
                 if (!valid) {
                   onNotify(
                     currentStep === 1
                       ? "Complete the school name, address, and graduation level."
-                      : "Complete the contact person and contact number.",
+                      : !form.contact_person.trim()
+                        ? "Enter the contact person."
+                        : CONTACT_NUMBER_MESSAGE,
                     "danger",
                   );
                   return;

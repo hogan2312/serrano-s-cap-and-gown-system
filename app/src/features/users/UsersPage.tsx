@@ -1,4 +1,5 @@
 import { PageSkeleton } from "../../components/ui/PageSkeleton";
+import type { DataTableColumn } from "../../components/ui/DataTable";
 import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSupabaseQuery } from "../../hooks/useSupabaseQuery";
@@ -148,36 +149,7 @@ export default function UsersPage() {
 
   if (loading) return <div className="page-container users-page"><PageSkeleton variant="records" label="Loading users" /></div>;
 
-  return (
-    <div className="page-container users-page">
-      <div className="page-heading">
-        <div>
-          <p className="eyebrow">Administration</p>
-          <h1>User Management</h1>
-          <p className="muted">Manage user accounts, roles, and access.</p>
-        </div>
-      </div>
-
-      <div className="users-toolbar">
-        <Input aria-label="Search users" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by name or username..." />
-        <Button variant="outline" onClick={() => void refreshUsers()} disabled={loading}>{loading ? "Refreshing..." : "Refresh"}</Button>
-      </div>
-
-      <section className="users-accounts-section">
-        <div className="users-accounts-heading">
-          <div><h2>User Accounts</h2><p className="muted">Manage individual accounts, roles, and access.</p></div>
-          <div className="users-accounts-heading__actions"><span className="users-count">{filteredUsers.length} {filteredUsers.length === 1 ? "user" : "users"}</span><Button onClick={() => setShowForm(true)}>+ Create User</Button></div>
-        </div>
-      <DataTable<UserProfile>
-        key={debouncedSearch}
-        rowKey={(user) => user.id}
-        data={filteredUsers}
-        loading={loading}
-        loadingMessage="Loading users..."
-        emptyMessage="No users match your search."
-        initialPageSize={10}
-        mobileSummaryKeys={["user", "role", "status", "actions"]}
-        columns={[
+  const userColumns: DataTableColumn<UserProfile>[] = [
           { key: "user", header: "User", render: (user) => <strong>{user.display_name}</strong> },
           { key: "username", header: "Username", render: (user) => user.username },
           {
@@ -210,7 +182,52 @@ export default function UsersPage() {
               </div>
             ),
           },
-        ]}
+        ];
+
+  return (
+    <div className="page-container users-page">
+      <div className="page-heading">
+        <div>
+          <p className="eyebrow">Administration</p>
+          <h1>User Management</h1>
+          <p className="muted">Manage user accounts, roles, and access.</p>
+        </div>
+      </div>
+
+      <div className="users-toolbar">
+        <Input aria-label="Search users" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by name or username..." />
+        <Button variant="outline" onClick={() => void refreshUsers()} disabled={loading}>{loading ? "Refreshing..." : "Refresh"}</Button>
+      </div>
+
+      <section className="users-accounts-section">
+        <div className="users-accounts-heading">
+          <div><h2>User Accounts</h2><p className="muted">Manage individual accounts, roles, and access.</p></div>
+          <div className="users-accounts-heading__actions"><span className="users-count">{filteredUsers.length} {filteredUsers.length === 1 ? "user" : "users"}</span><Button onClick={() => setShowForm(true)}>+ Create User</Button></div>
+        </div>
+      <DataTable<UserProfile>
+        key={debouncedSearch}
+        rowKey={(user) => user.id}
+        data={filteredUsers}
+        loading={loading}
+        loadingMessage="Loading users..."
+        emptyMessage="No users match your search."
+        initialPageSize={10}
+        mobileSummaryKeys={["user", "role", "status", "actions"]}
+        columns={userColumns}
+        renderMobileRow={(user) => (
+          <details className="compact-disclosure">
+            <summary>
+              <div>
+                <strong>{user.display_name}</strong>
+                <span>{ROLE_LABELS[user.role ?? "staff"]}</span>
+              </div>
+              <StatusBadge status={user.is_active ? "active" : "inactive"}>{user.is_active ? "Active" : "Inactive"}</StatusBadge>
+            </summary>
+            <div className="compact-disclosure__body">
+              {userColumns.filter((column) => column.key === "role" || column.key === "actions" || column.key === "username").map((column) => <div key={column.key}><small>{column.header}</small>{column.render(user)}</div>)}
+            </div>
+          </details>
+        )}
       />
       </section>
 

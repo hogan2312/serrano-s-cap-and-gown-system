@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { Button } from "./Button";
+import { HoldButton } from "./HoldButton";
 import { Input } from "./Input";
 import { Modal } from "./Modal";
 
@@ -42,6 +43,9 @@ export function ConfirmDialog({
 
   const needsPhrase = tier === "hard" && Boolean(requiredPhrase);
   const canConfirm = !needsPhrase || typed.trim() === requiredPhrase;
+  // Delete, archive and deactivate need a sustained press; other confirmations stay one tap.
+  const holdVerb = variant === "danger" ? /^(delete|archive|deactivate)\b/i.exec(confirmLabel)?.[1].toLowerCase() : undefined;
+  const holdBusy = holdVerb === "delete" ? "Deleting…" : holdVerb === "archive" ? "Archiving…" : "Deactivating…";
 
   return (
     <Modal
@@ -72,16 +76,27 @@ export function ConfirmDialog({
         <Button type="button" variant="outline" onClick={onCancel} disabled={loading}>
           {cancelLabel}
         </Button>
-        <Button
-          type="button"
-          variant={variant === "danger" ? "danger" : "primary"}
-          onClick={onConfirm}
-          disabled={!canConfirm}
-          loading={loading}
-          loadingText="Please wait..."
-        >
-          {confirmLabel}
-        </Button>
+        {holdVerb ? (
+          <HoldButton
+            key={String(open)}
+            label={`Hold to ${confirmLabel.toLowerCase()}`}
+            busyLabel={holdBusy}
+            onComplete={onConfirm}
+            disabled={!canConfirm}
+            loading={loading}
+          />
+        ) : (
+          <Button
+            type="button"
+            variant={variant === "danger" ? "danger" : "primary"}
+            onClick={onConfirm}
+            disabled={!canConfirm}
+            loading={loading}
+            loadingText="Please wait..."
+          >
+            {confirmLabel}
+          </Button>
+        )}
       </div>
     </Modal>
   );

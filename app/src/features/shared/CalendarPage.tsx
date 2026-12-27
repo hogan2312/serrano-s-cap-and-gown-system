@@ -1,4 +1,5 @@
 import { MobileFilters } from "../../components/ui/MobileFilters";
+import { useIsCompact } from "../../hooks/useIsCompact";
 import { SearchField } from "../../components/ui/useList";
 import { Modal } from "../../components/ui/Modal";
 import { AnimatedTabs } from "../../components/ui/AnimatedTabs";
@@ -63,6 +64,8 @@ export function CalendarPage() {
     .filter((ev) => ev.event_date > todayKey && ev.event_date <= weekEndKey)
     .sort((a, b) => String(a.event_date).localeCompare(String(b.event_date)) || String(a.title).localeCompare(String(b.title))),
     [visibleEvents, todayKey, weekEndKey]);
+  const compact = useIsCompact();
+  const upcoming = [...(eventsByDay[todayKey] || []), ...incomingWeek];
   const monthLabel = month.toLocaleDateString(undefined, { month: "long", year: "numeric" });
   const days = useMemo(() => buildMonthDays(month), [month]);
   const schoolFor = (id: string) => years.find((y) => String(y.id) === String(id))?.schools?.name || "School";
@@ -123,7 +126,7 @@ export function CalendarPage() {
       <span className="calendar-filter-count">Showing {visibleEvents.length} of {events.rows.length} events</span>
     </div>}
     {error && <Notice>{error}</Notice>}
-    {tab === "events" && <section className="calendar-overview-grid">
+    {tab === "events" && !compact && <section className="calendar-overview-grid">
       <div className="calendar-overview-card"><div className="calendar-overview-heading"><h3>Events today</h3><span>{(eventsByDay[dateKey(new Date())] || []).length}</span></div>
         {(eventsByDay[dateKey(new Date())] || []).length ? (eventsByDay[dateKey(new Date())] || []).map((ev) => <button type="button" className="calendar-overview-row" key={ev.id} onClick={() => openDay(new Date(`${ev.event_date}T12:00:00`))}><strong>{ev.title}</strong><small>{typeFor(ev.event_type_id)}</small></button>) : <p className="calendar-overview-empty">No events scheduled today.</p>}
       </div>
@@ -138,6 +141,12 @@ export function CalendarPage() {
           <span className="calendar-day-number">{day.getDate()}</span><span className="calendar-day-events">{list.slice(0, 2).map((ev) => <span className="calendar-event-chip" key={ev.id}><b>{schoolFor(ev.school_academic_year_id)}</b><small>{typeFor(ev.event_type_id)}</small></span>)}{list.length > 2 && <small className="calendar-more">+{list.length - 2} more</small>}</span>
         </button>; })}
       </div>
+    </div>}
+    {tab === "events" && compact && <div className="calendar-overview-card calendar-upcoming">
+      <div className="calendar-overview-heading"><h3>Next 7 days</h3><span>{upcoming.length}</span></div>
+      {upcoming.slice(0, 3).map((ev) => <button type="button" className="calendar-overview-row" key={ev.id} onClick={() => openDay(new Date(`${ev.event_date}T12:00:00`))}><strong>{ev.title}</strong><small>{ev.event_date === todayKey ? "Today" : displayDate(ev.event_date)}</small></button>)}
+      {upcoming.length > 3 && <button type="button" className="calendar-overview-view-more" onClick={() => setTab("table")}>See all events</button>}
+      {!upcoming.length && <p className="calendar-overview-empty">Nothing scheduled this week.</p>}
     </div>}
     {tab === "table" && <><div className="calendar-type-toolbar"><h3>Events</h3><span>{tableEvents.length} shown</span></div><SearchField value={eventSearch} onChange={setEventSearch} label="Search events" /><Table key={eventSearch} headers={["Date", "Event", "School", "Event type", "Remarks", "Action"]} renderMobile={(index) => { const ev = tableEvents[index]; return <article className="event-row" key={ev.id}><div><strong>{ev.title}</strong><time dateTime={ev.event_date}>{displayDate(ev.event_date)}</time></div><Button variant="outline" aria-label={`View ${ev.title}`} onClick={() => setViewing(ev)}>View</Button></article>; }}>{tableEvents.map((ev) => <tr key={ev.id}><td>{displayDate(ev.event_date)}</td><td><strong>{ev.title}</strong></td><td>{schoolFor(ev.school_academic_year_id)}</td><td>{typeFor(ev.event_type_id)}</td><td>{ev.remarks || "—"}</td><td><Button className="calendar-small-action" variant="outline" onClick={() => { setSelectedDate(ev.event_date); openEditEvent(ev); }}>Edit</Button></td></tr>)}</Table></>}
 

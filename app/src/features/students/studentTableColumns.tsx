@@ -1,4 +1,5 @@
 import type { DataTableColumn } from "../../components/ui/DataTable";
+import { HoldButton } from "../../components/ui/HoldButton";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import type { Student } from "./students.types";
 
@@ -57,14 +58,20 @@ export function createStudentTableColumns({
                 Edit
               </button>
             )}
-            <button
-              type="button"
-              className={`students-inline-action ${student.archived_at ? "" : "is-danger"}`}
-              disabled={!canManage || busy}
-              onClick={() => void onArchive(student)}
-            >
-              {student.archived_at ? "Restore" : "Archive"}
-            </button>
+            {student.archived_at ? (
+              <button type="button" className="students-inline-action" disabled={!canManage || busy} onClick={() => void onArchive(student)}>
+                Restore
+              </button>
+            ) : (
+              <HoldButton
+                appearance="inline"
+                className="students-inline-action is-danger"
+                label="Hold to archive"
+                busyLabel="Archiving…"
+                disabled={!canManage || busy}
+                onComplete={() => void onArchive(student)}
+              />
+            )}
           </div>
           <div className="students-row-menu-wrap students-row-actions-mobile">
             <button
@@ -89,15 +96,21 @@ export function createStudentTableColumns({
                     Edit student
                   </button>
                 )}
-                <button
-                  type="button"
-                  role="menuitem"
-                  disabled={!canManage || busy}
-                  className={student.archived_at ? "" : "is-danger"}
-                  onClick={() => { onOpenActionMenu(null); void onArchive(student); }}
-                >
-                  {student.archived_at ? "Restore student" : "Archive student"}
-                </button>
+                {student.archived_at ? (
+                  <button type="button" role="menuitem" disabled={!canManage || busy} onClick={() => { onOpenActionMenu(null); void onArchive(student); }}>
+                    Restore student
+                  </button>
+                ) : (
+                  <HoldButton
+                    appearance="inline"
+                    role="menuitem"
+                    className="is-danger"
+                    label="Hold to archive student"
+                    busyLabel="Archiving…"
+                    disabled={!canManage || busy}
+                    onComplete={() => { onOpenActionMenu(null); void onArchive(student); }}
+                  />
+                )}
               </div>
             )}
           </div>

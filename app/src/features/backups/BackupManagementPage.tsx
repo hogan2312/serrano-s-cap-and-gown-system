@@ -136,7 +136,15 @@ export default function BackupManagementPage() {
         loading={backups.isPending}
         loadingMessage="Loading backups..."
         emptyMessage="No backups yet."
-        mobileSummaryKeys={["date", "type", "status", "actions"]}
+        renderMobileRow={(run) => (
+          <article className="compact-row">
+            <div>
+              <strong>{formatDateTime(run.created_at)}</strong>
+              <span>{TYPE_LABELS[run.backup_type]} <StatusBadge status={STATUS[run.status][0]}>{STATUS[run.status][1]}</StatusBadge></span>
+            </div>
+            <Button variant="outline" onClick={() => setDialog({ type: "details", run })}>Manage</Button>
+          </article>
+        )}
         columns={[
           { key: "date", header: "Date & time", render: (run) => <strong>{formatDateTime(run.created_at)}</strong> },
           { key: "type", header: "Type", render: (run) => TYPE_LABELS[run.backup_type] },

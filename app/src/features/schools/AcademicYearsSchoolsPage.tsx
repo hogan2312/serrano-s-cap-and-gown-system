@@ -1,4 +1,6 @@
 import { PageSkeleton } from "../../components/ui/PageSkeleton";
+import { CONTACT_NUMBER_MESSAGE, formatStoredContactNumber, isContactNumber } from "../../lib/contactNumber";
+import { AppIcon } from "../../components/ui/AppIcon";
 import { AnimatedTabs } from "../../components/ui/AnimatedTabs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -488,7 +490,7 @@ export default function AcademicYearsSchoolsPage() {
       name: row.school.name,
       address: row.school.address ?? "",
       contact_person: row.school.contact_person ?? "",
-      contact_number: row.school.contact_number ?? "",
+      contact_number: formatStoredContactNumber(row.school.contact_number),
       gown_classification: row.gown_classification,
       gown_color: row.gown_color ?? "BLACK",
       graduation_level: row.graduation_level,
@@ -500,6 +502,10 @@ export default function AcademicYearsSchoolsPage() {
   async function saveSchool(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedYearId || !schoolForm.name.trim()) return;
+    if (!isContactNumber(schoolForm.contact_number)) {
+      notify(CONTACT_NUMBER_MESSAGE, "danger");
+      return;
+    }
     setBusy(true);
     try {
       const schoolName = schoolForm.name.trim();
@@ -1196,7 +1202,7 @@ export default function AcademicYearsSchoolsPage() {
                               className="scag-mobile-school-card__symbol"
                               aria-hidden="true"
                             >
-                              ▦
+                              <AppIcon name="schools" />
                             </span>
                             <span className="scag-mobile-school-card__identity">
                               <span className="scag-mobile-school-card__title-row">

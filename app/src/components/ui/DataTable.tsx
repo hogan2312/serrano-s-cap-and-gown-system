@@ -23,6 +23,8 @@ type DataTableProps<T> = {
   mobileSummaryKeys?: string[];
   /** Keep the full table on narrow screens for modules where tabular comparison matters. */
   mobilePresentation?: "cards" | "table";
+  /** Replaces the default mobile card with a purpose-built one. */
+  renderMobileRow?: (row: T) => ReactNode;
   serverPagination?: {
     page: number;
     pageSize: number;
@@ -44,6 +46,7 @@ export function DataTable<T>({
   serverPagination,
   mobileSummaryKeys,
   mobilePresentation = "cards",
+  renderMobileRow,
 }: DataTableProps<T>) {
   const instanceId = useId();
   const [page, setPage] = useState(1);
@@ -124,6 +127,7 @@ export function DataTable<T>({
           const key = rowKey(row);
           const detailsId = `${instanceId}-details-${rowIndex}`;
           const expanded = expandedRows.has(key);
+          if (renderMobileRow) return <div key={key}>{renderMobileRow(row)}</div>;
           return (
             <article className="data-table-mobile-card" key={key}>
               <div className="data-table-mobile-card__summary">

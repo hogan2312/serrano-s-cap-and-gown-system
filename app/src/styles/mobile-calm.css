@@ -254,3 +254,65 @@
 .app-nav-item__icon { display: grid; place-items: center; height: 19px; }
 .app-nav-item__icon .app-icon { width: 18px; height: 18px; }
 .dashboard-shortcut__icon .app-icon, .workspace-content .scag-mobile-action__icon .app-icon { width: 21px; height: 21px; }
+
+/* Hold-to-delete / archive: the button becomes a progress bar while pressed */
+.hold-button.hold-button { position: relative; overflow: hidden; isolation: isolate; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; font-weight: 700; font-variant-numeric: tabular-nums; transition: background-color .2s ease, color .2s ease, border-radius .2s ease, transform .15s ease; }
+.hold-button:disabled { cursor: default; }
+.hold-button:focus-visible { outline: 3px solid rgb(136 65 207 / 45%); outline-offset: 2px; }
+.hold-button__text { display: block; white-space: nowrap; }
+.hold-button__fill { position: absolute; inset: 0; display: grid; place-items: center; background: var(--color-danger); color: #fff; clip-path: inset(0 calc((1 - var(--hold)) * 100%) 0 0); pointer-events: none; transition: clip-path .25s ease-out; }
+.hold-button.is-holding .hold-button__fill { transition: none; }
+
+.hold-button.hold-button--solid { flex: 1 1 100%; width: 100%; min-height: 48px; padding: 0 16px; border: 1px solid var(--color-danger) !important; border-radius: 12px; background: var(--color-danger) !important; color: #fff !important; }
+.hold-button.hold-button--solid:is(.is-holding, .is-running) { background: #fbe4e4 !important; color: #8f1d1d !important; border-radius: 999px; }
+.hold-button.hold-button--solid.is-holding { transform: scale(.985); }
+.hold-button--solid:disabled:not(.is-running) { opacity: .5; }
+
+.hold-button.hold-button--inline { min-width: 132px; }
+.hold-button.hold-button--inline:is(.is-holding, .is-running) { border-color: var(--color-danger) !important; }
+.students-row-menu .hold-button.hold-button--inline { display: block; width: 100%; min-height: 44px; text-align: left; }
+.students-row-menu .hold-button__text { padding: 0 2px; }
+.students-row-menu .hold-button__fill { justify-items: start; padding: 0 10px; }
+
+@media (prefers-reduced-motion: reduce) { .hold-button, .hold-button__fill { transition: none !important; } }
+
+/* Lighter pages: summaries first, details on tap */
+@media (max-width: 1024px) {
+  .workspace-content .compact-toggle { min-height: 36px; padding: 0 14px; border: 1px solid var(--color-border); border-radius: 999px; background: #fff; color: var(--color-primary); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+  .compact-scope { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .85rem; font-weight: 700; }
+  .workspace-content .finance-balance-panel:not(.is-open) .finance-balance-row { display: none; }
+  .workspace-content .finance-balance-panel .finance-panel-heading { flex-direction: row; align-items: center; justify-content: space-between; }
+  .workspace-content .finance-balance-panel .finance-panel-heading p { display: none; }
+  .workspace-content .calendar-upcoming { margin-top: 12px; }
+
+  .workspace-content .activity-mobile-list { gap: 6px; }
+  .workspace-content .activity-mobile-card.activity-row { display: block; padding: 0; }
+  .activity-row summary { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; cursor: pointer; list-style: none; }
+  .activity-row summary::-webkit-details-marker { display: none; }
+  .activity-row .activity-action { justify-self: start; }
+  .activity-row__who { display: grid; min-width: 0; font-size: .85rem; }
+  .activity-row__who span, .activity-row time { color: var(--color-text-muted, #6f667a); font-size: .72rem; }
+  .activity-row time { text-align: right; }
+  .activity-row__body { display: grid; gap: 8px; padding: 0 12px 12px; }
+
+  .compact-row, .compact-disclosure { border: 1px solid var(--color-border); border-radius: 12px; background: #fff; }
+  .compact-row, .compact-disclosure summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 60px; padding: 9px 12px; }
+  .compact-row > div, .compact-disclosure summary > div { display: grid; gap: 4px; min-width: 0; font-size: .88rem; }
+  .compact-row span, .compact-disclosure summary > div span { display: flex; align-items: center; gap: 8px; color: var(--color-text-muted, #6f667a); font-size: .76rem; }
+  .compact-disclosure summary { cursor: pointer; list-style: none; }
+  .compact-disclosure summary::-webkit-details-marker { display: none; }
+  .compact-disclosure summary::after { content: "⌄"; color: var(--color-primary); }
+  .compact-disclosure summary > div { flex: 1; }
+  .compact-disclosure__body { display: grid; gap: 10px; padding: 4px 12px 12px; border-top: 1px solid var(--color-border); }
+  .compact-disclosure__body > div { display: grid; gap: 4px; }
+  .compact-disclosure__body small { color: var(--color-text-muted, #6f667a); font-size: .72rem; }
+
+  .workspace-content .payroll-mobile-settle { width: 100%; min-height: 40px; }
+  .payroll-mobile-more summary { padding: 6px 0; color: var(--color-primary); font-size: .8rem; font-weight: 700; cursor: pointer; }
+  .payroll-mobile-more .payroll-row-actions { margin-top: 10px; }
+}
+.scag-mobile-school-card__symbol .app-icon { width: 20px; height: 20px; }
+
+.workspace-content .payroll-mobile-settle { margin-top: 10px; }
+.workspace-content .finance-balance-panel .finance-panel-heading { flex-direction: row !important; align-items: center !important; }
+@media (max-width: 1024px) { .workspace-content .finance-balance-panel .compact-toggle { width: auto !important; flex: none; } }

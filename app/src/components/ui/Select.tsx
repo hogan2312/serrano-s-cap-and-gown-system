@@ -3,11 +3,13 @@ import {
   isValidElement,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
-import type { ChangeEvent, ReactNode, SelectHTMLAttributes } from "react";
+import type { ChangeEvent, CSSProperties, ReactNode, SelectHTMLAttributes } from "react";
+import { createPortal } from "react-dom";
 
 type Props = SelectHTMLAttributes<HTMLSelectElement> & {
   /** Defaults to the shared SCAG rule: searchable when 6+ options are available. */
@@ -49,6 +51,8 @@ export function Select({
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
+  const [position, setPosition] = useState<CSSProperties | null>(null);
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -73,19 +77,63 @@ export function Select({
   const enabledIndexes = filtered.flatMap((option, index) => option.disabled ? [] : [index]);
   const activeOption = filtered[activeIndex];
 
+  // The list is drawn outside the modal so footers and scroll areas can never cover or clip it.
+  useLayoutEffect(() => {
+    if (!open) { setPosition(null); return; }
+    const place = () => {
+      const trigger = triggerRef.current;
+      if (!trigger) return;
+      const box = trigger.getBoundingClientRect();
+      const view = window.visualViewport;
+      const viewTop = view?.offsetTop ?? 0;
+      const viewBottom = viewTop + (view?.height ?? window.innerHeight);
+      const screenWidth = document.documentElement.clientWidth;
+      const below = viewBottom - box.bottom - 14;
+      const above = box.top - viewTop - 14;
+      const up = below < 240 && above > below;
+      const width = Math.min(Math.max(box.width, 240), screenWidth - 16);
+      setPosition({
+        position: "fixed",
+        left: Math.max(8, Math.min(box.left, screenWidth - width - 8)),
+        right: "auto",
+        width,
+        minWidth: 0,
+        top: up ? "auto" : box.bottom + 6,
+        bottom: up ? window.innerHeight - box.top + 6 : "auto",
+        maxHeight: Math.max(120, Math.min(340, up ? above : below)),
+        zIndex: 2147483500,
+      });
+    };
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    window.visualViewport?.addEventListener("resize", place);
+    window.visualViewport?.addEventListener("scroll", place);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+      window.visualViewport?.removeEventListener("resize", place);
+      window.visualViewport?.removeEventListener("scroll", place);
+    };
+  }, [open]);
+
+  const ready = position !== null;
+
   useEffect(() => {
     if (!open) {
       setQuery("");
       return;
     }
+    if (!ready) return;
     if (showSearch) requestAnimationFrame(() => searchRef.current?.focus());
-    else requestAnimationFrame(() => rootRef.current?.querySelector<HTMLButtonElement>("[role='option']:not(:disabled)")?.focus());
+    else requestAnimationFrame(() => popoverRef.current?.querySelector<HTMLButtonElement>("[role='option']:not(:disabled)")?.focus());
     const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+      const target = event.target as Node;
+      if (!rootRef.current?.contains(target) && !popoverRef.current?.contains(target)) setOpen(false);
     };
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [open, showSearch]);
+  }, [open, showSearch, ready]);
 
   useEffect(() => {
     if (!open || !activeOption) return;
@@ -138,6 +186,13 @@ export function Select({
         aria-controls={open ? listboxId : undefined}
         onClick={() => setOpen((previous) => !previous)}
         onKeyDown={(event) => {
+          // With nothing to focus in the list, Escape still closes only the list, not the modal.
+          if (event.key === "Escape" && open) {
+            event.preventDefault();
+            event.stopPropagation();
+            setOpen(false);
+            return;
+          }
           if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
             event.preventDefault();
             if (!open) {
@@ -157,11 +212,17 @@ export function Select({
       </button>
       {name ? <input type="hidden" name={name} form={form} value={selectedValue} /> : null}
 
-      {open ? (
+      {open && position ? createPortal(
         <div
+          ref={popoverRef}
           className="scag-select__popover"
+          style={position}
           onKeyDown={(event) => {
-            if (event.key === "Escape") {
+            if (event.key === "Tab") {
+              // Hand focus back to the field so Tab carries on inside the form.
+              triggerRef.current?.focus();
+              setOpen(false);
+            } else if (event.key === "Escape") {
               event.preventDefault();
               event.stopPropagation();
               close();
@@ -224,7 +285,8 @@ export function Select({
               >{option.label}</button>
             ))}
           </div>
-        </div>
+        </div>,
+        triggerRef.current?.closest("dialog") ?? document.body,
       ) : null}
     </div>
   );

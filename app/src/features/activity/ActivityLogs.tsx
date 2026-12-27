@@ -154,13 +154,17 @@ export default function ActivityLogsPage() {
         </div>
         <div className="activity-mobile-list" aria-label="Activity timeline">
           {loading ? Array.from({ length: 4 }, (_, index) => <div className="activity-mobile-card" key={`activity-mobile-skeleton-${index}`}><Skeleton width="45%" height={14} /><Skeleton width="75%" height={14} /><Skeleton width="55%" height={12} /></div>) : paginatedLogs.map((log) => (
-            <article className="activity-mobile-card" key={`mobile-${String(log.id)}`}>
-              <div className="activity-mobile-card__top"><span className="activity-action">{readable(log.action)}</span><time dateTime={log.occurred_at}>{formatDate(log.occurred_at)} · {formatTime(log.occurred_at)}</time></div>
-              <strong>{log.actor_id ? actors[log.actor_id] ?? "User" : "System"}</strong>
-              <span className="activity-mobile-card__module">{log.entity_type === "school_students" ? "Students" : readable(log.entity_type)}</span>
-              <ActivityChangeDetails log={log} actorNames={actors} />
-              {log.entity_id && <small className="activity-reference">Reference {shortReference(log.entity_id)}</small>}
-            </article>
+            <details className="activity-mobile-card activity-row" key={`mobile-${String(log.id)}`}>
+              <summary>
+                <span className="activity-action">{readable(log.action)}</span>
+                <span className="activity-row__who"><strong>{log.actor_id ? actors[log.actor_id] ?? "User" : "System"}</strong><span>{log.entity_type === "school_students" ? "Students" : readable(log.entity_type)}</span></span>
+                <time dateTime={log.occurred_at}>{formatDate(log.occurred_at)}<br />{formatTime(log.occurred_at)}</time>
+              </summary>
+              <div className="activity-row__body">
+                <ActivityChangeDetails log={log} actorNames={actors} />
+                {log.entity_id && <small className="activity-reference">Reference {shortReference(log.entity_id)}</small>}
+              </div>
+            </details>
           ))}
           {!loading && filteredLogs.length === 0 && <p className="activity-mobile-empty">No matching activities. Try changing your filters.</p>}
         </div>
