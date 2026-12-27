@@ -3,6 +3,9 @@
 # Usage: scag_backup.sh automatic | pre_update | operation <operation-uuid>
 # Needs: SUPABASE_DB_URL, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, BACKUP_ENCRYPTION_KEY
 set -Eeuo pipefail
+
+trap 'rc=$?; echo "ERROR: Backup script failed at line $LINENO (exit code $rc)" >&2; exit "$rc"' ERR
+
 umask 077
 
 : "${SUPABASE_DB_URL:?missing}" "${SUPABASE_URL:?missing}" "${SUPABASE_SERVICE_ROLE_KEY:?missing}" "${BACKUP_ENCRYPTION_KEY:?missing}"
